@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075E54">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>MyChat</title>
@@ -290,6 +295,7 @@ html.locked #lockScreen { display: flex; }
 <div id="err"></div>
 <button class="main" id="authBtn">লগইন</button>
 <button class="link" id="toggle">নতুন অ্যাকাউন্ট খুলুন</button>
+<button class="link" id="authLang" type="button">🌐 English / বাংলা</button>
 </div>
 
 <!-- তালিকা -->
@@ -362,6 +368,7 @@ html.locked #lockScreen { display: flex; }
 <div class="item" id="langItem"><span>🌐 ভাষা / Language</span><b id="langNow"></b></div>
 <label class="item"><span>🔔 মেসেজের শব্দ</span><input type="checkbox" id="soundToggle"></label>
 <label class="item"><span>🔒 ফিঙ্গারপ্রিন্ট লক</span><input type="checkbox" id="lockToggle"></label>
+<label class="item"><span>🔔 নোটিফিকেশন (সিস্টেম)</span><input type="checkbox" id="notifToggle"></label>
 <div class="item" id="photoItem"><span>👤 প্রোফাইল ছবি বদলান</span><span class="avatar" id="myAvatar" style="width:36px;height:36px;font-size:16px"></span></div>
 <div class="item hidden" id="photoRemove"><span>🗑 প্রোফাইল ছবি সরান</span></div>
 <input id="avfile" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -381,6 +388,7 @@ html.locked #lockScreen { display: flex; }
 <div class="item hidden" id="mInfo"><span>👥 গ্রুপ তথ্য ও সদস্য</span></div>
 <div class="item" id="mGif"><span>🎞 GIF পাঠান</span></div>
 <div class="item" id="mGame"><span>🎮 গেম খেলুন</span></div>
+<div class="item" id="mBackup"><span>💾 এই চ্যাটের ব্যাকআপ</span></div>
 <div class="item" id="mBlock"><span id="blockLabel">🚫 ব্লক করুন</span></div>
 <div class="item" id="mArchive"><span id="archiveLabel">📦 আর্কাইভ করুন</span></div>
 </div>
@@ -413,6 +421,7 @@ html.locked #lockScreen { display: flex; }
 <div class="item" id="hmArch"><span>📦 আর্কাইভ করা চ্যাট</span></div>
 <div class="item" id="hmBlock"><span>🚫 ব্লক করা ব্যবহারকারী</span></div>
 <div class="item" id="hmSet"><span>⚙️ সেটিংস</span></div>
+<div class="item" id="hmBackup"><span>💾 সব চ্যাটের ব্যাকআপ</span></div>
 <div class="item" id="hmShare"><span>📲 অ্যাপ শেয়ার / ইনস্টল (QR)</span></div>
 <div class="item" id="hmUpd"><span id="hmUpdTxt">🔄 MyChat আপডেট করুন</span><small id="hmVer" style="color:#888"></small></div>
 <div class="item red" id="hmOut"><span>লগআউট</span></div>
@@ -483,6 +492,12 @@ html.locked #lockScreen { display: flex; }
 </div></div>
 <div id="lightbox" class="hidden"><img id="lbimg" alt=""></div>
 
+<div id="backupSheet" class="overlay hidden"><div class="card">
+<h3 id="bkTitle">💾 চ্যাট ব্যাকআপ</h3>
+<div class="item" id="bkTxt"><span>📄 পড়ার মতো টেক্সট ফাইল (.txt)</span></div>
+<div class="item" id="bkJson"><span>🗂 পুরো ব্যাকআপ (.json, ছবিসহ)</span></div>
+<div class="empty">তোমার চ্যাট Firebase-এ আগে থেকেই সেভ থাকে। এটা শুধু নিজের কাছে ফাইল রাখার জন্য।</div>
+</div></div>
 <div id="lockScreen"><div class="lockbox">
 <div style="font-size:56px">🔒</div>
 <h2>MyChat লক করা আছে</h2>
@@ -498,7 +513,7 @@ getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
 onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
+getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
 query, orderBy, where, limit, getDocs, serverTimestamp, arrayUnion, arrayRemove, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -513,7 +528,9 @@ appId: "1:950993082683:web:4f0e7621aaab456e61bf1e"
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = getFirestore(app); }
 
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -624,7 +641,7 @@ onAuthStateChanged(auth, (user) => {
 if (user) {
 me = user;
 usersReady = false; groupsReady = false; listTimedOut = false;
-clearTimeout(listTimer); listTimer = setTimeout(() => { listTimedOut = true; renderLists(); }, 2500);
+clearTimeout(listTimer); listTimer = setTimeout(() => { listTimedOut = true; renderLists(); }, 1200);
 show("list");
 ensureBackGuard();
 loadUsers();
@@ -637,6 +654,8 @@ if (gc) leaveGroupCall();
 clearGroupCallWatch();
 Object.keys(lastUnsubs).forEach((k) => { lastUnsubs[k](); delete lastUnsubs[k]; });
 Object.keys(lastMsg).forEach((k) => delete lastMsg[k]);
+Object.keys(lastIds).forEach((k) => delete lastIds[k]);
+Object.keys(lastSynced).forEach((k) => delete lastSynced[k]);
 show("auth");
 }
 });
@@ -738,6 +757,7 @@ const archivedIds = () => (me && usersMap[me.uid] && usersMap[me.uid].archived) 
 
 /* প্রতিটা চ্যাটের শেষ মেসেজ */
 const lastMsg = {};
+const lastIds = {}, lastSynced = {};
 const lastUnsubs = {};
 let renderTimer = null;
 let listFilter = "";
@@ -747,7 +767,14 @@ function watchLast(id) {
 if (lastUnsubs[id]) return;
 const q = query(collection(db, "chats", id, "messages"), orderBy("time", "desc"), limit(1));
 lastUnsubs[id] = onSnapshot(q, (snap) => {
-lastMsg[id] = snap.empty ? null : snap.docs[0].data();
+const d0 = snap.empty ? null : snap.docs[0];
+const pid = lastIds[id];
+lastIds[id] = d0 ? d0.id : null;
+lastMsg[id] = d0 ? d0.data() : null;
+if (!snap.metadata.fromCache) {
+if (lastSynced[id] && d0 && d0.id !== pid && !d0.metadata.hasPendingWrites && d0.data().senderId !== me.uid) notifyMsg(id, d0.data());
+lastSynced[id] = true;
+}
 scheduleRender();
 }, () => { lastMsg[id] = null; });
 }
@@ -794,7 +821,7 @@ if (lastMsg[cid] === undefined) pending = true;
 });
 }
 if (pending) {
-$("groups").innerHTML = '<div class="empty">⏳ লোড হচ্ছে... (নতুন ভার্সন v2)</div>';
+$("groups").innerHTML = '<div class="empty">⏳ লোড হচ্ছে...</div>';
 $("users").innerHTML = "";
 $("archived").innerHTML = "";
 $("newHead").classList.add("hidden");
@@ -1652,7 +1679,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-g";
+const APP_VERSION = "2026-12-21-h";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -1697,7 +1724,7 @@ const ui = $("callUI");
 if (isOpen("lightbox")) { $("lightbox").classList.add("hidden"); return true; }
 if (isOpen("storyView")) { closeStories(); return true; }
 if ((gc || pc) && isOpen("callUI") && !ui.classList.contains("mini")) { ui.classList.add("mini"); return true; }
-const ov = ["storyText", "storyAdd", "groupSheet", "gifSheet", "gameSheet", "shareSheet", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
+const ov = ["storyText", "storyAdd", "groupSheet", "gifSheet", "gameSheet", "shareSheet", "backupSheet", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
 if (ov) { $(ov).classList.add("hidden"); return true; }
 if (isOpen("picker")) { $("picker").classList.add("hidden"); return true; }
 if (isOpen("chat") && isOpen("replyBar")) { clearReply(); return true; }
@@ -2752,7 +2779,7 @@ deferredInstall = null;
 $("shInstall").classList.add("hidden");
 };
 
-["groupSheet", "gifSheet", "gameSheet", "shareSheet"].forEach((id) => {
+["groupSheet", "gifSheet", "gameSheet", "shareSheet", "backupSheet"].forEach((id) => {
 $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).classList.add("hidden"); });
 });
 
@@ -2830,10 +2857,133 @@ hiddenAt = 0;
 });
 if (lockOn()) tryUnlock(); else document.documentElement.classList.remove("locked");
 
+/* ---------- সার্ভিস ওয়ার্কার ও নোটিফিকেশন ---------- */
+let swReg = null;
+function openFromNotif(id) {
+if (!me || !id) return;
+const g = groupsCache.find((x) => x.id === id);
+if (g) { openChat(id, g.name || "গ্রুপ", true); return; }
+const o = id.split("_").find((u) => u !== me.uid);
+if (o) openChat(id, nameOf(o), false);
+}
+if ("serviceWorker" in navigator) {
+const regSw = () => navigator.serviceWorker.register("sw.js").then((r) => { swReg = r; }).catch(() => {});
+if (document.readyState === "complete") regSw(); else window.addEventListener("load", regSw);
+navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "open-chat") openFromNotif(e.data.chat); });
+}
+let notifOn = store.get("notif") === "1";
+const notifOk = () => notifOn && "Notification" in window && Notification.permission === "granted";
+async function notifyMsg(id, m) {
+if (!me) return;
+if (((usersMap[me.uid] && usersMap[me.uid].blocked) || []).includes(m.senderId)) return;
+if (archivedIds().includes(id)) return;
+if (document.visibilityState === "visible") { if (chatId !== id) beep(); return; }
+if (!notifOk()) return;
+const g = groupsCache.find((x) => x.id === id);
+const title = g ? (g.name || "গ্রুপ") : nameOf(id.split("_").find((u) => u !== me.uid));
+try {
+const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+if (reg) reg.showNotification(title, { body: previewOf(m, !!g).slice(0, 140), tag: id, renotify: true, icon: "icon-192.png", badge: "icon-192.png", data: { chat: id } });
+} catch (e) {}
+}
+$("notifToggle").onchange = async () => {
+const want = $("notifToggle").checked;
+if (!want) { notifOn = false; store.set("notif", "0"); return; }
+try {
+if (!("Notification" in window)) throw new Error("x");
+let perm = Notification.permission;
+if (perm !== "granted") perm = await Notification.requestPermission();
+if (perm !== "granted") throw new Error("denied");
+notifOn = true; store.set("notif", "1");
+if (swReg) swReg.showNotification("MyChat", { body: "নোটিফিকেশন চালু হয়েছে ✓", icon: "icon-192.png" }).catch(() => {});
+} catch (e) {
+$("notifToggle").checked = false;
+alert("নোটিফিকেশনের অনুমতি পাওয়া যায়নি। ব্রাউজারের সাইট সেটিংসে অনুমতি দিন");
+}
+};
+$("settingsBtn").addEventListener("click", () => { $("notifToggle").checked = notifOk(); });
+
+/* ---------- চ্যাট ব্যাকআপ (ফাইল) ---------- */
+let backupScope = "chat";
+function chatLabel(id) {
+const g = groupsCache.find((x) => x.id === id);
+if (g) return g.name || "গ্রুপ";
+return nameOf(id.split("_").find((u) => u !== me.uid));
+}
+function saveFile(name, text, type) {
+const url = URL.createObjectURL(new Blob([text], { type }));
+const a = document.createElement("a");
+a.href = url; a.download = name;
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function plainOf(m) {
+const cm = callMark(m);
+if (cm) return (cm.type === "video" ? "📹 " : "📞 ") + (cm.st === "missed" ? "মিস কল" : "কল");
+const parts = [];
+if (m.text) parts.push(m.text);
+if (m.image) parts.push("[ছবি]");
+if (m.gif) parts.push("[GIF " + m.gif + "]");
+if (m.video) parts.push("[ভিডিও " + m.video + "]");
+if (m.audio) parts.push("[ভয়েস " + m.audio + "]");
+if (m.file) parts.push("[ফাইল " + (m.fname || "") + " " + m.file + "]");
+if (m.game) parts.push("[গেম]");
+return parts.join(" ");
+}
+async function runBackup(fmt) {
+const btn = $(fmt === "txt" ? "bkTxt" : "bkJson");
+const ids = backupScope === "chat" ? [chatId] : Object.keys(lastMsg).filter((k) => lastMsg[k]);
+if (!ids.length || !ids[0]) { alert("ব্যাকআপ করার মতো চ্যাট নেই"); return; }
+btn.style.opacity = ".5";
+try {
+const chats = [];
+for (const id of ids) {
+const snap = await getDocs(query(collection(db, "chats", id, "messages"), orderBy("time", "asc")));
+const msgs = snap.docs.map((d) => {
+const m = d.data(), t = m.time && m.time.toDate ? m.time.toDate() : null;
+const o = { id: d.id, from: m.senderId, fromName: nameOf(m.senderId), time: t ? t.toISOString() : null };
+["text", "image", "video", "audio", "file", "fname", "gif", "game", "reply", "reactions"].forEach((k) => { if (m[k] !== undefined && m[k] !== "") o[k] = m[k]; });
+return o;
+});
+chats.push({ id, name: chatLabel(id), isGroup: groupsCache.some((x) => x.id === id), messages: msgs });
+}
+const day = new Date().toISOString().slice(0, 10);
+if (fmt === "json") {
+saveFile("mychat-backup-" + day + ".json", JSON.stringify({ app: "MyChat", exportedAt: new Date().toISOString(), chats }, null, 1), "application/json");
+} else {
+const pad = (n) => String(n).padStart(2, "0");
+const txt = chats.map((c) => "=== " + c.name + " ===\n" + c.messages.map((m) => {
+const t = m.time ? new Date(m.time) : null;
+const ts = t ? t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate()) + " " + pad(t.getHours()) + ":" + pad(t.getMinutes()) : "";
+return "[" + ts + "] " + m.fromName + ": " + plainOf(m);
+}).join("\n")).join("\n\n");
+saveFile("mychat-backup-" + day + ".txt", "\ufeff" + txt, "text/plain");
+}
+$("backupSheet").classList.add("hidden");
+} catch (e) {
+alert("ব্যাকআপ হয়নি: " + (e.code || e.message));
+} finally { btn.style.opacity = ""; }
+}
+$("mBackup").onclick = () => {
+$("chatMenu").classList.add("hidden");
+backupScope = "chat";
+$("bkTitle").textContent = "💾 এই চ্যাটের ব্যাকআপ";
+$("backupSheet").classList.remove("hidden");
+};
+$("hmBackup").onclick = () => {
+closeHome();
+backupScope = "all";
+$("bkTitle").textContent = "💾 সব চ্যাটের ব্যাকআপ";
+$("backupSheet").classList.remove("hidden");
+};
+$("bkTxt").onclick = () => runBackup("txt");
+$("bkJson").onclick = () => runBackup("json");
+
 /* ---------- ভাষা (বাংলা / English) ---------- */
 const lang = store.get("lang") === "en" ? "en" : "bn";
 $("langNow").textContent = lang === "en" ? "English" : "বাংলা";
 $("langItem").onclick = () => { store.set("lang", lang === "en" ? "bn" : "en"); location.reload(); };
+$("authLang").onclick = () => { store.set("lang", lang === "en" ? "bn" : "en"); location.reload(); };
 if (lang === "en") {
 document.documentElement.lang = "en";
 const EN = {
@@ -2857,7 +3007,18 @@ const EN = {
 "কথা চলছে": "In call", "-কে ডাকা হচ্ছে": " is being called", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection",
 "মেসেজ পাঠানো যাচ্ছে না": "Cannot send messages", "মেসেজ যায়নি": "Message not sent",
 "আপনি এই ব্যবহারকারীকে ব্লক করেছেন": "You blocked this user", "ইমেইল বা পাসওয়ার্ড ভুল": "Wrong email or password",
-"সমস্যা": "Error", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
+"সমস্যা": "Error", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:",
+"গ্রুপ তথ্য ও সদস্য": "Group info & members", "GIF পাঠান": "Send GIF", "গেম খেলুন": "Play a game", "গেম বেছে নিন": "Choose a game",
+"টিক-ট্যাক-টো": "Tic-tac-toe", "পাথর-কাগজ-কাঁচি": "Rock-paper-scissors", "অ্যাপ শেয়ার / ইনস্টল (QR)": "Share / install app (QR)",
+"অ্যাপ শেয়ার করুন": "Share app", "লিংক কপি করুন": "Copy link", "লিংক কপি হয়েছে": "Link copied", "এই ফোনে ইনস্টল করুন": "Install on this phone",
+"ফিঙ্গারপ্রিন্ট লক": "Fingerprint lock", "MyChat লক করা আছে": "MyChat is locked", "আনলক করুন": "Unlock", "আনলক হয়নি, আবার চেষ্টা করুন": "Unlock failed, try again",
+"লগআউট ও লক বন্ধ করুন": "Log out and turn lock off", "গ্রুপ ছাড়ুন": "Leave group", "সদস্য যোগ করুন": "Add member", "যোগ করুন": "Add",
+"বাদ দিন": "Remove", "অ্যাডমিন বানান": "Make admin", "অ্যাডমিন সরান": "Remove admin", "অ্যাডমিন": "Admin", "আবার খেলুন": "Play again",
+"জিতেছে": "wins", "ড্র": "Draw", "আপনার পছন্দ বেছে নিন": "Make your choice", "আপনার পালা": "your turn", "-এর চাল": "'s turn", "অপেক্ষা…": "waiting…",
+"নোটিফিকেশন (সিস্টেম)": "Notifications (system)", "এই চ্যাটের ব্যাকআপ": "Back up this chat", "সব চ্যাটের ব্যাকআপ": "Back up all chats",
+"চ্যাট ব্যাকআপ": "Chat backup", "পড়ার মতো টেক্সট ফাইল": "Readable text file", "পুরো ব্যাকআপ": "Full backup", "ছবিসহ": "with images",
+"ব্যাকআপ হয়নি": "Backup failed", "ব্যাকআপ করার মতো চ্যাট নেই": "No chats to back up", "আপনি আর এই গ্রুপে নেই": "You are no longer in this group",
+"লোড হচ্ছে": "Loading", "নতুন আপডেট এসেছে": "New update available", "আপডেট করুন": "Update"
 };
 const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
 const BN = /[\u0980-\u09FF]/;
