@@ -630,7 +630,7 @@ scheduleRender();
 }, () => { lastMsg[id] = null; });
 }
 
-const callMark = (m) => { const x = m && m.text && /^\[\[call:(video|audio):missed\]\]$/.exec(m.text); return x ? { type: x[1] } : null; };
+const callMark = (m) => { const x = m && m.text && /^\[\[call:(video|audio):(missed|ended)\]\]$/.exec(m.text); return x ? { type: x[1], st: x[2] } : null; };
 const tsOf = (m) => m ? (m.time && m.time.toMillis ? m.time.toMillis() : Date.now()) : 0;
 
 const tm = (x) => x.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
@@ -646,7 +646,7 @@ return d.toLocaleDateString([], { day: "2-digit", month: "2-digit" });
 
 function previewOf(m, isGroup) {
 const cm = callMark(m);
-if (cm) return (cm.type === "video" ? "📹 " : "📞 ") + "মিস কল";
+if (cm) return (cm.type === "video" ? "📹 " : "📞 ") + (cm.st === "missed" ? "মিস কল" : (cm.type === "video" ? "ভিডিও কল" : "ফোন কল"));
 let t = m.file ? "📎 " + (m.fname || "ফাইল") : m.audio ? "🎤 ভয়েস মেসেজ" : m.video ? "🎥 ভিডিও" : m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
 if (m.senderId === me.uid) t = "আপনি: " + t;
 else if (isGroup) t = ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ") + ": " + t;
@@ -1055,7 +1055,8 @@ ci.className = "ci";
 ci.textContent = cm.type === "video" ? "📹" : "📞";
 const tx = document.createElement("div");
 const bt = document.createElement("b");
-bt.textContent = mine ? (cm.type === "video" ? "ভিডিও কল — ধরেনি" : "ফোন কল — ধরেনি") : (cm.type === "video" ? "মিস ভিডিও কল" : "মিস কল");
+if (cm.st === "ended") { ci.style.background = "#2e7d32"; bt.textContent = cm.type === "video" ? "ভিডিও কল" : "ফোন কল"; }
+else bt.textContent = mine ? (cm.type === "video" ? "ভিডিও কল — ধরেনি" : "ফোন কল — ধরেনি") : (cm.type === "video" ? "মিস ভিডিও কল" : "মিস কল");
 tx.appendChild(bt);
 ch.append(ci, tx);
 b.appendChild(ch);
@@ -1336,10 +1337,10 @@ if (navigator.vibrate) navigator.vibrate(0);
 /* ---------- অডিও/ভিডিও কল (শুধু ১-১) ---------- */
 const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
 let outCall = null;
-async function logMissed(c) {
+async function logMissed(c, st) {
 if (!c || c.logged) return;
 c.logged = true;
-try { await addDoc(collection(db, "chats", c.id, "messages"), { text: "[[call:" + c.type + ":missed]]", senderId: me.uid, time: serverTimestamp() }); } catch (e) {}
+try { await addDoc(collection(db, "chats", c.id, "messages"), { text: "[[call:" + c.type + ":" + (st || "missed") + "]]", senderId: me.uid, time: serverTimestamp() }); } catch (e) {}
 }
 let pc = null, localStream = null, callId = null, unsubCall = null, incoming = null, unsubIn = null;
 let gc = null, facing = "user", mirrorOn = true;
@@ -1392,7 +1393,7 @@ if (gc) return leaveGroupCall();
 const id = callId;
 const oc = outCall, wasConn = !!pc && pc.connectionState === "connected";
 cleanupCall();
-if (oc && oc.id === id && !wasConn) logMissed(oc);
+if (oc && oc.id === id) logMissed(oc, wasConn ? "ended" : "missed");
 outCall = null;
 if (id) { try { await updateDoc(doc(db, "calls", id), { status: "ended" }); } catch (e) {} }
 }
@@ -1404,7 +1405,7 @@ if (!d || !pc) return;
 if (d.status === "ended") {
 const oc = outCall, wasConn = !!pc && pc.connectionState === "connected";
 cleanupCall();
-if (oc && oc.id === id && !wasConn) logMissed(oc);
+if (oc && oc.id === id) logMissed(oc, wasConn ? "ended" : "missed");
 outCall = null;
 return;
 }
