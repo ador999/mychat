@@ -154,6 +154,10 @@ body.dark .bar button.clip { background: transparent; }
 body.dark .bar input[type=text] { background: #2a3942; }
 
 .bubble { touch-action: pan-y; }
+.bar button svg { width: 26px; height: 26px; fill: currentColor; display: block; margin: 0 auto; }
+.bar button#send.has svg { width: 22px; height: 22px; }
+#chat header button svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+.callcard .ci svg { width: 22px; height: 22px; fill: #fff; }
 #msgs { overflow-x: hidden; }
 .qt { border-left: 3px solid var(--accent); background: rgba(0,0,0,.07); border-radius: 8px; padding: 4px 8px; margin-bottom: 5px; font-size: 13px; cursor: pointer; }
 .qt b { display: block; color: var(--accent); font-size: 12px; }
@@ -295,7 +299,7 @@ body.dark .splus { border-color: #111b21; }
 <button class="back" id="back">←</button>
 <div class="avatar" id="chatAv"></div>
 <span class="grow" id="chatName"></span>
-<button id="callA" class="icon">📞</button><button id="callV" class="icon">📹</button><button id="menuBtn" class="icon">⋮</button>
+<button id="callA" class="icon"></button><button id="callV" class="icon"></button><button id="menuBtn" class="icon">⋮</button>
 </header>
 <div id="gcBanner" class="hidden">📞 গ্রুপ কল চলছে — যোগ দিতে চাপুন</div>
 <div id="searchbar" class="hidden">
@@ -307,10 +311,10 @@ body.dark .splus { border-color: #111b21; }
 <div id="typingRow" class="hidden"><div class="avatar" id="typAv"></div><div class="dots"><i></i><i></i><i></i></div></div>
 <div id="replyBar" class="hidden"><div class="rb"><b id="rbName"></b><span id="rbText"></span></div><button id="rbX">✕</button></div>
 <div class="bar">
-<button class="clip" id="clip" title="ছবি পাঠান">📷</button>
-<button class="clip" id="vclip" title="ভিডিও পাঠান">🎥</button>
+<button class="clip" id="clip" title="ছবি পাঠান"></button>
+<button class="clip" id="vclip" title="ভিডিও পাঠান"></button>
 <input id="vfile" type="file" accept="video/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-<button class="clip" id="vmic" title="ভয়েস মেসেজ">🎤</button>
+<button class="clip" id="vmic" title="ভয়েস মেসেজ"></button>
 <input id="file" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <input id="text" type="text" placeholder="মেসেজ লিখুন" autocomplete="off">
 <button id="send">➤</button>
@@ -440,6 +444,22 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = (id) => document.getElementById(id);
+const ICONS = {
+phone: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z",
+video: "M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z",
+image: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+movie: "M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z",
+mic: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+send: "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
+thumb: "M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z",
+stop: "M6 6h12v12H6z"
+};
+const ic = (n) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg>';
+$("callA").innerHTML = ic("phone");
+$("callV").innerHTML = ic("video");
+$("clip").innerHTML = ic("image");
+$("vclip").innerHTML = ic("movie");
+$("vmic").innerHTML = ic("mic");
 const screens = ["auth", "list", "chat", "newgroup"];
 function show(name) { screens.forEach(s => $(s).classList.toggle("hidden", s !== name)); }
 
@@ -1084,7 +1104,7 @@ const ch = document.createElement("div");
 ch.className = "ch";
 const ci = document.createElement("div");
 ci.className = "ci";
-ci.textContent = cm.type === "video" ? "📹" : "📞";
+ci.innerHTML = ic(cm.type === "video" ? "video" : "phone");
 const tx = document.createElement("div");
 const bt = document.createElement("b");
 if (cm.st === "ended") { ci.style.background = "#2e7d32"; bt.textContent = cm.type === "video" ? "ভিডিও কল" : "ফোন কল"; }
@@ -1293,7 +1313,7 @@ updateDoc(doc(db, "users", me.uid), { ["typing." + chatId]: on ? serverTimestamp
 }
 function updateSendBtn() {
 const has = $("text").value.trim().length > 0;
-$("send").textContent = has ? "➤" : "👍";
+$("send").innerHTML = ic(has ? "send" : "thumb");
 $("send").classList.toggle("has", has);
 }
 $("text").addEventListener("input", () => {
@@ -1379,7 +1399,7 @@ await addDoc(collection(db, "chats", cid, "messages"), withReply({ text: "", vid
 } catch (e) {
 alert("ভিডিও পাঠানো যায়নি: " + (e.code || e.message));
 } finally {
-input.value = ""; btn.textContent = "🎥"; btn.disabled = false;
+input.value = ""; btn.innerHTML = ic("movie"); btn.disabled = false;
 }
 };
 
@@ -1530,7 +1550,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-c";
+const APP_VERSION = "2026-12-21-d";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -2047,7 +2067,7 @@ r.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
 r.onstop = async () => {
 clearTimeout(recTimer);
 st.getTracks().forEach((t) => t.stop());
-rec = null; mic.textContent = "⏳"; mic.style.background = ""; mic.disabled = true;
+rec = null; mic.textContent = "⏳"; mic.style.background = ""; mic.style.color = ""; mic.disabled = true;
 try {
 const blob = new Blob(recChunks, { type: r.mimeType || mt || "audio/webm" });
 if (blob.size < 2000) return;
@@ -2060,10 +2080,10 @@ if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
 await addDoc(collection(db, "chats", cid, "messages"), withReply({ text: "", audio: j.secure_url, senderId: me.uid, time: serverTimestamp() }, cid));
 } catch (e) {
 alert("ভয়েস পাঠানো যায়নি: " + (e.code || e.message));
-} finally { mic.textContent = "🎤"; mic.disabled = false; }
+} finally { mic.innerHTML = ic("mic"); mic.disabled = false; }
 };
 r.start();
-mic.textContent = "⏹"; mic.style.background = "#d32f2f"; mic.style.color = "#fff";
+mic.innerHTML = ic("stop"); mic.style.background = "#d32f2f"; mic.style.color = "#fff";
 recTimer = setTimeout(() => { if (rec) rec.stop(); }, 180000);
 } catch (e) {
 alert("মাইক চালু করা যায়নি: " + (e.name || e.message));
