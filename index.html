@@ -268,9 +268,17 @@ body.dark .tt button, body.dark .rps button { background: rgba(255,255,255,.12);
 .gagain { display: block; width: 100%; margin-top: 8px; padding: 8px; border: none; border-radius: 10px; background: rgba(0,0,0,.07); color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 #qrCanvas { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; }
 #qrCanvas img, #qrCanvas canvas { display: block; }
+
+/* ফিঙ্গারপ্রিন্ট লক */
+#lockScreen { display: none; position: fixed; inset: 0; z-index: 90; background: var(--accent); color: #fff; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+html.locked #lockScreen { display: flex; }
+#lockScreen .lockbox { display: flex; flex-direction: column; gap: 14px; align-items: center; max-width: 320px; }
+#lockScreen button { padding: 14px 22px; border: none; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; background: #fff; color: var(--accent); }
+#lockScreen button.lnk { background: none; color: #fff; font-size: 14px; font-weight: 400; text-decoration: underline; padding: 6px; }
 </style>
 </head>
 <body>
+<script>try { if (localStorage.getItem('lockOn') === '1' && localStorage.getItem('lockCred')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 
 <!-- লগইন -->
 <div id="auth" class="screen">
@@ -353,6 +361,7 @@ body.dark .tt button, body.dark .rps button { background: rgba(255,255,255,.12);
 <label class="item"><span>🌙 ডার্ক মোড</span><input type="checkbox" id="darkToggle"></label>
 <div class="item" id="langItem"><span>🌐 ভাষা / Language</span><b id="langNow"></b></div>
 <label class="item"><span>🔔 মেসেজের শব্দ</span><input type="checkbox" id="soundToggle"></label>
+<label class="item"><span>🔒 ফিঙ্গারপ্রিন্ট লক</span><input type="checkbox" id="lockToggle"></label>
 <div class="item" id="photoItem"><span>👤 প্রোফাইল ছবি বদলান</span><span class="avatar" id="myAvatar" style="width:36px;height:36px;font-size:16px"></span></div>
 <div class="item hidden" id="photoRemove"><span>🗑 প্রোফাইল ছবি সরান</span></div>
 <input id="avfile" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -473,6 +482,14 @@ body.dark .tt button, body.dark .rps button { background: rgba(255,255,255,.12);
 <div class="empty" style="text-align:left">Android Chrome: ⋮ মেনু থেকে "অ্যাপ ইনস্টল করুন" বা "Add to Home screen" চাপুন।<br>iPhone: Safari-তে খুলে Share বাটন থেকে "Add to Home Screen" চাপুন।</div>
 </div></div>
 <div id="lightbox" class="hidden"><img id="lbimg" alt=""></div>
+
+<div id="lockScreen"><div class="lockbox">
+<div style="font-size:56px">🔒</div>
+<h2>MyChat লক করা আছে</h2>
+<div id="lockMsg" style="min-height:20px;font-size:14px"></div>
+<button id="unlockBtn" type="button">🔓 আনলক করুন</button>
+<button id="lockOut" class="lnk" type="button">লগআউট ও লক বন্ধ করুন</button>
+</div></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1635,7 +1652,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-f";
+const APP_VERSION = "2026-12-21-g";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -2738,6 +2755,80 @@ $("shInstall").classList.add("hidden");
 ["groupSheet", "gifSheet", "gameSheet", "shareSheet"].forEach((id) => {
 $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).classList.add("hidden"); });
 });
+
+/* ---------- ফিঙ্গারপ্রিন্ট / স্ক্রিন লক ---------- */
+const lockOn = () => store.get("lockOn") === "1" && !!store.get("lockCred");
+const b64e = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = (str) => {
+const t = str.replace(/-/g, "+").replace(/_/g, "/");
+return Uint8Array.from(atob(t + "=".repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0));
+};
+const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+let lockBusy = false, hiddenAt = 0;
+const showLock = () => { $("lockMsg").textContent = ""; document.documentElement.classList.add("locked"); };
+
+async function verifyLock() {
+const id = store.get("lockCred");
+if (!id) return true;
+const cred = await navigator.credentials.get({ publicKey: {
+challenge: rnd(32),
+allowCredentials: [{ type: "public-key", id: b64d(id), transports: ["internal"] }],
+userVerification: "required", timeout: 60000
+} });
+return !!cred;
+}
+async function tryUnlock() {
+if (lockBusy) return;
+lockBusy = true;
+try {
+if (await verifyLock()) { document.documentElement.classList.remove("locked"); $("lockMsg").textContent = ""; }
+} catch (e) {
+$("lockMsg").textContent = "আনলক হয়নি, আবার চেষ্টা করুন";
+} finally { lockBusy = false; }
+}
+async function enableLock() {
+if (!window.PublicKeyCredential || !navigator.credentials) throw new Error("unsupported");
+let ok = false;
+try { ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) {}
+if (!ok) throw new Error("unsupported");
+const cred = await navigator.credentials.create({ publicKey: {
+challenge: rnd(32),
+rp: { name: "MyChat", id: location.hostname },
+user: { id: rnd(16), name: (me && me.email) || "mychat", displayName: (me && usersMap[me.uid] && usersMap[me.uid].name) || "MyChat" },
+pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+timeout: 60000, attestation: "none"
+} });
+store.set("lockCred", b64e(cred.rawId));
+store.set("lockOn", "1");
+}
+$("lockToggle").onchange = async () => {
+const want = $("lockToggle").checked;
+try {
+if (want) await enableLock();
+else {
+if (!(await verifyLock())) throw new Error("no");
+store.del("lockOn"); store.del("lockCred");
+}
+} catch (e) {
+$("lockToggle").checked = !want;
+alert(e.message === "unsupported" ? "এই ফোন/ব্রাউজারে লক চলবে না। ফোনে ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক সেট আছে কিনা দেখুন" : "লক বদলানো যায়নি");
+}
+};
+$("settingsBtn").addEventListener("click", () => { $("lockToggle").checked = lockOn(); });
+$("unlockBtn").onclick = tryUnlock;
+$("lockOut").onclick = () => {
+if (!confirm("লগআউট করে লক বন্ধ করবেন?")) return;
+store.del("lockOn"); store.del("lockCred");
+document.documentElement.classList.remove("locked");
+signOut(auth);
+};
+document.addEventListener("visibilitychange", () => {
+if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+if (lockOn() && hiddenAt && Date.now() - hiddenAt > 30000 && !pc && !gc) { showLock(); tryUnlock(); }
+hiddenAt = 0;
+});
+if (lockOn()) tryUnlock(); else document.documentElement.classList.remove("locked");
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 const lang = store.get("lang") === "en" ? "en" : "bn";
