@@ -155,8 +155,8 @@
 <div id="list" class="screen hidden">
   <header>
     <span class="grow">MyChat</span>
-    <button id="newGroupBtn">➕ গ্রুপ</button>
-    <button id="settingsBtn" class="icon">⚙️</button>
+    <button id="newGroupBtn" class="hidden">➕ গ্রুপ</button>
+    <button id="settingsBtn" class="icon hidden">⚙️</button><button id="homeMenuBtn" class="icon">⋮</button>
   </header>
   <div class="searchwrap"><input id="listSearch" type="text" placeholder="🔍 নাম দিয়ে খুঁজুন" autocomplete="off"></div>
   <div class="body">
@@ -201,6 +201,7 @@
     <button class="clip" id="clip" title="ছবি পাঠান">📷</button>
     <button class="clip" id="vclip" title="ভিডিও পাঠান">🎥</button>
     <input id="vfile" type="file" accept="video/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <button class="clip" id="vmic" title="ভয়েস মেসেজ">🎤</button>
     <input id="file" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <input id="text" type="text" placeholder="মেসেজ লিখুন" autocomplete="off">
     <button id="send">➤</button>
@@ -212,6 +213,7 @@
   <div class="card">
     <h3>সেটিংস</h3>
     <label class="item"><span>🌙 ডার্ক মোড</span><input type="checkbox" id="darkToggle"></label>
+    <div class="item" id="langItem"><span>🌐 ভাষা / Language</span><b id="langNow"></b></div>
     <label class="item"><span>🔔 মেসেজের শব্দ</span><input type="checkbox" id="soundToggle"></label>
     <div class="item" id="photoItem"><span>👤 প্রোফাইল ছবি বদলান</span><span class="avatar" id="myAvatar" style="width:36px;height:36px;font-size:16px"></span></div>
     <div class="item hidden" id="photoRemove"><span>🗑 প্রোফাইল ছবি সরান</span></div>
@@ -227,6 +229,9 @@
   <div class="card">
     <div class="item" id="mSearch"><span>🔍 খুঁজুন</span></div>
     <div class="item" id="mWall"><span>🖼 ওয়ালপেপার</span></div>
+    <div class="item" id="mFile"><span>📎 ফাইল পাঠান</span></div>
+    <input id="ffile" type="file" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <div class="item" id="mBlock"><span id="blockLabel">🚫 ব্লক করুন</span></div>
     <div class="item" id="mArchive"><span id="archiveLabel">📦 আর্কাইভ করুন</span></div>
   </div>
 </div>
@@ -247,6 +252,20 @@
   <button data-e="😮">😮</button><button data-e="😢">😢</button><button data-e="🙏">🙏</button>
 </div>
 
+<div id="profSheet" class="overlay hidden"><div class="card" style="text-align:center;padding-top:24px">
+  <div class="avatar" id="profAv" style="width:120px;height:120px;font-size:48px;margin:0 auto 12px"></div>
+  <div id="profName" style="font-size:20px;font-weight:600"></div>
+  <div id="profSub" class="empty" style="padding:6px"></div>
+  <div id="profMail" class="empty" style="padding:0 0 10px"></div>
+</div></div>
+<div id="homeMenu" class="overlay hidden"><div class="card">
+  <div class="item" id="hmGroup"><span>👥 নতুন গ্রুপ</span></div>
+  <div class="item" id="hmArch"><span>📦 আর্কাইভ করা চ্যাট</span></div>
+  <div class="item" id="hmBlock"><span>🚫 ব্লক করা ব্যবহারকারী</span></div>
+  <div class="item" id="hmSet"><span>⚙️ সেটিংস</span></div>
+  <div class="item red" id="hmOut"><span>লগআউট</span></div>
+</div></div>
+<div id="blockSheet" class="overlay hidden"><div class="card"><h3>ব্লক করা ব্যবহারকারী</h3><div id="blockList"></div></div></div>
 <div id="callUI" class="hidden">
   <video id="rv" autoplay playsinline></video>
   <video id="lv" class="hidden" autoplay playsinline muted></video>
@@ -500,7 +519,7 @@ function fmtTime(d) {
 }
 
 function previewOf(m, isGroup) {
-  let t = m.video ? "🎥 ভিডিও" : m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
+  let t = m.file ? "📎 " + (m.fname || "ফাইল") : m.audio ? "🎤 ভয়েস মেসেজ" : m.video ? "🎥 ভিডিও" : m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
   if (m.senderId === me.uid) t = "আপনি: " + t;
   else if (isGroup) t = ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ") + ": " + t;
   return t;
@@ -631,7 +650,7 @@ function loadUsers() {
   unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
     usersMap = {};
     snap.forEach((d) => { usersMap[d.id] = d.data(); });
-    if (chatId) { updateSub(); renderMsgs(false); }
+    if (chatId) { updateSub(); updateBar(); renderMsgs(false); }
     renderLists();
     if (chatId) $("archiveLabel").textContent = archivedIds().includes(chatId) ? "📤 আর্কাইভ থেকে ফেরান" : "📦 আর্কাইভ করুন";
   }, (err) => showError("users", err));
@@ -787,7 +806,7 @@ function highlight(node, text, q) {
 function openChat(id, title, isGroup) {
   chatId = id;
   chatIsGroup = isGroup;
-  chatTitle = title; chatPeer = isGroup ? null : id.split("_").find((u) => u !== me.uid); updateSub();
+  chatTitle = title; chatPeer = isGroup ? null : id.split("_").find((u) => u !== me.uid); updateSub(); updateBar();
   $("msgs").innerHTML = "";
   closeSearch();
   applyWallpaper();
@@ -844,6 +863,21 @@ function renderMsgs(scroll) {
       v.src = m.video; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
       v.onclick = (ev) => ev.stopPropagation();
       b.appendChild(v);
+    }
+    if (m.file) {
+      const fa = document.createElement("a");
+      fa.href = m.file; fa.target = "_blank"; fa.rel = "noopener";
+      fa.textContent = "📄 " + (m.fname || "ফাইল");
+      fa.style.cssText = "display:block;padding:8px 4px;color:inherit;font-weight:600;word-break:break-all";
+      fa.onclick = (ev) => ev.stopPropagation();
+      b.appendChild(fa);
+    }
+    if (m.audio) {
+      const a = document.createElement("audio");
+      a.src = m.audio.replace("/upload/", "/upload/f_mp3/"); a.controls = true; a.preload = "none";
+      a.style.cssText = "max-width:100%;width:230px;display:block";
+      a.onclick = (ev) => ev.stopPropagation();
+      b.appendChild(a);
     }
     if (m.text) {
       const sp = document.createElement("span");
@@ -942,7 +976,7 @@ $("lightbox").onclick = () => $("lightbox").classList.add("hidden");
 
 async function sendMsg() {
   const text = $("text").value.trim();
-  if (!text || !chatId) return;
+  if (!text || !chatId || !canSend()) return;
   $("text").value = "";
   try {
     await addDoc(collection(db, "chats", chatId, "messages"), {
@@ -991,6 +1025,7 @@ $("file").onchange = async () => {
   const file = input.files && input.files[0];
   if (!file) return;
   if (!chatId) { alert("আগে একটা চ্যাট খুলুন"); return; }
+  if (!canSend()) { input.value = ""; return; }
   try {
     const data = await compressImage(file);
     await addDoc(collection(db, "chats", chatId, "messages"), {
@@ -1014,6 +1049,7 @@ $("vclip").onclick = () => {
 $("vfile").onchange = async () => {
   const input = $("vfile"), file = input.files && input.files[0];
   if (!file || !chatId) return;
+  if (!canSend()) { input.value = ""; return; }
   if (file.size > 60 * 1024 * 1024) { alert("ভিডিও ৬০ MB-র বেশি বড়"); input.value = ""; return; }
   const cid = chatId, btn = $("vclip");
   btn.textContent = "⏳"; btn.disabled = true;
@@ -1086,7 +1122,7 @@ function watchCall(id) {
   });
 }
 async function startCall(type) {
-  if (!chatId || chatIsGroup || pc) return;
+  if (!chatId || chatIsGroup || pc || !canSend()) return;
   const id = chatId, peer = id.split("_").find((u) => u !== me.uid);
   try {
     await setupCall(id, type);
@@ -1148,7 +1184,7 @@ onAuthStateChanged(auth, (u) => {
       if (c.type === "removed") { if (incoming && incoming.id === c.doc.id) hideIncoming(); return; }
       const d = c.doc.data();
       const t = d.time && d.time.toMillis ? d.time.toMillis() : Date.now();
-      if (Date.now() - t > 60000 || pc) return;
+      if (Date.now() - t > 60000 || pc || ((usersMap[me.uid] && usersMap[me.uid].blocked) || []).includes(d.from)) return;
       incoming = { id: c.doc.id, d };
       $("inWho").textContent = nameOf(d.from) + (d.type === "video" ? " ভিডিও কল করছেন" : " ফোন করছেন");
       $("incoming").classList.remove("hidden");
@@ -1210,6 +1246,184 @@ function seenBy(dt) {
     const r = usersMap[uid] && usersMap[uid].reads && usersMap[uid].reads[chatId];
     return r && r.toMillis && r.toMillis() >= dt.getTime();
   });
+}
+
+/* ---------- ব্লক ---------- */
+function blockState() {
+  const mine = (usersMap[me.uid] && usersMap[me.uid].blocked) || [];
+  const peer = chatPeer && usersMap[chatPeer];
+  return { byMe: !!chatPeer && mine.includes(chatPeer), me: !!(peer && (peer.blocked || []).includes(me.uid)) };
+}
+function canSend() {
+  const b = blockState();
+  if (b.byMe) { alert("আপনি এই ব্যবহারকারীকে ব্লক করেছেন"); return false; }
+  if (b.me) { alert("মেসেজ পাঠানো যাচ্ছে না"); return false; }
+  return true;
+}
+function updateBar() {
+  const b = blockState(), off = b.byMe || b.me;
+  ["text", "send", "clip", "vclip", "vmic"].forEach((id) => { $(id).disabled = off; });
+  $("text").placeholder = b.byMe ? "ব্লক করা আছে" : b.me ? "মেসেজ পাঠানো যাচ্ছে না" : "মেসেজ লিখুন";
+}
+$("menuBtn").addEventListener("click", () => {
+  $("mBlock").classList.toggle("hidden", !chatPeer);
+  $("blockLabel").textContent = blockState().byMe ? "✅ আনব্লক করুন" : "🚫 ব্লক করুন";
+});
+$("mBlock").onclick = async () => {
+  $("chatMenu").classList.add("hidden");
+  if (!chatPeer) return;
+  const was = blockState().byMe;
+  try {
+    await setDoc(doc(db, "users", me.uid), { blocked: was ? arrayRemove(chatPeer) : arrayUnion(chatPeer) }, { merge: true });
+  } catch (e) { alert("করা যায়নি: " + (e.code || e.message)); }
+};
+function openBlocked() {
+  const box = $("blockList");
+  box.innerHTML = "";
+  const ids = (usersMap[me.uid] && usersMap[me.uid].blocked) || [];
+  if (!ids.length) box.innerHTML = '<div class="empty">কাউকে ব্লক করা নেই</div>';
+  ids.forEach((uid) => {
+    const d = document.createElement("div"); d.className = "item";
+    const n = document.createElement("span"); n.textContent = nameOf(uid);
+    const b = document.createElement("span"); b.textContent = "আনব্লক"; b.style.color = "var(--accent)";
+    b.onclick = async () => {
+      try { await setDoc(doc(db, "users", me.uid), { blocked: arrayRemove(uid) }, { merge: true }); openBlocked(); } catch (e) {}
+    };
+    d.append(n, b); box.appendChild(d);
+  });
+  $("blockSheet").classList.remove("hidden");
+}
+
+/* ---------- হোম মেনু (WhatsApp-এর মতো) ---------- */
+["homeMenu", "blockSheet"].forEach((id) => { $(id).onclick = (e) => { if (e.target === $(id)) $(id).classList.add("hidden"); }; });
+$("homeMenuBtn").onclick = () => $("homeMenu").classList.remove("hidden");
+const closeHome = () => $("homeMenu").classList.add("hidden");
+$("hmGroup").onclick = () => { closeHome(); $("newGroupBtn").click(); };
+$("hmSet").onclick = () => { closeHome(); $("settingsBtn").click(); };
+$("hmOut").onclick = () => { closeHome(); $("logout").click(); };
+$("hmBlock").onclick = () => { closeHome(); openBlocked(); };
+$("hmArch").onclick = () => { closeHome(); showArch = true; renderLists(); $("archHead").scrollIntoView(); };
+
+/* ---------- ভয়েস মেসেজ ---------- */
+let rec = null, recChunks = [], recTimer = null;
+$("vmic").onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  if (!chatId || !canSend()) return;
+  if (!CLOUD_NAME || !UPLOAD_PRESET || !window.MediaRecorder) { alert("এই ফোনে ভয়েস মেসেজ চলবে না"); return; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mt = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    const cid = chatId, mic = $("vmic");
+    const r = new MediaRecorder(st, mt ? { mimeType: mt } : {});
+    rec = r; recChunks = [];
+    r.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+    r.onstop = async () => {
+      clearTimeout(recTimer);
+      st.getTracks().forEach((t) => t.stop());
+      rec = null; mic.textContent = "⏳"; mic.style.background = ""; mic.disabled = true;
+      try {
+        const blob = new Blob(recChunks, { type: r.mimeType || mt || "audio/webm" });
+        if (blob.size < 2000) return;
+        const fd = new FormData();
+        fd.append("file", blob, "voice." + (blob.type.includes("mp4") ? "m4a" : "webm"));
+        fd.append("upload_preset", UPLOAD_PRESET);
+        const res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
+        const j = await res.json();
+        if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+        await addDoc(collection(db, "chats", cid, "messages"), { text: "", audio: j.secure_url, senderId: me.uid, time: serverTimestamp() });
+      } catch (e) {
+        alert("ভয়েস পাঠানো যায়নি: " + (e.code || e.message));
+      } finally { mic.textContent = "🎤"; mic.disabled = false; }
+    };
+    r.start();
+    mic.textContent = "⏹"; mic.style.background = "#d32f2f"; mic.style.color = "#fff";
+    recTimer = setTimeout(() => { if (rec) rec.stop(); }, 180000);
+  } catch (e) {
+    alert("মাইক চালু করা যায়নি: " + (e.name || e.message));
+  }
+};
+
+/* ---------- প্রোফাইল দেখা ---------- */
+$("chatName").style.cursor = "pointer";
+$("chatName").onclick = () => {
+  if (!chatPeer) return;
+  const u = usersMap[chatPeer] || {}, av = $("profAv");
+  av.innerHTML = ""; av.textContent = "";
+  setAvatar(av, u.name || "?", u.photo);
+  av.onclick = () => { if (u.photo) { $("lbimg").src = u.photo; $("lightbox").classList.remove("hidden"); } };
+  $("profName").textContent = u.name || "নামহীন";
+  $("profSub").textContent = seenText(chatPeer);
+  $("profMail").textContent = u.email || "";
+  $("profSheet").classList.remove("hidden");
+};
+$("profSheet").onclick = (e) => { if (e.target === $("profSheet")) $("profSheet").classList.add("hidden"); };
+
+/* ---------- ফাইল পাঠানো ---------- */
+$("mFile").onclick = () => { $("chatMenu").classList.add("hidden"); if (canSend()) $("ffile").click(); };
+$("ffile").onchange = async () => {
+  const input = $("ffile"), file = input.files && input.files[0];
+  if (!file || !chatId) return;
+  if (file.size > 10 * 1024 * 1024) { alert("ফাইল ১০ MB-র বেশি বড়"); input.value = ""; return; }
+  const cid = chatId;
+  try {
+    const fd = new FormData();
+    fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
+    const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+    await addDoc(collection(db, "chats", cid, "messages"), { text: "", file: j.secure_url, fname: file.name.slice(0, 80), senderId: me.uid, time: serverTimestamp() });
+  } catch (e) {
+    alert("ফাইল পাঠানো যায়নি: " + (e.code || e.message));
+  } finally { input.value = ""; }
+};
+
+/* ---------- ভাষা (বাংলা / English) ---------- */
+const lang = store.get("lang") === "en" ? "en" : "bn";
+$("langNow").textContent = lang === "en" ? "English" : "বাংলা";
+$("langItem").onclick = () => { store.set("lang", lang === "en" ? "bn" : "en"); location.reload(); };
+if (lang === "en") {
+  document.documentElement.lang = "en";
+  const EN = {
+    "আপনার অ্যাকাউন্টে লগইন করুন": "Log in to your account", "নতুন অ্যাকাউন্ট খুলুন": "Create a new account",
+    "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন": "Already have an account? Log in", "অ্যাকাউন্ট খুলুন": "Sign up",
+    "লগইন": "Log in", "লগআউট": "Log out", "আপনার নাম": "Your name", "ইমেইল": "Email",
+    "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)": "Password (at least 6 characters)", "নতুন কথা শুরু করুন": "Start a new chat",
+    "🔍 নাম দিয়ে খুঁজুন": "🔍 Search by name", "নতুন গ্রুপ": "New group", "গ্রুপের নাম": "Group name",
+    "সদস্য বেছে নিন": "Select members", "গ্রুপ বানান": "Create group", "মেসেজ লিখুন": "Type a message",
+    "এই চ্যাটে খুঁজুন": "Search in this chat", "সেটিংস": "Settings", "ডার্ক মোড": "Dark mode",
+    "মেসেজের শব্দ": "Message sound", "প্রোফাইল ছবি বদলান": "Change profile photo", "প্রোফাইল ছবি সরান": "Remove profile photo",
+    "থিমের রঙ": "Theme color", "খুঁজুন": "Search", "ওয়ালপেপার": "Wallpaper", "চ্যাটের ওয়ালপেপার": "Chat wallpaper",
+    "আর্কাইভ করা চ্যাট": "Archived chats", "আর্কাইভ থেকে ফেরান": "Unarchive", "আর্কাইভ করুন": "Archive",
+    "নিজের ছবি বেছে নিন": "Choose your photo", "ডিফল্ট": "Default", "ব্লক করা ব্যবহারকারী": "Blocked users",
+    "কাউকে ব্লক করা নেই": "No blocked users", "আনব্লক করুন": "Unblock", "আনব্লক": "Unblock", "ব্লক করুন": "Block",
+    "ব্লক করা আছে": "Blocked", "ফাইল পাঠান": "Send file", "ভাষা / Language": "Language", "গ্রুপ": "Group",
+    "চ্যাট": "Chats", "ছবি": "Photo", "ভিডিও কল করছেন": "is video calling", "ফোন করছেন": "is calling",
+    "ভিডিও": "Video", "ভয়েস মেসেজ": "Voice message", "ফাইল": "File", "গতকাল": "Yesterday", "আপনি": "You",
+    "অনলাইন": "Online", "শেষ দেখা": "Last seen", "এই মেসেজটি মুছে ফেলবেন?": "Delete this message?",
+    "কেউ একজন": "Someone", "নামহীন": "Unnamed", "জন সদস্য": "members", "টি পাওয়া গেছে": "found",
+    "কথা চলছে": "In call", "-কে ডাকা হচ্ছে": " is being called", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection",
+    "মেসেজ পাঠানো যাচ্ছে না": "Cannot send messages", "মেসেজ যায়নি": "Message not sent",
+    "আপনি এই ব্যবহারকারীকে ব্লক করেছেন": "You blocked this user", "ইমেইল বা পাসওয়ার্ড ভুল": "Wrong email or password",
+    "সমস্যা": "Error", "যায়নি": "failed", "যায়নি:": "failed:"
+  };
+  const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
+  const BN = /[\u0980-\u09FF]/;
+  const tr = (str) => { let o = str; for (const k of keys) if (o.includes(k)) o = o.split(k).join(EN[k]); return o; };
+  const trNode = (n) => {
+    if (n.nodeType === 3) { if (BN.test(n.nodeValue)) { const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } }
+    else if (n.nodeType === 1) {
+      if (n.placeholder && BN.test(n.placeholder)) n.placeholder = tr(n.placeholder);
+      if (n.title && BN.test(n.title)) n.title = tr(n.title);
+      n.childNodes.forEach(trNode);
+    }
+  };
+  const _al = window.alert, _cf = window.confirm;
+  window.alert = (m) => _al(tr(String(m)));
+  window.confirm = (m) => _cf(tr(String(m)));
+  trNode(document.body);
+  new MutationObserver((ms) => ms.forEach((m) => {
+    if (m.type === "childList") m.addedNodes.forEach(trNode); else trNode(m.target);
+  })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder"] });
 }
 </script>
 </body>
