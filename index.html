@@ -9,27 +9,28 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>MyChat</title>
 <style>
+  :root { --accent: #075E54; --mine: #dcf8c6; --mine-dark: #005c4b; }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #ece5dd; color: #111; }
   .hidden { display: none !important; }
   .screen { display: flex; flex-direction: column; height: 100dvh; max-width: 600px; margin: 0 auto; background: #fff; }
 
-  header { background: #075E54; color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
+  header { background: var(--accent); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
   header .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   header button { background: none; border: none; color: #fff; font-size: 14px; cursor: pointer; padding: 4px 6px; }
   header .back { font-size: 24px; }
   header .icon { font-size: 20px; }
 
   #auth { justify-content: center; padding: 24px; background: #fff; }
-  #auth h1 { color: #075E54; font-size: 30px; margin-bottom: 6px; }
+  #auth h1 { color: var(--accent); font-size: 30px; margin-bottom: 6px; }
   #auth p.sub { color: #666; margin-bottom: 22px; }
   #auth input { width: 100%; padding: 13px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
-  #auth button.main { width: 100%; padding: 14px; background: #075E54; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
-  #auth button.link { background: none; border: none; color: #075E54; margin-top: 16px; font-size: 15px; cursor: pointer; width: 100%; }
+  #auth button.main { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  #auth button.link { background: none; border: none; color: var(--accent); margin-top: 16px; font-size: 15px; cursor: pointer; width: 100%; }
   #err { color: #c62828; font-size: 14px; margin-bottom: 10px; min-height: 18px; }
 
   .body { flex: 1; overflow-y: auto; }
-  .sec { padding: 8px 16px; font-size: 13px; font-weight: 600; color: #075E54; background: #f5f5f5; }
+  .sec { padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--accent); background: #f5f5f5; }
   .sec.click { cursor: pointer; }
   .row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #eee; cursor: pointer; }
   .row:active { background: #f2f2f2; }
@@ -41,8 +42,8 @@
 
   #gname { margin: 14px 16px 6px; width: calc(100% - 32px); padding: 13px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
   .pick { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid #eee; }
-  .pick input { width: 22px; height: 22px; accent-color: #075E54; }
-  #createGroup { margin: 14px 16px; padding: 14px; background: #075E54; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .pick input { width: 22px; height: 22px; accent-color: var(--accent); }
+  #createGroup { margin: 14px 16px; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
 
   #searchbar { display: flex; gap: 8px; padding: 8px 12px; background: #f0f0f0; align-items: center; }
   #searchbar input { flex: 1; min-width: 0; padding: 10px 14px; border: none; border-radius: 20px; font-size: 16px; outline: none; }
@@ -51,7 +52,7 @@
 
   #msgs { flex: 1; overflow-y: auto; padding: 10px; background: #ece5dd; display: flex; flex-direction: column; gap: 4px; }
   .bubble { max-width: 80%; padding: 7px 10px 5px; border-radius: 8px; font-size: 16px; line-height: 1.35; word-wrap: break-word; white-space: pre-wrap; box-shadow: 0 1px 1px rgba(0,0,0,.12); cursor: pointer; }
-  .bubble.me { align-self: flex-end; background: #dcf8c6; border-top-right-radius: 0; }
+  .bubble.me { align-self: flex-end; background: var(--mine); border-top-right-radius: 0; }
   .bubble.them { align-self: flex-start; background: #fff; border-top-left-radius: 0; }
   .bubble .who { display: block; font-size: 13px; font-weight: 600; color: #128C7E; margin-bottom: 2px; }
   .bubble img { display: block; max-width: 100%; border-radius: 6px; margin: 2px 0; }
@@ -62,8 +63,8 @@
 
   .bar { display: flex; gap: 8px; padding: 8px; background: #f0f0f0; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); align-items: center; }
   .bar input[type=text] { flex: 1; min-width: 0; padding: 12px 14px; border: none; border-radius: 22px; font-size: 16px; outline: none; }
-  .bar button { width: 46px; height: 46px; border-radius: 50%; border: none; background: #075E54; color: #fff; font-size: 20px; cursor: pointer; flex-shrink: 0; }
-  .bar button.clip { background: #fff; color: #075E54; font-size: 22px; }
+  .bar button { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 20px; cursor: pointer; flex-shrink: 0; }
+  .bar button.clip { background: #fff; color: var(--accent); font-size: 22px; }
 
   #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; z-index: 30; }
   #lightbox img { max-width: 100%; max-height: 100%; }
@@ -73,10 +74,10 @@
 
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
   .card { background: #fff; width: 100%; max-width: 600px; border-radius: 16px 16px 0 0; padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .card h3 { padding: 12px 20px; font-size: 15px; color: #075E54; }
+  .card h3 { padding: 12px 20px; font-size: 15px; color: var(--accent); }
   .card .item { padding: 15px 20px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
   .card .item:active { background: #f2f2f2; }
-  .card .item input { width: 22px; height: 22px; accent-color: #075E54; }
+  .card .item input { width: 22px; height: 22px; accent-color: var(--accent); }
   .card .item.red { color: #c62828; }
   .swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 20px 14px; }
   .sw { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #bbb; cursor: pointer; }
@@ -97,7 +98,7 @@
   body.dark #auth button.link { color: #25D366; }
   body.dark #msgs { background: #0b141a; }
   body.dark .bubble.them { background: #202c33; color: #e9edef; }
-  body.dark .bubble.me { background: #005c4b; color: #e9edef; }
+  body.dark .bubble.me { background: var(--mine-dark); color: #e9edef; }
   body.dark .bubble .t { color: #8696a0; }
   body.dark .bubble .who { color: #25D366; }
   body.dark .bubble .reacts { background: rgba(255,255,255,.12); }
@@ -109,6 +110,21 @@
   body.dark .card h3 { color: #25D366; }
   body.dark .card .item:active { background: #2a3942; }
   body.dark .sw.def { background: #111b21; color: #e9edef; }
+
+  .avatar { overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .row .info { flex: 1; min-width: 0; }
+  .row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .row .time { font-size: 12px; color: #777; white-space: nowrap; }
+  .row .mail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .searchwrap { padding: 8px 12px; background: #f0f0f0; }
+  #listSearch { width: 100%; padding: 10px 14px; border: none; border-radius: 20px; font-size: 16px; outline: none; }
+  .card { max-height: 85vh; overflow-y: auto; }
+  .sw.sel { border: 3px solid #111; }
+  body.dark .searchwrap { background: #1f2c34; }
+  body.dark #listSearch { background: #2a3942; color: #e9edef; }
+  body.dark .row .time { color: #8696a0; }
+  body.dark .sw.sel { border-color: #fff; }
 </style>
 </head>
 <body>
@@ -132,10 +148,11 @@
     <button id="newGroupBtn">➕ গ্রুপ</button>
     <button id="settingsBtn" class="icon">⚙️</button>
   </header>
+  <div class="searchwrap"><input id="listSearch" type="text" placeholder="🔍 নাম দিয়ে খুঁজুন" autocomplete="off"></div>
   <div class="body">
-    <div class="sec">গ্রুপ</div>
+    <div class="sec">চ্যাট</div>
     <div id="groups"></div>
-    <div class="sec">মানুষ</div>
+    <div class="sec hidden" id="newHead">নতুন কথা শুরু করুন</div>
     <div id="users"></div>
     <div class="sec click hidden" id="archHead"></div>
     <div id="archived" class="hidden"></div>
@@ -184,6 +201,11 @@
     <h3>সেটিংস</h3>
     <label class="item"><span>🌙 ডার্ক মোড</span><input type="checkbox" id="darkToggle"></label>
     <label class="item"><span>🔔 মেসেজের শব্দ</span><input type="checkbox" id="soundToggle"></label>
+    <div class="item" id="photoItem"><span>👤 প্রোফাইল ছবি বদলান</span><span class="avatar" id="myAvatar" style="width:36px;height:36px;font-size:16px"></span></div>
+    <div class="item hidden" id="photoRemove"><span>🗑 প্রোফাইল ছবি সরান</span></div>
+    <input id="avfile" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <h3>থিমের রঙ</h3>
+    <div class="swatches" id="themes"></div>
     <div class="item red" id="logout"><span>লগআউট</span></div>
   </div>
 </div>
@@ -223,7 +245,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
-  query, orderBy, where, serverTimestamp, arrayUnion, arrayRemove, deleteField
+  query, orderBy, where, limit, serverTimestamp, arrayUnion, arrayRemove, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -254,6 +276,26 @@ let darkOn = store.get("dark") === "1";
 let soundOn = store.get("sound") !== "0";
 function applyDark() { document.body.classList.toggle("dark", darkOn); }
 applyDark();
+
+/* ---------- থিমের রঙ ---------- */
+const themes = [
+  { a: "#075E54", m: "#dcf8c6", d: "#005c4b" },
+  { a: "#1565c0", m: "#d6e8ff", d: "#0b4a8f" },
+  { a: "#6a1b9a", m: "#eadcff", d: "#4a2c8f" },
+  { a: "#c2185b", m: "#ffdce5", d: "#8f2c4a" },
+  { a: "#e65100", m: "#ffe6c7", d: "#8f5a14" }
+];
+let themeIdx = parseInt(store.get("theme") || "0", 10) || 0;
+function applyTheme(i) {
+  const t = themes[i] || themes[0];
+  const r = document.documentElement.style;
+  r.setProperty("--accent", t.a);
+  r.setProperty("--mine", t.m);
+  r.setProperty("--mine-dark", t.d);
+  const mt = document.querySelector('meta[name="theme-color"]');
+  if (mt) mt.setAttribute("content", t.a);
+}
+applyTheme(themeIdx);
 
 let isRegister = false;
 let me = null;
@@ -317,6 +359,8 @@ onAuthStateChanged(auth, (user) => {
     me = null;
     [unsubUsers, unsubGroups, unsubMsgs].forEach(u => u && u());
     usersMap = {}; groupsCache = [];
+    Object.keys(lastUnsubs).forEach((k) => { lastUnsubs[k](); delete lastUnsubs[k]; });
+    Object.keys(lastMsg).forEach((k) => delete lastMsg[k]);
     show("auth");
   }
 });
@@ -364,58 +408,199 @@ function showError(boxId, err) {
   $(boxId).innerHTML = '<div class="empty" style="color:#c62828">সমস্যা: ' + err.code + '<br><small>' + err.message + '</small></div>';
 }
 
-function makeRow(avatarText, isGroup, title, sub, onClick) {
+function setAvatar(el, name, photo) {
+  el.textContent = "";
+  if (photo) {
+    const im = document.createElement("img");
+    im.src = photo;
+    el.appendChild(im);
+  } else {
+    el.textContent = (name || "?").trim().charAt(0).toUpperCase();
+  }
+}
+
+function makeRow(it) {
   const row = document.createElement("div");
   row.className = "row";
   const av = document.createElement("div");
-  av.className = "avatar" + (isGroup ? " group" : "");
-  av.textContent = avatarText;
+  av.className = "avatar" + (it.isGroup ? " group" : "");
+  if (it.isGroup) av.textContent = "👥"; else setAvatar(av, it.name, it.photo);
   const info = document.createElement("div");
+  info.className = "info";
+  const top = document.createElement("div");
+  top.className = "top";
   const n = document.createElement("div");
   n.className = "name";
-  n.textContent = title;
+  n.textContent = it.name;
+  const tm = document.createElement("div");
+  tm.className = "time";
+  tm.textContent = it.time || "";
+  top.append(n, tm);
   const m = document.createElement("div");
   m.className = "mail";
-  m.textContent = sub;
-  info.append(n, m);
+  m.textContent = it.sub;
+  info.append(top, m);
   row.append(av, info);
-  row.onclick = onClick;
+  row.onclick = () => openChat(it.id, it.name, it.isGroup);
   return row;
 }
 
 const archivedIds = () => (me && usersMap[me.uid] && usersMap[me.uid].archived) || [];
 
+/* প্রতিটা চ্যাটের শেষ মেসেজ */
+const lastMsg = {};
+const lastUnsubs = {};
+let renderTimer = null;
+let listFilter = "";
+function scheduleRender() { clearTimeout(renderTimer); renderTimer = setTimeout(renderLists, 80); }
+
+function watchLast(id) {
+  if (lastUnsubs[id]) return;
+  const q = query(collection(db, "chats", id, "messages"), orderBy("time", "desc"), limit(1));
+  lastUnsubs[id] = onSnapshot(q, (snap) => {
+    lastMsg[id] = snap.empty ? null : snap.docs[0].data();
+    scheduleRender();
+  }, () => { lastMsg[id] = null; });
+}
+
+const tsOf = (m) => m ? (m.time && m.time.toMillis ? m.time.toMillis() : Date.now()) : 0;
+
+function fmtTime(d) {
+  if (!d) return "";
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return "গতকাল";
+  return d.toLocaleDateString([], { day: "2-digit", month: "2-digit" });
+}
+
+function previewOf(m, isGroup) {
+  let t = m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
+  if (m.senderId === me.uid) t = "আপনি: " + t;
+  else if (isGroup) t = ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ") + ": " + t;
+  return t;
+}
+
 function renderLists() {
   if (!me) return;
+  const mine = usersMap[me.uid] || {};
+  setAvatar($("myAvatar"), mine.name, mine.photo);
+  $("photoRemove").classList.toggle("hidden", !mine.photo);
+
   const arch = archivedIds();
-  const gBox = $("groups"), uBox = $("users"), aBox = $("archived");
-  gBox.innerHTML = ""; uBox.innerHTML = ""; aBox.innerHTML = "";
-  let gc = 0, uc = 0, ac = 0;
+  const f = listFilter;
+  const chats = [], fresh = [], archived = [];
+  const add = (it) => {
+    if (f && !it.name.toLowerCase().includes(f)) return;
+    if (arch.includes(it.id)) archived.push(it);
+    else if (it.m || it.isGroup) chats.push(it);
+    else fresh.push(it);
+  };
 
   groupsCache.forEach((g) => {
-    const row = makeRow("👥", true, g.name || "গ্রুপ", (g.members || []).length + " জন সদস্য",
-      () => openChat(g.id, g.name || "গ্রুপ", true));
-    if (arch.includes(g.id)) { aBox.appendChild(row); ac++; } else { gBox.appendChild(row); gc++; }
+    watchLast(g.id);
+    const m = lastMsg[g.id] || null;
+    add({
+      id: g.id, isGroup: true, name: g.name || "গ্রুপ", photo: null, m,
+      t: m ? tsOf(m) : (g.time && g.time.toMillis ? g.time.toMillis() : 0),
+      time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
+      sub: m ? previewOf(m, true) : ((g.members || []).length + " জন সদস্য")
+    });
   });
 
   Object.keys(usersMap).forEach((uid) => {
     if (uid === me.uid) return;
     const u = usersMap[uid];
     const id = [me.uid, uid].sort().join("_");
-    const name = u.name || "নামহীন";
-    const row = makeRow(name.trim().charAt(0).toUpperCase(), false, name, u.email || "",
-      () => openChat(id, name, false));
-    if (arch.includes(id)) { aBox.appendChild(row); ac++; } else { uBox.appendChild(row); uc++; }
+    watchLast(id);
+    const m = lastMsg[id] || null;
+    add({
+      id, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m,
+      t: tsOf(m),
+      time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
+      sub: m ? previewOf(m, false) : (u.email || "")
+    });
   });
 
-  if (gc === 0) gBox.innerHTML = '<div class="empty">কোনো গ্রুপ নেই।<br>ওপরের "➕ গ্রুপ" চেপে নতুন গ্রুপ বানান।</div>';
-  if (uc === 0) uBox.innerHTML = '<div class="empty">এখানে কেউ নেই।<br>বন্ধুকে এই অ্যাপের লিংক পাঠান।</div>';
+  chats.sort((a, b) => b.t - a.t);
+  archived.sort((a, b) => b.t - a.t);
+  fresh.sort((a, b) => a.name.localeCompare(b.name));
 
-  $("archHead").classList.toggle("hidden", ac === 0);
-  $("archHead").textContent = "📦 আর্কাইভ করা চ্যাট (" + ac + ") " + (showArch ? "▲" : "▼");
-  aBox.classList.toggle("hidden", !showArch || ac === 0);
+  const fill = (box, arr) => { box.innerHTML = ""; arr.forEach((it) => box.appendChild(makeRow(it))); };
+  fill($("groups"), chats);
+  fill($("users"), fresh);
+  fill($("archived"), archived);
+
+  if (!chats.length && !(f && fresh.length)) {
+    $("groups").innerHTML = '<div class="empty">' + (f ? "কিছু পাওয়া যায়নি।" :
+      'এখনও কোনো চ্যাট নেই।<br>নিচের তালিকা থেকে কাউকে বেছে কথা শুরু করুন, বা "➕ গ্রুপ" চেপে গ্রুপ বানান।') + "</div>";
+  }
+  $("newHead").classList.toggle("hidden", !fresh.length);
+  $("archHead").classList.toggle("hidden", !archived.length);
+  $("archHead").textContent = "📦 আর্কাইভ করা চ্যাট (" + archived.length + ") " + (showArch ? "▲" : "▼");
+  $("archived").classList.toggle("hidden", !showArch || !archived.length);
 }
 $("archHead").onclick = () => { showArch = !showArch; renderLists(); };
+
+$("listSearch").addEventListener("input", () => {
+  listFilter = $("listSearch").value.trim().toLowerCase();
+  renderLists();
+});
+
+/* ---------- প্রোফাইল ছবি ---------- */
+function compressSquare(file, size) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      c.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad-image")); };
+    img.src = url;
+  });
+}
+$("photoItem").onclick = () => $("avfile").click();
+$("avfile").onchange = async () => {
+  const input = $("avfile");
+  const f = input.files && input.files[0];
+  if (!f) return;
+  try {
+    const data = await compressSquare(f, 160);
+    await setDoc(doc(db, "users", me.uid), { photo: data }, { merge: true });
+  } catch (e) {
+    alert("ছবি দেওয়া যায়নি: " + (e.code || e.message));
+  } finally {
+    input.value = "";
+  }
+};
+$("photoRemove").onclick = async () => {
+  try {
+    await updateDoc(doc(db, "users", me.uid), { photo: deleteField() });
+  } catch (e) {
+    alert("ছবি সরানো যায়নি: " + (e.code || e.message));
+  }
+};
+
+/* ---------- থিম বাছাই ---------- */
+function buildThemes() {
+  const box = $("themes");
+  box.innerHTML = "";
+  themes.forEach((t, i) => {
+    const d = document.createElement("div");
+    d.className = "sw" + (i === themeIdx ? " sel" : "");
+    d.style.background = t.a;
+    d.onclick = () => { themeIdx = i; store.set("theme", String(i)); applyTheme(i); buildThemes(); };
+    box.appendChild(d);
+  });
+}
+buildThemes();
 
 function loadUsers() {
   if (unsubUsers) unsubUsers();
