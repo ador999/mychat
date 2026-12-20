@@ -113,6 +113,46 @@ body.dark .card h3 { color: #25D366; }
 body.dark .card .item:active { background: #2a3942; }
 body.dark .sw.def { background: #111b21; color: #e9edef; }
 
+
+/* ---------- মেসেঞ্জার স্টাইল ---------- */
+#chat header { background: #fff; color: #111; padding: 8px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+#chat header button { color: var(--accent); }
+#chat header .grow { font-size: 17px; line-height: 1.2; }
+#chat header .avatar { width: 40px; height: 40px; font-size: 17px; }
+body.dark #chat header { background: #1f2c34; color: #e9edef; }
+.bubble { border-radius: 18px; }
+.bubble.them { border-top-left-radius: 18px; }
+.mrow { align-self: flex-start; display: flex; align-items: flex-end; gap: 6px; max-width: 88%; }
+.mrow .bubble { max-width: 100%; }
+.mrow .avatar { width: 28px; height: 28px; font-size: 13px; }
+.mrow .spacer { width: 28px; flex-shrink: 0; }
+.tl { align-self: center; font-size: 12px; color: #777; padding: 8px 0 4px; text-transform: none; }
+body.dark .tl { color: #8696a0; }
+.tick { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid #999; color: #999; font-size: 9px; margin-left: 4px; vertical-align: middle; line-height: 1; }
+.tick.seen { background: #1e88e5; border-color: #1e88e5; color: #fff; }
+.callcard { min-width: 200px; }
+.callcard .ch { display: flex; align-items: center; gap: 10px; }
+.callcard .ci { width: 42px; height: 42px; border-radius: 50%; background: #9e9e9e; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.callcard b { display: block; font-size: 15px; }
+.callcard .again { display: block; width: 100%; margin-top: 8px; padding: 9px; border: none; border-radius: 10px; background: rgba(0,0,0,.07); color: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+#typingRow { display: flex; align-items: flex-end; gap: 6px; padding: 2px 10px 6px; background: #ece5dd; }
+#typingRow .avatar { width: 28px; height: 28px; font-size: 13px; }
+#typingRow .dots { background: #fff; border-radius: 18px; padding: 11px 14px; display: flex; gap: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+#typingRow .dots i { width: 7px; height: 7px; border-radius: 50%; background: #999; animation: tdot 1.2s infinite ease-in-out; }
+#typingRow .dots i:nth-child(2) { animation-delay: .2s; }
+#typingRow .dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes tdot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+body.dark #typingRow { background: #0b141a; }
+body.dark #typingRow .dots { background: #202c33; }
+.bar { background: #fff; gap: 4px; border-top: 1px solid #e4e4e4; }
+.bar button.clip { background: transparent; color: var(--accent); font-size: 24px; width: 40px; }
+.bar input[type=text] { background: #f0f2f5; }
+.bar button#send { background: transparent; color: var(--accent); font-size: 26px; }
+.bar button#send.has { background: var(--accent); color: #fff; font-size: 20px; }
+body.dark .bar { background: #1f2c34; border-top-color: #2a3942; }
+body.dark .bar button.clip { background: transparent; }
+body.dark .bar input[type=text] { background: #2a3942; }
+
 .avatar { overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .row .info { flex: 1; min-width: 0; }
@@ -238,6 +278,7 @@ body.dark .splus { border-color: #111b21; }
 <div id="chat" class="screen hidden">
 <header>
 <button class="back" id="back">←</button>
+<div class="avatar" id="chatAv"></div>
 <span class="grow" id="chatName"></span>
 <button id="callA" class="icon">📞</button><button id="callV" class="icon">📹</button><button id="menuBtn" class="icon">⋮</button>
 </header>
@@ -248,6 +289,7 @@ body.dark .splus { border-color: #111b21; }
 <button id="searchClose">✕</button>
 </div>
 <div id="msgs"></div>
+<div id="typingRow" class="hidden"><div class="avatar" id="typAv"></div><div class="dots"><i></i><i></i><i></i></div></div>
 <div class="bar">
 <button class="clip" id="clip" title="ছবি পাঠান">📷</button>
 <button class="clip" id="vclip" title="ভিডিও পাঠান">🎥</button>
@@ -588,6 +630,7 @@ scheduleRender();
 }, () => { lastMsg[id] = null; });
 }
 
+const callMark = (m) => { const x = m && m.text && /^\[\[call:(video|audio):missed\]\]$/.exec(m.text); return x ? { type: x[1] } : null; };
 const tsOf = (m) => m ? (m.time && m.time.toMillis ? m.time.toMillis() : Date.now()) : 0;
 
 const tm = (x) => x.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
@@ -602,6 +645,8 @@ return d.toLocaleDateString([], { day: "2-digit", month: "2-digit" });
 }
 
 function previewOf(m, isGroup) {
+const cm = callMark(m);
+if (cm) return (cm.type === "video" ? "📹 " : "📞 ") + "মিস কল";
 let t = m.file ? "📎 " + (m.fname || "ফাইল") : m.audio ? "🎤 ভয়েস মেসেজ" : m.video ? "🎥 ভিডিও" : m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
 if (m.senderId === me.uid) t = "আপনি: " + t;
 else if (isGroup) t = ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ") + ": " + t;
@@ -750,12 +795,17 @@ box.appendChild(d);
 }
 buildThemes();
 
+let lastUsersSig = "";
 function loadUsers() {
+lastUsersSig = "";
 if (unsubUsers) unsubUsers();
 unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
 usersMap = {};
 snap.forEach((d) => { usersMap[d.id] = d.data(); });
 usersReady = true;
+const sig = JSON.stringify(Object.keys(usersMap).sort().map((k) => { const { typing, ...r } = usersMap[k]; return [k, r]; }));
+if (sig === lastUsersSig) { if (chatId) updateTyping(); return; }
+lastUsersSig = sig;
 if (chatId) { updateSub(); updateBar(); renderMsgs(false); }
 renderLists();
 if (chatId) $("archiveLabel").textContent = archivedIds().includes(chatId) ? "📤 আর্কাইভ থেকে ফেরান" : "📦 আর্কাইভ করুন";
@@ -945,11 +995,20 @@ const keep = box.scrollTop;
 box.innerHTML = "";
 let shown = 0;
 
-lastDocs.forEach((d) => {
+let lastLabel = 0;
+lastDocs.forEach((d, idx) => {
 const m = d.data();
 if (searchQ && !(m.text || "").toLowerCase().includes(searchQ)) return;
 shown++;
 const mine = m.senderId === me.uid;
+const mdt = m.time && m.time.toDate ? m.time.toDate() : null;
+if (mdt && mdt.getTime() - lastLabel > 1800000) {
+const tl = document.createElement("div");
+tl.className = "tl";
+tl.textContent = timeLabel(mdt);
+box.appendChild(tl);
+}
+if (mdt) lastLabel = mdt.getTime();
 const b = document.createElement("div");
 b.className = "bubble " + (mine ? "me" : "them");
 
@@ -986,7 +1045,26 @@ a.style.cssText = "max-width:100%;width:230px;display:block";
 a.onclick = (ev) => ev.stopPropagation();
 b.appendChild(a);
 }
-if (m.text) {
+const cm = callMark(m);
+if (cm) {
+b.classList.add("callcard");
+const ch = document.createElement("div");
+ch.className = "ch";
+const ci = document.createElement("div");
+ci.className = "ci";
+ci.textContent = cm.type === "video" ? "📹" : "📞";
+const tx = document.createElement("div");
+const bt = document.createElement("b");
+bt.textContent = mine ? (cm.type === "video" ? "ভিডিও কল — ধরেনি" : "ফোন কল — ধরেনি") : (cm.type === "video" ? "মিস ভিডিও কল" : "মিস কল");
+tx.appendChild(bt);
+ch.append(ci, tx);
+b.appendChild(ch);
+const ag = document.createElement("button");
+ag.className = "again";
+ag.textContent = "আবার কল করুন";
+ag.onclick = (ev) => { ev.stopPropagation(); startCall(cm.type); };
+b.appendChild(ag);
+} else if (m.text) {
 const sp = document.createElement("span");
 highlight(sp, m.text, searchQ);
 b.appendChild(sp);
@@ -1010,8 +1088,8 @@ t.textContent = dt ? tm(dt) : "…";
 if (mine && dt) {
 const tk = document.createElement("span");
 const sn = seenBy(dt);
-tk.textContent = sn ? " ✓✓" : " ✓";
-if (sn) tk.style.color = "#34b7f1";
+tk.className = "tick" + (sn ? " seen" : "");
+tk.textContent = "✓";
 t.appendChild(tk);
 }
 if (mine) {
@@ -1032,11 +1110,40 @@ t.insertBefore(del, t.firstChild);
 b.appendChild(t);
 
 b.onclick = (ev) => { ev.stopPropagation(); showPicker(b, d.id, r[me.uid]); };
+if (mine) {
 box.appendChild(b);
+} else {
+const row = document.createElement("div");
+row.className = "mrow";
+const nx = lastDocs[idx + 1];
+const lastOfGroup = !nx || nx.data().senderId !== m.senderId;
+if (lastOfGroup) {
+const av = document.createElement("div");
+av.className = "avatar";
+const su = usersMap[m.senderId] || {};
+setAvatar(av, su.name, su.photo);
+row.appendChild(av);
+} else {
+const sp2 = document.createElement("div");
+sp2.className = "spacer";
+row.appendChild(sp2);
+}
+row.appendChild(b);
+box.appendChild(row);
+}
 });
 
 if (searchQ) $("searchCount").textContent = shown + " টি পাওয়া গেছে";
 box.scrollTop = scroll ? box.scrollHeight : keep;
+}
+
+const WD = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
+function timeLabel(d) {
+const now = new Date();
+if (d.toDateString() === now.toDateString()) return "আজ " + tm(d);
+const diff = (now - d) / 86400000;
+if (diff < 6) return WD[d.getDay()] + " " + tm(d);
+return d.toLocaleDateString([], { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }) + " " + tm(d);
 }
 
 /* ---------- রিঅ্যাকশন ---------- */
@@ -1071,6 +1178,7 @@ alert("রিঅ্যাকশন যায়নি: " + (e.code || e.message)
 });
 
 function leaveChat() {
+if (lastTypingSent) { lastTypingSent = 0; setTyping(false); }
 if (unsubMsgs) unsubMsgs();
 chatId = null;
 lastDocs = [];
@@ -1082,9 +1190,10 @@ $("back").onclick = leaveChat;
 $("lightbox").onclick = () => $("lightbox").classList.add("hidden");
 
 async function sendMsg() {
-const text = $("text").value.trim();
-if (!text || !chatId || !canSend()) return;
+const text = $("text").value.trim() || "👍";
+if (!chatId || !canSend()) return;
 $("text").value = "";
+lastTypingSent = 0; setTyping(false); updateSendBtn();
 try {
 await addDoc(collection(db, "chats", chatId, "messages"), {
 text, senderId: me.uid, time: serverTimestamp()
@@ -1094,7 +1203,25 @@ alert("মেসেজ যায়নি: " + e.code);
 }
 }
 $("send").onclick = sendMsg;
-$("text").addEventListener("keydown", (e) => { if (e.key === "Enter") sendMsg(); });
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && $("text").value.trim()) sendMsg(); });
+let lastTypingSent = 0;
+function setTyping(on) {
+if (!me || !chatId) return;
+updateDoc(doc(db, "users", me.uid), { ["typing." + chatId]: on ? serverTimestamp() : null }).catch(() => {});
+}
+function updateSendBtn() {
+const has = $("text").value.trim().length > 0;
+$("send").textContent = has ? "➤" : "👍";
+$("send").classList.toggle("has", has);
+}
+$("text").addEventListener("input", () => {
+const has = $("text").value.trim().length > 0;
+const now = Date.now();
+if (has) { if (now - lastTypingSent > 2500) { lastTypingSent = now; setTyping(true); } }
+else if (lastTypingSent) { lastTypingSent = 0; setTyping(false); }
+updateSendBtn();
+});
+updateSendBtn();
 
 /* ---------- ছবি পাঠানো ---------- */
 function compressImage(file) {
@@ -1208,6 +1335,12 @@ if (navigator.vibrate) navigator.vibrate(0);
 
 /* ---------- অডিও/ভিডিও কল (শুধু ১-১) ---------- */
 const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
+let outCall = null;
+async function logMissed(c) {
+if (!c || c.logged) return;
+c.logged = true;
+try { await addDoc(collection(db, "chats", c.id, "messages"), { text: "[[call:" + c.type + ":missed]]", senderId: me.uid, time: serverTimestamp() }); } catch (e) {}
+}
 let pc = null, localStream = null, callId = null, unsubCall = null, incoming = null, unsubIn = null;
 let gc = null, facing = "user", mirrorOn = true;
 const gLive = {}, gUnsubs = {};
@@ -1257,7 +1390,10 @@ $("callUI").classList.add("hidden");
 async function hangup() {
 if (gc) return leaveGroupCall();
 const id = callId;
+const oc = outCall, wasConn = !!pc && pc.connectionState === "connected";
 cleanupCall();
+if (oc && oc.id === id && !wasConn) logMissed(oc);
+outCall = null;
 if (id) { try { await updateDoc(doc(db, "calls", id), { status: "ended" }); } catch (e) {} }
 }
 function watchCall(id) {
@@ -1265,7 +1401,13 @@ if (unsubCall) unsubCall();
 unsubCall = onSnapshot(doc(db, "calls", id), async (s) => {
 const d = s.data();
 if (!d || !pc) return;
-if (d.status === "ended") { cleanupCall(); return; }
+if (d.status === "ended") {
+const oc = outCall, wasConn = !!pc && pc.connectionState === "connected";
+cleanupCall();
+if (oc && oc.id === id && !wasConn) logMissed(oc);
+outCall = null;
+return;
+}
 if (d.answer && d.from === me.uid && pc.signalingState === "have-local-offer") {
 try { await pc.setRemoteDescription(d.answer); } catch (e) {}
 }
@@ -1285,6 +1427,7 @@ await setDoc(doc(db, "calls", id), {
 from: me.uid, to: peer, type, status: "ringing", time: serverTimestamp(),
 offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }
 });
+outCall = { id, type };
 watchCall(id);
 startRing("out");
 setTimeout(() => { if (pc && callId === id && pc.connectionState !== "connected") hangup(); }, 45000);
@@ -1633,17 +1776,51 @@ function seenText(uid) {
 const u = usersMap[uid], ls = u && u.lastSeen && u.lastSeen.toMillis ? u.lastSeen.toMillis() : 0;
 if (!ls) return "";
 if (Date.now() - ls < 150000) return "অনলাইন";
+const mins = Math.floor((Date.now() - ls) / 60000);
+if (mins < 60) return mins + " মিনিট আগে সক্রিয় ছিলেন";
+if (mins < 1440) return Math.floor(mins / 60) + " ঘণ্টা আগে সক্রিয় ছিলেন";
 const d = new Date(ls);
 const when = d.toDateString() === new Date().toDateString()
 ? tm(d)
 : d.toLocaleDateString([], { day: "numeric", month: "short" }) + " " + tm(d);
 return "শেষ দেখা: " + when;
 }
+function typingUids() {
+if (!chatId || !me) return [];
+let others;
+if (chatIsGroup) {
+const g = groupsCache.find((x) => x.id === chatId);
+others = ((g && g.members) || []).filter((x) => x !== me.uid);
+} else {
+others = chatPeer ? [chatPeer] : [];
+}
+const now = Date.now();
+return others.filter((uid) => {
+const u = usersMap[uid], t = u && u.typing && u.typing[chatId];
+return t && t.toMillis && now - t.toMillis() < 6000;
+});
+}
+function updateTyping() {
+const row = $("typingRow");
+if (!row) return;
+const ids = typingUids();
+const was = !row.classList.contains("hidden");
+if (!ids.length) { row.classList.add("hidden"); if (was) updateSub(); return; }
+const u = usersMap[ids[0]] || {};
+setAvatar($("typAv"), u.name, u.photo);
+row.classList.remove("hidden");
+if (!was) { const bx = $("msgs"); bx.scrollTop = bx.scrollHeight; updateSub(); }
+}
+setInterval(() => { if (chatId) updateTyping(); }, 1500);
 function updateSub() {
 const box = $("chatName");
 if (!box) return;
 box.textContent = chatTitle;
-const st = chatPeer ? seenText(chatPeer) : "";
+const pu = chatPeer && usersMap[chatPeer];
+setAvatar($("chatAv"), chatTitle, pu && pu.photo);
+$("chatAv").classList.toggle("group", !!chatIsGroup);
+const tyIds = typingUids();
+const st = tyIds.length ? (chatIsGroup ? nameOf(tyIds[0]) + " টাইপ করছে…" : "টাইপ করছে…") : (chatPeer ? seenText(chatPeer) : "");
 if (st) {
 const sm = document.createElement("small");
 sm.style.cssText = "display:block;font-size:12px;font-weight:400;opacity:.85";
