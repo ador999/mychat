@@ -356,6 +356,7 @@ body.dark .splus { border-color: #111b21; }
 <div class="item" id="hmArch"><span>📦 আর্কাইভ করা চ্যাট</span></div>
 <div class="item" id="hmBlock"><span>🚫 ব্লক করা ব্যবহারকারী</span></div>
 <div class="item" id="hmSet"><span>⚙️ সেটিংস</span></div>
+<div class="item" id="hmUpd"><span id="hmUpdTxt">🔄 MyChat আপডেট করুন</span><small id="hmVer" style="color:#888"></small></div>
 <div class="item red" id="hmOut"><span>লগআউট</span></div>
 </div></div>
 <div id="blockSheet" class="overlay hidden"><div class="card"><h3>ব্লক করা ব্যবহারকারী</h3><div id="blockList"></div></div></div>
@@ -1448,6 +1449,41 @@ a.enabled = !a.enabled;
 $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
+/* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
+const APP_VERSION = "2026-12-21-b";
+let updateShown = false;
+function showUpdateBar() {
+if (updateShown) return;
+updateShown = true;
+const bar = document.createElement("div");
+bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:70;background:#1e88e5;color:#fff;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.3);";
+const tx = document.createElement("span");
+tx.style.flex = "1";
+tx.textContent = "🔄 নতুন আপডেট এসেছে";
+const bt = document.createElement("button");
+bt.textContent = "আপডেট করুন";
+bt.style.cssText = "background:#fff;color:#1e88e5;border:none;border-radius:16px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;";
+bt.onclick = async () => {
+bt.textContent = "...";
+try { await fetch(location.pathname, { cache: "reload" }); } catch (e) {}
+location.reload();
+};
+bar.append(tx, bt);
+document.body.appendChild(bar);
+}
+async function checkUpdate() {
+if (updateShown || document.visibilityState !== "visible") return;
+try {
+const r = await fetch(location.pathname, { cache: "no-store" });
+if (!r.ok) return;
+const m = /APP_VERSION = "([^"]+)"/.exec(await r.text());
+if (m && m[1] !== APP_VERSION) showUpdateBar();
+} catch (e) {}
+}
+setTimeout(checkUpdate, 4000);
+setInterval(checkUpdate, 300000);
+document.addEventListener("visibilitychange", checkUpdate);
+
 /* ---------- ব্যাক বাটন: অ্যাপ বন্ধ না হয়ে আগে খোলা জিনিস বন্ধ হবে ---------- */
 function callGuardPush() {}
 function backGuardPush() { try { history.pushState({ g: 1 }, ""); } catch (e) {} }
@@ -1906,6 +1942,12 @@ $("hmGroup").onclick = () => { closeHome(); $("newGroupBtn").click(); };
 $("hmSet").onclick = () => { closeHome(); $("settingsBtn").click(); };
 $("hmOut").onclick = () => { closeHome(); $("logout").click(); };
 $("hmBlock").onclick = () => { closeHome(); openBlocked(); };
+$("hmVer").textContent = APP_VERSION;
+$("hmUpd").onclick = async () => {
+$("hmUpdTxt").textContent = "⏳ আপডেট হচ্ছে...";
+try { await fetch(location.pathname, { cache: "reload" }); } catch (e) {}
+location.reload();
+};
 $("hmArch").onclick = () => { closeHome(); showArch = true; renderLists(); $("archHead").scrollIntoView(); };
 
 /* ---------- ভয়েস মেসেজ ---------- */
