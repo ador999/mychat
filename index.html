@@ -12,6 +12,8 @@
   :root { --accent: #075E54; --mine: #dcf8c6; --mine-dark: #005c4b; }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #ece5dd; color: #111; }
+  html, body { overscroll-behavior: none; }
+  #callUI { touch-action: none; overscroll-behavior: none; }
   .hidden { display: none !important; }
   .screen { display: flex; flex-direction: column; height: 100dvh; max-width: 600px; margin: 0 auto; background: #fff; }
 
@@ -1180,6 +1182,7 @@ async function setupCall(id, type) {
   $("flipBtn").classList.toggle("hidden", type !== "video");
   facing = "user"; applyMirror();
   $("callUI").classList.remove("hidden");
+  callGuardPush();
 }
 function cleanupCall() {
   if (unsubCall) { unsubCall(); unsubCall = null; }
@@ -1239,6 +1242,16 @@ $("muteBtn").onclick = () => {
   a.enabled = !a.enabled;
   $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
+
+/* কলের সময় ব্যাক চাপলে অ্যাপ বন্ধ না হয়ে কল মিনিমাইজ হবে */
+function callGuardPush() { try { history.pushState({ call: 1 }, ""); } catch (e) {} }
+window.addEventListener("popstate", () => {
+  const ui = $("callUI");
+  if ((gc || pc) && !ui.classList.contains("hidden") && !ui.classList.contains("mini")) {
+    ui.classList.add("mini");
+    callGuardPush();
+  }
+});
 
 /* ---------- কলের বাটন (ক্যামেরা, মাইক, ঘোরানো, মিনিমাইজ, মেনু) ---------- */
 function applyMirror() { $("lv").style.transform = (mirrorOn && facing === "user") ? "scaleX(-1)" : ""; }
@@ -1316,10 +1329,15 @@ function gMakePeer(id) {
   localStream.getTracks().forEach((t) => p.addTrack(t, localStream));
   p.onicecandidate = (ev) => { if (ev.candidate && gc) gSend(id, "candidate", ev.candidate.toJSON()); };
   p.ontrack = (ev) => gTile(id, ev.streams[0]);
-  p.onconnectionstatechange = () => {
+  p.oniceconnectionstatechange = () => {
     if (!gc) return;
-    if (p.connectionState === "connected") $("callStatus").textContent = gName(gc.gid) + " · কথা চলছে";
-    if (p.connectionState === "failed" || p.connectionState === "closed") { if (gc.peers[id] === e) gDrop(id); }
+    const st = p.iceConnectionState;
+    if (st === "checking") $("callStatus").textContent = gName(gc.gid) + " · সংযোগ হচ্ছে…";
+    if (st === "connected" || st === "completed") $("callStatus").textContent = gName(gc.gid) + " · কথা চলছে";
+    if (st === "failed") $("callStatus").textContent = "⚠️ সংযোগ হয়নি। Wi-Fi/ডেটা বদলে আবার কল করুন";
+  };
+  p.onconnectionstatechange = () => {
+    if (gc && p.connectionState === "closed" && gc.peers[id] === e) gDrop(id);
   };
   return e;
 }
@@ -1380,6 +1398,7 @@ async function joinGroupCall(gid, type) {
   $("flipBtn").classList.toggle("hidden", type !== "video");
   facing = "user"; applyMirror();
   $("callUI").classList.remove("hidden");
+  callGuardPush();
 
   try {
     const sigs = collection(base, "signals");
@@ -1407,6 +1426,7 @@ async function joinGroupCall(gid, type) {
       setDoc(base, { active: true, beat: Date.now() }, { merge: true }).catch(() => {});
     }, 15000);
 
+    if (!others.length) $("callStatus").textContent = gName(gid) + " · অন্যদের জন্য অপেক্ষা…";
     for (const id of others) gCallPeer(id);
   } catch (e) {
     await leaveGroupCall();
@@ -1445,7 +1465,7 @@ function watchGroupCalls() {
       const was = isLive(id);
       gLive[id] = s.exists() ? s.data() : null;
       const d = gLive[id];
-      if (isLive(id) && !was && d.startedBy !== (me && me.uid) && !gc && !pc && !incoming && Date.now() - (d.beat || 0) < 30000) {
+      if (isLive(id) && !was && !gc && !pc && !incoming && Date.now() - (d.beat || 0) < 30000) {
         incoming = { id, d, group: true };
         $("inWho").textContent = gName(id) + "-এ " + nameOf(d.startedBy) + (d.type === "video" ? " ভিডিও কল শুরু করেছেন" : " ভয়েস কল শুরু করেছেন");
         $("incoming").classList.remove("hidden");
