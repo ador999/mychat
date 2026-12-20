@@ -1147,6 +1147,38 @@ $("vfile").onchange = async () => {
   }
 };
 
+/* ---------- রিংটোন ও ভাইব্রেশন ---------- */
+["touchstart", "keydown"].forEach((ev) => document.addEventListener(ev, getCtx, { passive: true }));
+let ringTimer = null;
+function ringTone(freq, at, dur, vol) {
+  const c = getCtx(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, c.currentTime + at);
+  g.gain.exponentialRampToValueAtTime(vol, c.currentTime + at + 0.03);
+  g.gain.setValueAtTime(vol, c.currentTime + at + dur - 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + at + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(c.currentTime + at); o.stop(c.currentTime + at + dur + 0.05);
+}
+function startRing(kind) {
+  stopRing();
+  const play = () => {
+    if (kind === "in") {
+      [0, 0.55].forEach((t) => { ringTone(880, t, 0.22, 0.35); ringTone(660, t + 0.22, 0.22, 0.35); });
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    } else {
+      ringTone(440, 0, 1.1, 0.12); ringTone(480, 0, 1.1, 0.12);
+    }
+  };
+  play();
+  ringTimer = setInterval(play, kind === "in" ? 2500 : 3500);
+}
+function stopRing() {
+  if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
 /* ---------- অডিও/ভিডিও কল (শুধু ১-১) ---------- */
 const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
 let pc = null, localStream = null, callId = null, unsubCall = null, incoming = null, unsubIn = null;
@@ -1171,7 +1203,7 @@ async function setupCall(id, type) {
   pc.ontrack = (e) => { $("rv").srcObject = e.streams[0]; $("rv").play().catch(() => {}); };
   pc.onconnectionstatechange = () => {
     if (!pc) return;
-    if (pc.connectionState === "connected") $("callStatus").textContent = "কথা চলছে";
+    if (pc.connectionState === "connected") { stopRing(); $("callStatus").textContent = "কথা চলছে"; }
     if (pc.connectionState === "failed") hangup();
   };
   $("lv").srcObject = localStream;
@@ -1185,6 +1217,7 @@ async function setupCall(id, type) {
   callGuardPush();
 }
 function cleanupCall() {
+  stopRing();
   if (unsubCall) { unsubCall(); unsubCall = null; }
   if (pc) { pc.close(); pc = null; }
   if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
@@ -1226,6 +1259,7 @@ async function startCall(type) {
       offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }
     });
     watchCall(id);
+    startRing("out");
     setTimeout(() => { if (pc && callId === id && pc.connectionState !== "connected") hangup(); }, 45000);
   } catch (e) {
     cleanupCall();
@@ -1469,7 +1503,7 @@ function watchGroupCalls() {
         incoming = { id, d, group: true };
         $("inWho").textContent = gName(id) + "-এ " + nameOf(d.startedBy) + (d.type === "video" ? " ভিডিও কল শুরু করেছেন" : " ভয়েস কল শুরু করেছেন");
         $("incoming").classList.remove("hidden");
-        if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        startRing("in");
       }
       if (!isLive(id) && incoming && incoming.group && incoming.id === id) hideIncoming();
       updateGcBanner();
@@ -1481,7 +1515,7 @@ function clearGroupCallWatch() {
 }
 setInterval(updateGcBanner, 20000);
 
-function hideIncoming() { incoming = null; $("incoming").classList.add("hidden"); }
+function hideIncoming() { stopRing(); incoming = null; $("incoming").classList.add("hidden"); }
 $("inDecline").onclick = async () => {
   if (incoming && incoming.group) { hideIncoming(); return; }
   const id = incoming && incoming.id;
@@ -1521,7 +1555,7 @@ onAuthStateChanged(auth, (u) => {
       incoming = { id: c.doc.id, d };
       $("inWho").textContent = nameOf(d.from) + (d.type === "video" ? " ভিডিও কল করছেন" : " ফোন করছেন");
       $("incoming").classList.remove("hidden");
-      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      startRing("in");
     });
   }, () => {});
 });
