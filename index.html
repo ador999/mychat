@@ -125,6 +125,16 @@
   body.dark #listSearch { background: #2a3942; color: #e9edef; }
   body.dark .row .time { color: #8696a0; }
   body.dark .sw.sel { border-color: #fff; }
+  .bubble video { max-width: 100%; max-height: 300px; border-radius: 8px; display: block; background: #000; }
+  #callUI { position: fixed; inset: 0; background: #000; z-index: 40; }
+  #rv { width: 100%; height: 100%; object-fit: cover; }
+  #lv { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); width: 100px; height: 140px; object-fit: cover; border-radius: 10px; background: #222; }
+  #callStatus { position: absolute; top: calc(20px + env(safe-area-inset-top, 0px)); left: 0; right: 0; text-align: center; color: #fff; font-size: 18px; text-shadow: 0 1px 4px #000; }
+  .callbtns { display: flex; justify-content: center; gap: 28px; padding: 12px; }
+  #callUI .callbtns { position: absolute; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; }
+  .callbtns button { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; background: #555; cursor: pointer; }
+  #hangBtn, #inDecline { background: #d32f2f; }
+  #inAccept { background: #2e7d32; }
 </style>
 </head>
 <body>
@@ -179,7 +189,7 @@
   <header>
     <button class="back" id="back">←</button>
     <span class="grow" id="chatName"></span>
-    <button id="menuBtn" class="icon">⋮</button>
+    <button id="callA" class="icon">📞</button><button id="callV" class="icon">📹</button><button id="menuBtn" class="icon">⋮</button>
   </header>
   <div id="searchbar" class="hidden">
     <input id="searchInput" type="text" placeholder="এই চ্যাটে খুঁজুন" autocomplete="off">
@@ -189,6 +199,8 @@
   <div id="msgs"></div>
   <div class="bar">
     <button class="clip" id="clip" title="ছবি পাঠান">📷</button>
+    <button class="clip" id="vclip" title="ভিডিও পাঠান">🎥</button>
+    <input id="vfile" type="file" accept="video/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <input id="file" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <input id="text" type="text" placeholder="মেসেজ লিখুন" autocomplete="off">
     <button id="send">➤</button>
@@ -235,6 +247,18 @@
   <button data-e="😮">😮</button><button data-e="😢">😢</button><button data-e="🙏">🙏</button>
 </div>
 
+<div id="callUI" class="hidden">
+  <video id="rv" autoplay playsinline></video>
+  <video id="lv" class="hidden" autoplay playsinline muted></video>
+  <div id="callStatus"></div>
+  <div class="callbtns"><button id="muteBtn">🎤</button><button id="hangBtn">📵</button></div>
+</div>
+<div id="incoming" class="overlay hidden" style="z-index:35">
+  <div class="card" style="text-align:center">
+    <h3 id="inWho"></h3>
+    <div class="callbtns"><button id="inDecline">❌</button><button id="inAccept">✅</button></div>
+  </div>
+</div>
 <div id="lightbox" class="hidden"><img id="lbimg" alt=""></div>
 
 <script type="module">
@@ -476,7 +500,7 @@ function fmtTime(d) {
 }
 
 function previewOf(m, isGroup) {
-  let t = m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
+  let t = m.video ? "🎥 ভিডিও" : m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
   if (m.senderId === me.uid) t = "আপনি: " + t;
   else if (isGroup) t = ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ") + ": " + t;
   return t;
@@ -766,6 +790,8 @@ function openChat(id, title, isGroup) {
   $("msgs").innerHTML = "";
   closeSearch();
   applyWallpaper();
+  $("callA").classList.toggle("hidden", !!isGroup);
+  $("callV").classList.toggle("hidden", !!isGroup);
   show("chat");
 
   if (unsubMsgs) unsubMsgs();
@@ -810,6 +836,12 @@ function renderMsgs(scroll) {
       img.src = m.image;
       img.onclick = (ev) => { ev.stopPropagation(); $("lbimg").src = m.image; $("lightbox").classList.remove("hidden"); };
       b.appendChild(img);
+    }
+    if (m.video) {
+      const v = document.createElement("video");
+      v.src = m.video; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
+      v.onclick = (ev) => ev.stopPropagation();
+      b.appendChild(v);
     }
     if (m.text) {
       const sp = document.createElement("span");
@@ -961,6 +993,160 @@ $("file").onchange = async () => {
     input.value = "";
   }
 };
+
+/* ---------- ভিডিও পাঠানো (Cloudinary) ---------- */
+const CLOUD_NAME = "yjrgvv1n";      // এখানে Cloudinary-র cloud name বসান
+const UPLOAD_PRESET = "mychat";   // এখানে unsigned upload preset-এর নাম বসান
+
+$("vclip").onclick = () => {
+  if (!CLOUD_NAME || !UPLOAD_PRESET) { alert("আগে কোডের ওপরের দিকে CLOUD_NAME আর UPLOAD_PRESET বসাতে হবে"); return; }
+  $("vfile").click();
+};
+$("vfile").onchange = async () => {
+  const input = $("vfile"), file = input.files && input.files[0];
+  if (!file || !chatId) return;
+  if (file.size > 60 * 1024 * 1024) { alert("ভিডিও ৬০ MB-র বেশি বড়"); input.value = ""; return; }
+  const cid = chatId, btn = $("vclip");
+  btn.textContent = "⏳"; btn.disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
+    const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+    await addDoc(collection(db, "chats", cid, "messages"), { text: "", video: j.secure_url, senderId: me.uid, time: serverTimestamp() });
+  } catch (e) {
+    alert("ভিডিও পাঠানো যায়নি: " + (e.code || e.message));
+  } finally {
+    input.value = ""; btn.textContent = "🎥"; btn.disabled = false;
+  }
+};
+
+/* ---------- অডিও/ভিডিও কল (শুধু ১-১) ---------- */
+const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
+let pc = null, localStream = null, callId = null, unsubCall = null, incoming = null, unsubIn = null;
+const nameOf = (uid) => (usersMap[uid] && usersMap[uid].name) || "কেউ একজন";
+
+function iceDone(p) {
+  return new Promise((res) => {
+    if (p.iceGatheringState === "complete") return res();
+    const t = setTimeout(res, 4000);
+    p.addEventListener("icegatheringstatechange", () => {
+      if (p.iceGatheringState === "complete") { clearTimeout(t); res(); }
+    });
+  });
+}
+async function setupCall(id, type) {
+  callId = id;
+  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
+  pc = new RTCPeerConnection(ICE);
+  localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+  pc.ontrack = (e) => { $("rv").srcObject = e.streams[0]; $("rv").play().catch(() => {}); };
+  pc.onconnectionstatechange = () => {
+    if (!pc) return;
+    if (pc.connectionState === "connected") $("callStatus").textContent = "কথা চলছে";
+    if (pc.connectionState === "failed") hangup();
+  };
+  $("lv").srcObject = localStream;
+  $("lv").classList.toggle("hidden", type !== "video");
+  $("muteBtn").textContent = "🎤";
+  $("callUI").classList.remove("hidden");
+}
+function cleanupCall() {
+  if (unsubCall) { unsubCall(); unsubCall = null; }
+  if (pc) { pc.close(); pc = null; }
+  if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+  callId = null;
+  $("rv").srcObject = null; $("lv").srcObject = null;
+  $("callUI").classList.add("hidden");
+}
+async function hangup() {
+  const id = callId;
+  cleanupCall();
+  if (id) { try { await updateDoc(doc(db, "calls", id), { status: "ended" }); } catch (e) {} }
+}
+function watchCall(id) {
+  if (unsubCall) unsubCall();
+  unsubCall = onSnapshot(doc(db, "calls", id), async (s) => {
+    const d = s.data();
+    if (!d || !pc) return;
+    if (d.status === "ended") { cleanupCall(); return; }
+    if (d.answer && d.from === me.uid && pc.signalingState === "have-local-offer") {
+      try { await pc.setRemoteDescription(d.answer); } catch (e) {}
+    }
+  });
+}
+async function startCall(type) {
+  if (!chatId || chatIsGroup || pc) return;
+  const id = chatId, peer = id.split("_").find((u) => u !== me.uid);
+  try {
+    await setupCall(id, type);
+    $("callStatus").textContent = nameOf(peer) + "-কে ডাকা হচ্ছে…";
+    await pc.setLocalDescription(await pc.createOffer());
+    await iceDone(pc);
+    await setDoc(doc(db, "calls", id), {
+      from: me.uid, to: peer, type, status: "ringing", time: serverTimestamp(),
+      offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }
+    });
+    watchCall(id);
+    setTimeout(() => { if (pc && callId === id && pc.connectionState !== "connected") hangup(); }, 45000);
+  } catch (e) {
+    cleanupCall();
+    alert("কল করা যায়নি: " + (e.name || e.code || e.message));
+  }
+}
+$("callA").onclick = () => startCall("audio");
+$("callV").onclick = () => startCall("video");
+$("hangBtn").onclick = hangup;
+$("muteBtn").onclick = () => {
+  if (!localStream) return;
+  const a = localStream.getAudioTracks()[0];
+  if (!a) return;
+  a.enabled = !a.enabled;
+  $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
+};
+
+function hideIncoming() { incoming = null; $("incoming").classList.add("hidden"); }
+$("inDecline").onclick = async () => {
+  const id = incoming && incoming.id;
+  hideIncoming();
+  if (id) { try { await updateDoc(doc(db, "calls", id), { status: "ended" }); } catch (e) {} }
+};
+$("inAccept").onclick = async () => {
+  if (!incoming) return;
+  const { id, d } = incoming;
+  hideIncoming();
+  try {
+    await setupCall(id, d.type);
+    await pc.setRemoteDescription(d.offer);
+    await pc.setLocalDescription(await pc.createAnswer());
+    await iceDone(pc);
+    await updateDoc(doc(db, "calls", id), {
+      status: "active", answer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }
+    });
+    watchCall(id);
+  } catch (e) {
+    cleanupCall();
+    alert("কল ধরা যায়নি: " + (e.name || e.code || e.message));
+  }
+};
+onAuthStateChanged(auth, (u) => {
+  if (unsubIn) { unsubIn(); unsubIn = null; }
+  if (!u) return;
+  const q = query(collection(db, "calls"), where("to", "==", u.uid), where("status", "==", "ringing"));
+  unsubIn = onSnapshot(q, (snap) => {
+    snap.docChanges().forEach((c) => {
+      if (c.type === "removed") { if (incoming && incoming.id === c.doc.id) hideIncoming(); return; }
+      const d = c.doc.data();
+      const t = d.time && d.time.toMillis ? d.time.toMillis() : Date.now();
+      if (Date.now() - t > 60000 || pc) return;
+      incoming = { id: c.doc.id, d };
+      $("inWho").textContent = nameOf(d.from) + (d.type === "video" ? " ভিডিও কল করছেন" : " ফোন করছেন");
+      $("incoming").classList.remove("hidden");
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    });
+  }, () => {});
+});
 </script>
 </body>
 </html>
