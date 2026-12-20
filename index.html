@@ -153,6 +153,21 @@ body.dark .bar { background: #1f2c34; border-top-color: #2a3942; }
 body.dark .bar button.clip { background: transparent; }
 body.dark .bar input[type=text] { background: #2a3942; }
 
+.bubble { touch-action: pan-y; }
+#msgs { overflow-x: hidden; }
+.qt { border-left: 3px solid var(--accent); background: rgba(0,0,0,.07); border-radius: 8px; padding: 4px 8px; margin-bottom: 5px; font-size: 13px; cursor: pointer; }
+.qt b { display: block; color: var(--accent); font-size: 12px; }
+.qt span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; opacity: .85; }
+.hl { animation: hlf 1.2s ease; }
+@keyframes hlf { 0%, 60% { box-shadow: 0 0 0 3px #ffd54f; } 100% { box-shadow: none; } }
+.swico { position: absolute; left: 10px; font-size: 20px; color: var(--accent); opacity: 0; pointer-events: none; }
+#replyBar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #fff; border-top: 1px solid #e4e4e4; }
+#replyBar .rb { flex: 1; min-width: 0; border-left: 3px solid var(--accent); padding-left: 8px; }
+#replyBar b { display: block; font-size: 13px; color: var(--accent); }
+#replyBar span { display: block; font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#replyBar button { background: none; border: none; font-size: 20px; color: #777; cursor: pointer; }
+body.dark #replyBar { background: #1f2c34; border-top-color: #2a3942; }
+body.dark #replyBar span { color: #8696a0; }
 .avatar { overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .row .info { flex: 1; min-width: 0; }
@@ -290,6 +305,7 @@ body.dark .splus { border-color: #111b21; }
 </div>
 <div id="msgs"></div>
 <div id="typingRow" class="hidden"><div class="avatar" id="typAv"></div><div class="dots"><i></i><i></i><i></i></div></div>
+<div id="replyBar" class="hidden"><div class="rb"><b id="rbName"></b><span id="rbText"></span></div><button id="rbX">✕</button></div>
 <div class="bar">
 <button class="clip" id="clip" title="ছবি পাঠান">📷</button>
 <button class="clip" id="vclip" title="ভিডিও পাঠান">🎥</button>
@@ -1019,6 +1035,21 @@ w.className = "who";
 w.textContent = (usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ একজন";
 b.appendChild(w);
 }
+if (m.reply && m.reply.text !== undefined) {
+const qt = document.createElement("div");
+qt.className = "qt";
+const qn = document.createElement("b");
+qn.textContent = m.reply.name || "";
+const qs = document.createElement("span");
+qs.textContent = m.reply.text || "";
+qt.append(qn, qs);
+qt.onclick = (ev) => {
+ev.stopPropagation();
+const target = $("msgs").querySelector('[data-mid="' + m.reply.id + '"]');
+if (target) { target.scrollIntoView({ block: "center", behavior: "smooth" }); target.classList.remove("hl"); void target.offsetWidth; target.classList.add("hl"); }
+};
+b.appendChild(qt);
+}
 if (m.image) {
 const img = document.createElement("img");
 img.src = m.image;
@@ -1112,7 +1143,9 @@ t.insertBefore(del, t.firstChild);
 b.appendChild(t);
 
 b.onclick = (ev) => { ev.stopPropagation(); showPicker(b, d.id, r[me.uid]); };
+b.dataset.mid = d.id;
 if (mine) {
+attachSwipe(b, d.id, m);
 box.appendChild(b);
 } else {
 const row = document.createElement("div");
@@ -1131,6 +1164,7 @@ sp2.className = "spacer";
 row.appendChild(sp2);
 }
 row.appendChild(b);
+attachSwipe(row, d.id, m);
 box.appendChild(row);
 }
 });
@@ -1180,6 +1214,7 @@ alert("রিঅ্যাকশন যায়নি: " + (e.code || e.message)
 });
 
 function leaveChat() {
+clearReply();
 if (lastTypingSent) { lastTypingSent = 0; setTyping(false); }
 if (unsubMsgs) unsubMsgs();
 chatId = null;
@@ -1191,15 +1226,60 @@ show("list");
 $("back").onclick = leaveChat;
 $("lightbox").onclick = () => $("lightbox").classList.add("hidden");
 
+let replyTo = null;
+function previewText(m) {
+const cm = callMark(m);
+if (cm) return cm.st === "missed" ? "মিস কল" : "কল";
+if (m.image) return "📷 ছবি" + (m.text ? " " + m.text : "");
+if (m.video) return "🎥 ভিডিও";
+if (m.audio) return "🎤 ভয়েস মেসেজ";
+if (m.file) return "📄 " + (m.fname || "ফাইল");
+return m.text || "";
+}
+function setReply(id, m) {
+const mine = m.senderId === me.uid;
+replyTo = { id, chat: chatId, name: mine ? "আপনি" : ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ একজন"), text: previewText(m).slice(0, 100) };
+$("rbName").textContent = (mine ? "নিজেকে" : replyTo.name) + " রিপ্লাই";
+$("rbText").textContent = replyTo.text;
+$("replyBar").classList.remove("hidden");
+$("text").focus();
+}
+function clearReply() { replyTo = null; $("replyBar").classList.add("hidden"); }
+$("rbX").onclick = clearReply;
+function withReply(o, cid) {
+if (replyTo && replyTo.chat === cid) { o.reply = { id: replyTo.id, name: replyTo.name, text: replyTo.text }; clearReply(); }
+return o;
+}
+function attachSwipe(wrap, id, m) {
+const dir = m.senderId === me.uid ? -1 : 1;
+let x0 = 0, y0 = 0, dx = 0, mode = 0;
+wrap.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = 0; wrap.style.transition = "none"; }, { passive: true });
+wrap.addEventListener("touchmove", (e) => {
+const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+if (mode === 0) { if (Math.abs(mx) > 10 || Math.abs(my) > 10) mode = (Math.abs(mx) > Math.abs(my) && mx * dir > 0) ? 1 : 2; }
+if (mode !== 1) return;
+e.preventDefault();
+dx = Math.min(mx * dir, 80) * dir;
+wrap.style.transform = "translateX(" + dx + "px)";
+}, { passive: false });
+const end = () => {
+wrap.style.transition = "transform .2s";
+wrap.style.transform = "";
+if (mode === 1 && Math.abs(dx) > 55) { try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} setReply(id, m); }
+mode = 0; dx = 0;
+};
+wrap.addEventListener("touchend", end);
+wrap.addEventListener("touchcancel", end);
+}
 async function sendMsg() {
 const text = $("text").value.trim() || "👍";
 if (!chatId || !canSend()) return;
 $("text").value = "";
 lastTypingSent = 0; setTyping(false); updateSendBtn();
 try {
-await addDoc(collection(db, "chats", chatId, "messages"), {
+await addDoc(collection(db, "chats", chatId, "messages"), withReply({
 text, senderId: me.uid, time: serverTimestamp()
-});
+}, chatId));
 } catch (e) {
 alert("মেসেজ যায়নি: " + e.code);
 }
@@ -1264,9 +1344,9 @@ if (!chatId) { alert("আগে একটা চ্যাট খুলুন"); 
 if (!canSend()) { input.value = ""; return; }
 try {
 const data = await compressImage(file);
-await addDoc(collection(db, "chats", chatId, "messages"), {
+await addDoc(collection(db, "chats", chatId, "messages"), withReply({
 text: "", image: data, senderId: me.uid, time: serverTimestamp()
-});
+}, chatId));
 } catch (e) {
 alert("ছবি পাঠানো যায়নি: " + (e.code || e.message));
 } finally {
@@ -1295,7 +1375,7 @@ fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
 const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
 const j = await r.json();
 if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
-await addDoc(collection(db, "chats", cid, "messages"), { text: "", video: j.secure_url, senderId: me.uid, time: serverTimestamp() });
+await addDoc(collection(db, "chats", cid, "messages"), withReply({ text: "", video: j.secure_url, senderId: me.uid, time: serverTimestamp() }, cid));
 } catch (e) {
 alert("ভিডিও পাঠানো যায়নি: " + (e.code || e.message));
 } finally {
@@ -1450,7 +1530,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-b";
+const APP_VERSION = "2026-12-21-c";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -1498,6 +1578,7 @@ if ((gc || pc) && isOpen("callUI") && !ui.classList.contains("mini")) { ui.class
 const ov = ["storyText", "storyAdd", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
 if (ov) { $(ov).classList.add("hidden"); return true; }
 if (isOpen("picker")) { $("picker").classList.add("hidden"); return true; }
+if (isOpen("chat") && isOpen("replyBar")) { clearReply(); return true; }
 if (isOpen("chat") && isOpen("searchbar")) { closeSearch(); renderMsgs(false); return true; }
 if (isOpen("chat")) { leaveChat(); return true; }
 if (isOpen("newgroup")) { show("list"); return true; }
@@ -1976,7 +2057,7 @@ fd.append("upload_preset", UPLOAD_PRESET);
 const res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
 const j = await res.json();
 if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
-await addDoc(collection(db, "chats", cid, "messages"), { text: "", audio: j.secure_url, senderId: me.uid, time: serverTimestamp() });
+await addDoc(collection(db, "chats", cid, "messages"), withReply({ text: "", audio: j.secure_url, senderId: me.uid, time: serverTimestamp() }, cid));
 } catch (e) {
 alert("ভয়েস পাঠানো যায়নি: " + (e.code || e.message));
 } finally { mic.textContent = "🎤"; mic.disabled = false; }
@@ -2017,7 +2098,7 @@ fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
 const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload", { method: "POST", body: fd });
 const j = await r.json();
 if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
-await addDoc(collection(db, "chats", cid, "messages"), { text: "", file: j.secure_url, fname: file.name.slice(0, 80), senderId: me.uid, time: serverTimestamp() });
+await addDoc(collection(db, "chats", cid, "messages"), withReply({ text: "", file: j.secure_url, fname: file.name.slice(0, 80), senderId: me.uid, time: serverTimestamp() }, cid));
 } catch (e) {
 alert("ফাইল পাঠানো যায়নি: " + (e.code || e.message));
 } finally { input.value = ""; }
