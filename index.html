@@ -165,6 +165,15 @@
   #svFoot span, #svFoot button { cursor: pointer; background: none; border: none; color: #fff; font-size: 16px; }
   #stInput { display: block; width: calc(100% - 40px); margin: 0 20px 10px; min-height: 150px; padding: 16px; border: none; border-radius: 12px; color: #fff; font-size: 22px; text-align: center; resize: none; background: #075E54; outline: none; font-family: inherit; }
   #stInput::placeholder { color: rgba(255,255,255,.7); }
+  #verify { justify-content: center; padding: 24px; background: #fff; }
+  #verify h1 { color: var(--accent); font-size: 26px; margin-bottom: 10px; }
+  #verify p { color: #555; line-height: 1.6; margin-bottom: 16px; font-size: 15px; }
+  #verify button.main { width: 100%; padding: 14px; margin-bottom: 10px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  #verify button.link { background: none; border: none; color: var(--accent); margin-top: 8px; font-size: 15px; cursor: pointer; width: 100%; padding: 8px; }
+  #vMsg { min-height: 20px; color: #c62828; font-size: 14px; margin-bottom: 8px; }
+  body.dark #verify { background: #111b21; }
+  body.dark #verify p { color: #8696a0; }
+  body.dark #verify h1, body.dark #verify button.link { color: #25D366; }
 </style>
 </head>
 <body>
@@ -174,11 +183,23 @@
   <h1>MyChat</h1>
   <p class="sub" id="authSub">আপনার অ্যাকাউন্টে লগইন করুন</p>
   <input id="name" type="text" placeholder="আপনার নাম" class="hidden" autocomplete="name">
-  <input id="email" type="email" placeholder="ইমেইল" autocomplete="email">
-  <input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+  <div id="emailFields">
+    <input id="email" type="email" placeholder="ইমেইল" autocomplete="email">
+    <input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+  </div>
   <div id="err"></div>
   <button class="main" id="authBtn">লগইন</button>
   <button class="link" id="toggle">নতুন অ্যাকাউন্ট খুলুন</button>
+</div>
+
+<!-- ইমেইল যাচাই -->
+<div id="verify" class="screen hidden">
+  <h1>ইমেইল যাচাই করুন</h1>
+  <p>আপনার ইমেইলে (<b id="vMail"></b>) একটা লিংক পাঠানো হয়েছে। লিংকে চাপুন (Spam বা Promotions ফোল্ডারও দেখুন), তারপর নিচের বাটন চাপুন।</p>
+  <div id="vMsg"></div>
+  <button class="main" id="vDone">আমি যাচাই করেছি</button>
+  <button class="link" id="vSend">আবার লিংক পাঠান</button>
+  <button class="link" id="vOut">লগআউট</button>
 </div>
 
 <!-- তালিকা -->
@@ -336,10 +357,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  onAuthStateChanged, signOut
+  onAuthStateChanged, signOut, sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
+  getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot,
   query, orderBy, where, limit, serverTimestamp, arrayUnion, arrayRemove, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -357,7 +378,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = (id) => document.getElementById(id);
-const screens = ["auth", "list", "chat", "newgroup"];
+const screens = ["auth", "verify", "list", "chat", "newgroup"];
 function show(name) { screens.forEach(s => $(s).classList.toggle("hidden", s !== name)); }
 
 /* ---------- ফোনে ছোট সেটিংস রাখা ---------- */
@@ -421,7 +442,17 @@ function errText(code) {
     "auth/invalid-credential": "ইমেইল বা পাসওয়ার্ড ভুল",
     "auth/user-not-found": "এই ইমেইলে অ্যাকাউন্ট নেই",
     "auth/wrong-password": "পাসওয়ার্ড ভুল",
-    "auth/network-request-failed": "ইন্টারনেট সংযোগ দেখুন"
+    "auth/network-request-failed": "ইন্টারনেট সংযোগ দেখুন",
+    "auth/invalid-phone-number": "ফোন নম্বর সঠিক নয়",
+    "auth/missing-phone-number": "ফোন নম্বর লিখুন",
+    "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে, একটু পরে আবার চেষ্টা করুন",
+    "auth/invalid-verification-code": "কোডটি ভুল",
+    "auth/code-expired": "কোডের সময় শেষ, আবার কোড পাঠান",
+    "auth/captcha-check-failed": "যাচাই হয়নি, আবার চেষ্টা করুন",
+    "auth/quota-exceeded": "আজকের SMS সীমা শেষ",
+    "auth/operation-not-allowed": "ফোন দিয়ে লগইন এখনও চালু করা হয়নি",
+    "auth/unauthorized-domain": "এই ওয়েবসাইট Firebase-এ অনুমোদিত নয়",
+    "auth/billing-not-enabled": "Firebase-এ বিলিং চালু করা নেই"
   };
   return map[code] || ("সমস্যা হয়েছে: " + code);
 }
@@ -444,7 +475,43 @@ $("authBtn").onclick = async () => {
   }
 };
 
+let verifySent = null;
+function showVerify(user) {
+  me = null;
+  [unsubUsers, unsubGroups, unsubMsgs].forEach(u => u && u());
+  usersMap = {}; groupsCache = [];
+  Object.keys(lastUnsubs).forEach((k) => { lastUnsubs[k](); delete lastUnsubs[k]; });
+  Object.keys(lastMsg).forEach((k) => delete lastMsg[k]);
+  $("vMail").textContent = user.email || "";
+  $("vMsg").style.color = ""; $("vMsg").textContent = "";
+  show("verify");
+  if (verifySent !== user.uid) {
+    verifySent = user.uid;
+    sendEmailVerification(user).then(() => { $("vMsg").style.color = "#2e7d32"; $("vMsg").textContent = "লিংক পাঠানো হয়েছে"; })
+      .catch((e) => { $("vMsg").style.color = ""; $("vMsg").textContent = errText(e.code); });
+  }
+}
+$("vSend").onclick = async () => {
+  try {
+    await sendEmailVerification(auth.currentUser);
+    $("vMsg").style.color = "#2e7d32"; $("vMsg").textContent = "লিংক পাঠানো হয়েছে";
+  } catch (e) { $("vMsg").style.color = ""; $("vMsg").textContent = errText(e.code); }
+};
+$("vDone").onclick = async () => {
+  const u = auth.currentUser;
+  if (!u) return;
+  try { await u.reload(); } catch (e) {}
+  if (!u.emailVerified) {
+    $("vMsg").style.color = ""; $("vMsg").textContent = "এখনও যাচাই হয়নি। ইমেইলের লিংকে চাপুন, তারপর আবার চেষ্টা করুন";
+    return;
+  }
+  try { await u.getIdToken(true); } catch (e) {}
+  location.reload();
+};
+$("vOut").onclick = () => signOut(auth);
+
 onAuthStateChanged(auth, (user) => {
+  if (user && !user.emailVerified) { showVerify(user); return; }
   if (user) {
     me = user;
     show("list");
@@ -614,7 +681,7 @@ function renderLists() {
       id, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m,
       t: tsOf(m),
       time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
-      sub: m ? previewOf(m, false) : (u.email || "")
+      sub: m ? previewOf(m, false) : (u.email || u.phone || "")
     });
   });
 
@@ -733,7 +800,7 @@ $("newGroupBtn").onclick = () => {
     const cb = document.createElement("input");
     cb.type = "checkbox"; cb.value = uid;
     const span = document.createElement("span");
-    span.textContent = u.name || u.email || "নামহীন";
+    span.textContent = u.name || u.email || u.phone || "নামহীন";
     label.append(cb, span);
     box.appendChild(label);
   });
@@ -1406,7 +1473,7 @@ $("chatName").onclick = () => {
   av.onclick = () => { if (u.photo) { $("lbimg").src = u.photo; $("lightbox").classList.remove("hidden"); } };
   $("profName").textContent = u.name || "নামহীন";
   $("profSub").textContent = seenText(chatPeer);
-  $("profMail").textContent = u.email || "";
+  $("profMail").textContent = u.email || u.phone || "";
   $("profSheet").classList.remove("hidden");
 };
 $("profSheet").onclick = (e) => { if (e.target === $("profSheet")) $("profSheet").classList.add("hidden"); };
@@ -1709,7 +1776,7 @@ if (lang === "en") {
     "কথা চলছে": "In call", "-কে ডাকা হচ্ছে": " is being called", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection",
     "মেসেজ পাঠানো যাচ্ছে না": "Cannot send messages", "মেসেজ যায়নি": "Message not sent",
     "আপনি এই ব্যবহারকারীকে ব্লক করেছেন": "You blocked this user", "ইমেইল বা পাসওয়ার্ড ভুল": "Wrong email or password",
-    "সমস্যা": "Error", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
+    "সমস্যা": "Error", "ফোন নম্বর দিয়ে": "With phone number", "ইমেইল দিয়ে": "With email", "কোড পাঠান": "Send code", "যাচাই করুন": "Verify", "ফোন নম্বর সঠিক নয়": "Invalid phone number", "কোডটি ভুল": "Wrong code", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
   const BN = /[\u0980-\u09FF]/;
