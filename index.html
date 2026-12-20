@@ -151,7 +151,7 @@
   #svBody { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
   #svBody img, #svBody video { max-width: 100%; max-height: 100%; }
   #svBody .stext { padding: 30px; font-size: 26px; color: #fff; text-align: center; white-space: pre-wrap; word-break: break-word; }
-  #svTapL, #svTapR { position: absolute; top: 90px; bottom: 80px; z-index: 2; }
+  #svTapL, #svTapR { position: absolute; top: 90px; bottom: 110px; z-index: 2; }
   #svTapL { left: 0; width: 35%; }
   #svTapR { right: 0; width: 65%; }
   #svBars { position: relative; z-index: 3; display: flex; gap: 4px; padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 6px; }
@@ -174,6 +174,9 @@
   body.dark #verify { background: #111b21; }
   body.dark #verify p { color: #8696a0; }
   body.dark #verify h1, body.dark #verify button.link { color: #25D366; }
+  #svReact { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; gap: 10px; padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+  #svReact button { background: rgba(255,255,255,.15); border: 2px solid transparent; border-radius: 50%; width: 48px; height: 48px; font-size: 26px; cursor: pointer; }
+  #svReact button.on { border-color: #fff; background: rgba(255,255,255,.35); }
 </style>
 </head>
 <body>
@@ -349,6 +352,7 @@
   <div id="svHead"><div class="avatar" id="svAv"></div><div><b id="svName"></b><small id="svTime"></small></div><button id="svClose">✕</button></div>
   <div id="svBody"></div>
   <div id="svTapL"></div><div id="svTapR"></div>
+  <div id="svReact" class="hidden"></div>
   <div id="svFoot" class="hidden"><span id="svViews"></span><button id="svDel">🗑</button></div>
 </div>
 <div id="lightbox" class="hidden"><img id="lbimg" alt=""></div>
@@ -1682,7 +1686,11 @@ function playStory() {
   $("svTime").textContent = fmtTime(new Date(storyTime(s)));
   const own = s.uid === me.uid;
   $("svFoot").classList.toggle("hidden", !own);
-  if (own) $("svViews").textContent = "👁 " + (s.views || []).length;
+  if (own) {
+    const rc = Object.keys(s.reactions || {}).length;
+    $("svViews").textContent = "👁 " + (s.views || []).length + (rc ? "   ❤️ " + rc : "");
+  }
+  renderStoryReact(s);
   if (!own && !(s.views || []).includes(me.uid)) {
     updateDoc(doc(db, "stories", s.id), { views: arrayUnion(me.uid) }).catch(() => {});
   }
@@ -1702,6 +1710,31 @@ function playStory() {
     body.appendChild(t);
     startFill(5000);
   }
+}
+const STORY_EMOJI = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
+function renderStoryReact(s) {
+  const box = $("svReact");
+  box.innerHTML = "";
+  const own = s.uid === me.uid;
+  box.classList.toggle("hidden", own);
+  if (own) return;
+  const live = storiesCache.find((x) => x.id === s.id) || s;
+  let mineE = (live.reactions || {})[me.uid] || null;
+  STORY_EMOJI.forEach((e) => {
+    const b = document.createElement("button");
+    b.textContent = e;
+    if (mineE === e) b.className = "on";
+    b.onclick = async (ev) => {
+      ev.stopPropagation();
+      const same = mineE === e;
+      mineE = same ? null : e;
+      Array.from(box.children).forEach((c) => c.classList.toggle("on", c.textContent === mineE));
+      try {
+        await updateDoc(doc(db, "stories", s.id), { ["reactions." + me.uid]: same ? deleteField() : e });
+      } catch (err) { alert("রিঅ্যাকশন যায়নি: " + (err.code || err.message)); }
+    };
+    box.appendChild(b);
+  });
 }
 function nextStory() {
   if (!sv) return;
@@ -1725,7 +1758,7 @@ $("svViews").onclick = () => {
   if (!sv) return;
   const s = sv.list[sv.i];
   const live = storiesCache.find((x) => x.id === s.id) || s;
-  const names = (live.views || []).map(nameOf);
+  const names = (live.views || []).map((u) => nameOf(u) + ((live.reactions || {})[u] ? "  " + live.reactions[u] : ""));
   alert(names.length ? "দেখেছেন:\n" + names.join("\n") : "এখনও কেউ দেখেনি");
 };
 $("svDel").onclick = async () => {
