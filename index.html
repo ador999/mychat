@@ -187,6 +187,27 @@
   .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px 12px 12px; }
   .mgrid img, .mgrid video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #000; cursor: pointer; }
   .mlink { display: block; padding: 10px 20px; word-break: break-all; color: var(--accent); text-decoration: none; font-size: 15px; }
+  .avwrap { position: relative; flex-shrink: 0; }
+  .ondot { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; border-radius: 50%; background: #25D366; border: 2px solid #fff; }
+  body.dark .ondot { border-color: #111b21; }
+  .row .bot { display: flex; align-items: center; gap: 8px; }
+  .row .bot .mail { flex: 1; min-width: 0; }
+  .udot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .row.unread .name { font-weight: 800; }
+  .row.unread .mail { font-weight: 700; color: #111; }
+  .row.unread .time { color: var(--accent); font-weight: 700; }
+  body.dark .row.unread .mail { color: #e9edef; }
+  .rquote { border-left: 3px solid var(--accent); background: rgba(0,0,0,.06); border-radius: 4px; padding: 3px 8px; margin-bottom: 4px; font-size: 13px; cursor: pointer; white-space: normal; }
+  .rquote b { display: block; color: var(--accent); font-size: 12px; }
+  .rquote span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; opacity: .8; }
+  body.dark .rquote { background: rgba(255,255,255,.08); }
+  #replyBar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f0f0f0; border-left: 4px solid var(--accent); }
+  #replyBar .rtxt { flex: 1; min-width: 0; }
+  #replyBar b { display: block; font-size: 13px; color: var(--accent); }
+  #replyBar span { display: block; font-size: 14px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #replyBar button { background: none; border: none; font-size: 20px; color: #666; cursor: pointer; }
+  body.dark #replyBar { background: #1f2c34; }
+  body.dark #replyBar span, body.dark #replyBar button { color: #8696a0; }
 </style>
 </head>
 <body>
@@ -262,6 +283,7 @@
     <button id="searchClose">✕</button>
   </div>
   <div id="msgs"></div>
+  <div id="replyBar" class="hidden"><div class="rtxt"><b id="rWho"></b><span id="rBody"></span></div><button id="rClose">✕</button></div>
   <div class="bar">
     <button class="clip" id="clip" title="ছবি পাঠান">📷</button>
     <button class="clip" id="vclip" title="ভিডিও পাঠান">🎥</button>
@@ -329,7 +351,7 @@
 <!-- রিঅ্যাকশন -->
 <div id="picker" class="hidden">
   <button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="😂">😂</button>
-  <button data-e="😮">😮</button><button data-e="😢">😢</button><button data-e="🙏">🙏</button>
+  <button data-e="😮">😮</button><button data-e="😢">😢</button><button data-e="🙏">🙏</button><button data-act="reply" title="রিপ্লাই" style="font-size:22px">↩️</button>
 </div>
 
 <div id="profSheet" class="overlay hidden"><div class="card" style="text-align:center;padding-top:24px">
@@ -620,7 +642,7 @@ function setAvatar(el, name, photo) {
 
 function makeRow(it) {
   const row = document.createElement("div");
-  row.className = "row";
+  row.className = "row" + (it.unread ? " unread" : "");
   const av = document.createElement("div");
   av.className = "avatar" + (it.isGroup ? " group" : "");
   if (it.isGroup) av.textContent = "👥"; else setAvatar(av, it.name, it.photo);
@@ -638,8 +660,16 @@ function makeRow(it) {
   const m = document.createElement("div");
   m.className = "mail";
   m.textContent = it.sub;
-  info.append(top, m);
-  row.append(av, info);
+  const bot = document.createElement("div");
+  bot.className = "bot";
+  bot.appendChild(m);
+  if (it.unread) { const ud = document.createElement("span"); ud.className = "udot"; bot.appendChild(ud); }
+  info.append(top, bot);
+  const wrap = document.createElement("div");
+  wrap.className = "avwrap";
+  wrap.appendChild(av);
+  if (it.online) { const od = document.createElement("span"); od.className = "ondot"; wrap.appendChild(od); }
+  row.append(wrap, info);
   row.onclick = () => openChat(it.id, it.name, it.isGroup);
   return row;
 }
@@ -701,7 +731,7 @@ function renderLists() {
     watchLast(g.id);
     const m = lastMsg[g.id] || null;
     add({
-      id: g.id, isGroup: true, name: g.name || "গ্রুপ", photo: null, m,
+      id: g.id, isGroup: true, name: g.name || "গ্রুপ", photo: null, m, unread: isUnread(g.id, m),
       t: m ? tsOf(m) : (g.time && g.time.toMillis ? g.time.toMillis() : 0),
       time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
       sub: m ? previewOf(m, true) : ((g.members || []).length + " জন সদস্য")
@@ -715,7 +745,7 @@ function renderLists() {
     watchLast(id);
     const m = lastMsg[id] || null;
     add({
-      id, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m,
+      id, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m, unread: isUnread(id, m), online: isOnline(u),
       t: tsOf(m),
       time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
       sub: m ? previewOf(m, false) : (u.email || u.phone || "")
@@ -961,6 +991,7 @@ function highlight(node, text, q) {
 
 /* ---------- চ্যাট ---------- */
 function openChat(id, title, isGroup) {
+  clearReply();
   chatId = id;
   chatIsGroup = isGroup;
   chatTitle = title; chatPeer = isGroup ? null : id.split("_").find((u) => u !== me.uid); updateSub(); updateBar();
@@ -1002,12 +1033,22 @@ function renderMsgs(scroll) {
     const mine = m.senderId === me.uid;
     const b = document.createElement("div");
     b.className = "bubble " + (mine ? "me" : "them");
+    b.dataset.id = d.id;
 
     if (chatIsGroup && !mine) {
       const w = document.createElement("span");
       w.className = "who";
       w.textContent = (usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ একজন";
       b.appendChild(w);
+    }
+    if (m.reply) {
+      const q = document.createElement("div"); q.className = "rquote";
+      const qb = document.createElement("b");
+      qb.textContent = m.reply.senderId === me.uid ? "আপনি" : ((usersMap[m.reply.senderId] && usersMap[m.reply.senderId].name) || "কেউ একজন");
+      const qs = document.createElement("span"); qs.textContent = m.reply.text || "";
+      q.append(qb, qs);
+      q.onclick = (ev) => { ev.stopPropagation(); jumpTo(m.reply.id); };
+      b.appendChild(q);
     }
     if (m.image) {
       const img = document.createElement("img");
@@ -1108,7 +1149,7 @@ document.addEventListener("click", () => $("picker").classList.add("hidden"));
 $("picker").addEventListener("click", async (ev) => {
   ev.stopPropagation();
   const btn = ev.target.closest("button");
-  if (!btn || !pickerMsg) return;
+  if (!btn || !pickerMsg || !btn.dataset.e) return;
   $("picker").classList.add("hidden");
   const emoji = btn.dataset.e;
   const ref = doc(db, "chats", chatId, "messages", pickerMsg.id);
@@ -1137,7 +1178,7 @@ async function sendMsg() {
   $("text").value = "";
   try {
     await addDoc(collection(db, "chats", chatId, "messages"), {
-      text, senderId: me.uid, time: serverTimestamp()
+      text, senderId: me.uid, time: serverTimestamp(), ...takeReply()
     });
   } catch (e) {
     alert("মেসেজ যায়নি: " + e.code);
@@ -1186,7 +1227,7 @@ $("file").onchange = async () => {
   try {
     const data = await compressImage(file);
     await addDoc(collection(db, "chats", chatId, "messages"), {
-      text: "", image: data, senderId: me.uid, time: serverTimestamp()
+      text: "", image: data, senderId: me.uid, time: serverTimestamp(), ...takeReply()
     });
   } catch (e) {
     alert("ছবি পাঠানো যায়নি: " + (e.code || e.message));
@@ -1216,7 +1257,7 @@ $("vfile").onchange = async () => {
     const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
     const j = await r.json();
     if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
-    await addDoc(collection(db, "chats", cid, "messages"), { text: "", video: j.secure_url, senderId: me.uid, time: serverTimestamp() });
+    await addDoc(collection(db, "chats", cid, "messages"), { text: "", video: j.secure_url, senderId: me.uid, time: serverTimestamp(), ...takeReply() });
   } catch (e) {
     alert("ভিডিও পাঠানো যায়নি: " + (e.code || e.message));
   } finally {
@@ -1487,7 +1528,7 @@ $("vmic").onclick = async () => {
         const res = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
         const j = await res.json();
         if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
-        await addDoc(collection(db, "chats", cid, "messages"), { text: "", audio: j.secure_url, senderId: me.uid, time: serverTimestamp() });
+        await addDoc(collection(db, "chats", cid, "messages"), { text: "", audio: j.secure_url, senderId: me.uid, time: serverTimestamp(), ...takeReply() });
       } catch (e) {
         alert("ভয়েস পাঠানো যায়নি: " + (e.code || e.message));
       } finally { mic.textContent = "🎤"; mic.disabled = false; }
@@ -1528,7 +1569,7 @@ $("ffile").onchange = async () => {
     const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/auto/upload", { method: "POST", body: fd });
     const j = await r.json();
     if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
-    await addDoc(collection(db, "chats", cid, "messages"), { text: "", file: j.secure_url, fname: file.name.slice(0, 80), senderId: me.uid, time: serverTimestamp() });
+    await addDoc(collection(db, "chats", cid, "messages"), { text: "", file: j.secure_url, fname: file.name.slice(0, 80), senderId: me.uid, time: serverTimestamp(), ...takeReply() });
   } catch (e) {
     alert("ফাইল পাঠানো যায়নি: " + (e.code || e.message));
   } finally { input.value = ""; }
@@ -1930,6 +1971,52 @@ $("mMedia").onclick = () => {
   $("mediaSheet").classList.remove("hidden");
 };
 
+/* ---------- না-পড়া, অনলাইন ডট ও রিপ্লাই ---------- */
+function isUnread(id, m) {
+  if (!m || m.senderId === me.uid) return false;
+  const r = usersMap[me.uid] && usersMap[me.uid].reads && usersMap[me.uid].reads[id];
+  const rm = r && r.toMillis ? r.toMillis() : 0;
+  return tsOf(m) > rm;
+}
+function isOnline(u) {
+  const ls = u && u.lastSeen && u.lastSeen.toMillis ? u.lastSeen.toMillis() : 0;
+  return Date.now() - ls < 150000;
+}
+setInterval(() => { if (me && !$("list").classList.contains("hidden")) renderLists(); }, 30000);
+
+let replyTo = null;
+function clearReply() { replyTo = null; $("replyBar").classList.add("hidden"); }
+function takeReply() {
+  const r = replyTo;
+  clearReply();
+  return r ? { reply: { id: r.id, senderId: r.senderId, text: r.text } } : {};
+}
+function startReply(id) {
+  const d = lastDocs.find((x) => x.id === id);
+  if (!d) return;
+  const m = d.data();
+  const text = (m.text || (m.image ? "📷 ছবি" : m.video ? "🎥 ভিডিও" : m.audio ? "🎤 ভয়েস মেসেজ" : m.file ? "📎 " + (m.fname || "ফাইল") : "")).slice(0, 100);
+  replyTo = { id, senderId: m.senderId, text };
+  $("rWho").textContent = m.senderId === me.uid ? "আপনি" : nameOf(m.senderId);
+  $("rBody").textContent = text;
+  $("replyBar").classList.remove("hidden");
+  $("text").focus();
+}
+function jumpTo(id) {
+  const el = $("msgs").querySelector('[data-id="' + id + '"]');
+  if (!el) return;
+  el.scrollIntoView({ block: "center" });
+  el.style.outline = "2px solid var(--accent)";
+  setTimeout(() => { el.style.outline = ""; }, 1200);
+}
+$("rClose").onclick = clearReply;
+$("picker").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("button");
+  if (!btn || btn.dataset.act !== "reply" || !pickerMsg) return;
+  $("picker").classList.add("hidden");
+  startReply(pickerMsg.id);
+});
+
 /* ---------- ভাষা (বাংলা / English) ---------- */
 const lang = store.get("lang") === "en" ? "en" : "bn";
 $("langNow").textContent = lang === "en" ? "English" : "বাংলা";
@@ -1957,7 +2044,7 @@ if (lang === "en") {
     "কথা চলছে": "In call", "-কে ডাকা হচ্ছে": " is being called", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection",
     "মেসেজ পাঠানো যাচ্ছে না": "Cannot send messages", "মেসেজ যায়নি": "Message not sent",
     "আপনি এই ব্যবহারকারীকে ব্লক করেছেন": "You blocked this user", "ইমেইল বা পাসওয়ার্ড ভুল": "Wrong email or password",
-    "সমস্যা": "Error", "গান যোগ করুন": "Add music", "গান সরান": "Remove music", "নতুন স্টোরি": "New story", "কন্টাক্ট দেখুন": "View contact", "মিডিয়া, লিংক ও ডক": "Media, links and docs", "মিউট বন্ধ করুন": "Unmute notifications", "মিউট করুন": "Mute notifications", "চ্যাট থিম": "Chat theme", "ছবি ও ভিডিও": "Photos and videos", "ডক ও ফাইল": "Docs and files", "লিংক": "Links", "ফোন নম্বর দিয়ে": "With phone number", "ইমেইল দিয়ে": "With email", "কোড পাঠান": "Send code", "যাচাই করুন": "Verify", "ফোন নম্বর সঠিক নয়": "Invalid phone number", "কোডটি ভুল": "Wrong code", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
+    "সমস্যা": "Error", "রিপ্লাই": "Reply", "গান যোগ করুন": "Add music", "গান সরান": "Remove music", "নতুন স্টোরি": "New story", "কন্টাক্ট দেখুন": "View contact", "মিডিয়া, লিংক ও ডক": "Media, links and docs", "মিউট বন্ধ করুন": "Unmute notifications", "মিউট করুন": "Mute notifications", "চ্যাট থিম": "Chat theme", "ছবি ও ভিডিও": "Photos and videos", "ডক ও ফাইল": "Docs and files", "লিংক": "Links", "ফোন নম্বর দিয়ে": "With phone number", "ইমেইল দিয়ে": "With email", "কোড পাঠান": "Send code", "যাচাই করুন": "Verify", "ফোন নম্বর সঠিক নয়": "Invalid phone number", "কোডটি ভুল": "Wrong code", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
   const BN = /[\u0980-\u09FF]/;
