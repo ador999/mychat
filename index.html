@@ -366,6 +366,14 @@
   <input id="sfile" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <input id="svfile" type="file" accept="video/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 </div></div>
+<div id="storyPrep" class="overlay hidden"><div class="card">
+  <h3>নতুন স্টোরি</h3>
+  <img id="spImg" alt="" style="display:block;max-width:60%;max-height:240px;margin:0 auto 12px;border-radius:12px">
+  <div class="item" id="spMusic"><span id="spMusicLabel">🎵 গান যোগ করুন</span></div>
+  <div class="item hidden" id="spMusicDel"><span>✕ গান সরান</span></div>
+  <input id="spAudio" type="file" accept="audio/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <div class="item" id="spPost"><span><b>পোস্ট করুন</b></span></div>
+</div></div>
 <div id="storyText" class="overlay hidden"><div class="card">
   <h3>লেখা স্টোরি</h3>
   <textarea id="stInput" maxlength="200" placeholder="এখানে লিখুন…"></textarea>
@@ -1625,10 +1633,53 @@ $("saVideo").onclick = () => {
   if (!CLOUD_NAME || !UPLOAD_PRESET) { alert("Cloudinary সেট করা নেই"); return; }
   $("svfile").click();
 };
+let pendImg = null, pendAudio = null;
+$("storyPrep").addEventListener("click", (e) => { if (e.target === $("storyPrep")) { $("storyPrep").classList.add("hidden"); pendImg = pendAudio = null; } });
+$("spMusic").onclick = () => {
+  if (!CLOUD_NAME || !UPLOAD_PRESET) { alert("Cloudinary সেট করা নেই"); return; }
+  $("spAudio").click();
+};
+$("spAudio").onchange = () => {
+  const input = $("spAudio"), f = input.files && input.files[0];
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { alert("গানের ফাইল ১০ MB-র বেশি বড়"); input.value = ""; return; }
+  pendAudio = f;
+  $("spMusicLabel").textContent = "🎵 " + f.name.slice(0, 40);
+  $("spMusicDel").classList.remove("hidden");
+  input.value = "";
+};
+$("spMusicDel").onclick = () => {
+  pendAudio = null;
+  $("spMusicLabel").textContent = "🎵 গান যোগ করুন"; $("spMusicDel").classList.add("hidden");
+};
+$("spPost").onclick = async () => {
+  if (!pendImg) return;
+  $("storyPrep").classList.add("hidden");
+  const img = pendImg, aud = pendAudio;
+  pendImg = pendAudio = null;
+  if (!aud) { await postStory({ image: img }); return; }
+  storyBusy = true; renderStoryBar();
+  try {
+    const fd = new FormData();
+    fd.append("file", aud); fd.append("upload_preset", UPLOAD_PRESET);
+    const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+    storyBusy = false;
+    await postStory({ image: img, audio: j.secure_url });
+  } catch (e) {
+    alert("গান পাঠানো যায়নি: " + (e.code || e.message));
+  } finally { storyBusy = false; renderStoryBar(); }
+};
 $("sfile").onchange = async () => {
   const input = $("sfile"), file = input.files && input.files[0];
   if (!file) return;
-  try { await postStory({ image: await compressImage(file) }); }
+  try {
+    pendImg = await compressImage(file); pendAudio = null;
+    $("spImg").src = pendImg;
+    $("spMusicLabel").textContent = "🎵 গান যোগ করুন"; $("spMusicDel").classList.add("hidden");
+    $("storyPrep").classList.remove("hidden");
+  }
   catch (e) { alert("ছবি নেওয়া যায়নি: " + (e.code || e.message)); }
   finally { input.value = ""; }
 };
@@ -1697,8 +1748,10 @@ function startFill(ms) {
   }
   sv.t = setTimeout(nextStory, ms);
 }
+function stopStoryAudio() { if (sv && sv.audio) { try { sv.audio.pause(); } catch (e) {} sv.audio = null; } }
 function playStory() {
   clearStoryTimer();
+  stopStoryAudio();
   const s = sv.list[sv.i];
   Array.from($("svBars").children).forEach((i, n) => {
     const b = i.firstChild; b.style.transition = "none"; b.style.width = n < sv.i ? "100%" : "0";
@@ -1708,7 +1761,7 @@ function playStory() {
   const u = usersMap[s.uid] || {};
   setAvatar($("svAv"), u.name, u.photo);
   $("svName").textContent = s.uid === me.uid ? "আপনার স্টোরি" : (u.name || "নামহীন");
-  $("svTime").textContent = fmtTime(new Date(storyTime(s)));
+  $("svTime").textContent = fmtTime(new Date(storyTime(s))) + (s.audio ? "  🎵" : "");
   const own = s.uid === me.uid;
   $("svFoot").classList.toggle("hidden", !own);
   if (own) {
@@ -1721,7 +1774,12 @@ function playStory() {
   }
   if (s.image) {
     const im = document.createElement("img"); im.src = s.image; body.appendChild(im);
-    startFill(5000);
+    if (s.audio) {
+      const a = new Audio(s.audio.replace("/upload/", "/upload/f_mp3/"));
+      sv.audio = a;
+      a.play().catch(() => {});
+      startFill(15000);
+    } else startFill(5000);
   } else if (s.video) {
     const v = document.createElement("video");
     v.setAttribute("playsinline", ""); v.autoplay = true;
@@ -1771,6 +1829,7 @@ function nextStory() {
 function prevStory() { if (!sv) return; if (sv.i > 0) sv.i--; playStory(); }
 function closeStories() {
   clearStoryTimer();
+  stopStoryAudio();
   $("svBody").innerHTML = "";
   $("storyView").classList.add("hidden");
   sv = null;
@@ -1898,7 +1957,7 @@ if (lang === "en") {
     "কথা চলছে": "In call", "-কে ডাকা হচ্ছে": " is being called", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection",
     "মেসেজ পাঠানো যাচ্ছে না": "Cannot send messages", "মেসেজ যায়নি": "Message not sent",
     "আপনি এই ব্যবহারকারীকে ব্লক করেছেন": "You blocked this user", "ইমেইল বা পাসওয়ার্ড ভুল": "Wrong email or password",
-    "সমস্যা": "Error", "কন্টাক্ট দেখুন": "View contact", "মিডিয়া, লিংক ও ডক": "Media, links and docs", "মিউট বন্ধ করুন": "Unmute notifications", "মিউট করুন": "Mute notifications", "চ্যাট থিম": "Chat theme", "ছবি ও ভিডিও": "Photos and videos", "ডক ও ফাইল": "Docs and files", "লিংক": "Links", "ফোন নম্বর দিয়ে": "With phone number", "ইমেইল দিয়ে": "With email", "কোড পাঠান": "Send code", "যাচাই করুন": "Verify", "ফোন নম্বর সঠিক নয়": "Invalid phone number", "কোডটি ভুল": "Wrong code", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
+    "সমস্যা": "Error", "গান যোগ করুন": "Add music", "গান সরান": "Remove music", "নতুন স্টোরি": "New story", "কন্টাক্ট দেখুন": "View contact", "মিডিয়া, লিংক ও ডক": "Media, links and docs", "মিউট বন্ধ করুন": "Unmute notifications", "মিউট করুন": "Mute notifications", "চ্যাট থিম": "Chat theme", "ছবি ও ভিডিও": "Photos and videos", "ডক ও ফাইল": "Docs and files", "লিংক": "Links", "ফোন নম্বর দিয়ে": "With phone number", "ইমেইল দিয়ে": "With email", "কোড পাঠান": "Send code", "যাচাই করুন": "Verify", "ফোন নম্বর সঠিক নয়": "Invalid phone number", "কোডটি ভুল": "Wrong code", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
   const BN = /[\u0980-\u09FF]/;
