@@ -246,6 +246,28 @@ body.dark .splus { border-color: #111b21; }
 #svFoot span, #svFoot button { cursor: pointer; background: none; border: none; color: #fff; font-size: 16px; }
 #stInput { display: block; width: calc(100% - 40px); margin: 0 20px 10px; min-height: 150px; padding: 16px; border: none; border-radius: 12px; color: #fff; font-size: 22px; text-align: center; resize: none; background: #075E54; outline: none; font-family: inherit; }
 #stInput::placeholder { color: rgba(255,255,255,.7); }
+
+/* গ্রুপ তথ্য, GIF, গেম, শেয়ার */
+.gsacts { display: flex; gap: 4px; flex-shrink: 0; }
+.mini { background: none; border: none; color: var(--accent); font-size: 14px; padding: 6px; cursor: pointer; }
+.mini.red { color: #c62828; }
+#gsMembers .item span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gifgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 12px; max-height: 50vh; overflow-y: auto; }
+.gifgrid img { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; cursor: pointer; background: rgba(128,128,128,.25); }
+.gifgrid .empty { grid-column: 1 / -1; }
+#gifSearch { width: 100%; padding: 10px 14px; border: none; border-radius: 20px; font-size: 16px; outline: none; }
+body.dark #gifSearch { background: #2a3942; color: #e9edef; }
+.gcard { min-width: 190px; text-align: center; }
+.gcard .gh { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.gcard .gs { font-size: 14px; margin: 6px 0; }
+.tt { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; }
+.tt button { width: 56px; height: 56px; border: none; border-radius: 10px; background: rgba(0,0,0,.08); font-size: 26px; cursor: pointer; padding: 0; color: inherit; }
+.rps { display: flex; justify-content: center; gap: 8px; }
+.rps button { width: 52px; height: 52px; border: none; border-radius: 50%; background: rgba(0,0,0,.08); font-size: 26px; cursor: pointer; padding: 0; color: inherit; }
+body.dark .tt button, body.dark .rps button { background: rgba(255,255,255,.12); }
+.gagain { display: block; width: 100%; margin-top: 8px; padding: 8px; border: none; border-radius: 10px; background: rgba(0,0,0,.07); color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+#qrCanvas { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; }
+#qrCanvas img, #qrCanvas canvas { display: block; }
 </style>
 </head>
 <body>
@@ -347,6 +369,9 @@ body.dark .splus { border-color: #111b21; }
 <div class="item" id="mWall"><span>🖼 ওয়ালপেপার</span></div>
 <div class="item" id="mFile"><span>📎 ফাইল পাঠান</span></div>
 <input id="ffile" type="file" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<div class="item hidden" id="mInfo"><span>👥 গ্রুপ তথ্য ও সদস্য</span></div>
+<div class="item" id="mGif"><span>🎞 GIF পাঠান</span></div>
+<div class="item" id="mGame"><span>🎮 গেম খেলুন</span></div>
 <div class="item" id="mBlock"><span id="blockLabel">🚫 ব্লক করুন</span></div>
 <div class="item" id="mArchive"><span id="archiveLabel">📦 আর্কাইভ করুন</span></div>
 </div>
@@ -379,6 +404,7 @@ body.dark .splus { border-color: #111b21; }
 <div class="item" id="hmArch"><span>📦 আর্কাইভ করা চ্যাট</span></div>
 <div class="item" id="hmBlock"><span>🚫 ব্লক করা ব্যবহারকারী</span></div>
 <div class="item" id="hmSet"><span>⚙️ সেটিংস</span></div>
+<div class="item" id="hmShare"><span>📲 অ্যাপ শেয়ার / ইনস্টল (QR)</span></div>
 <div class="item" id="hmUpd"><span id="hmUpdTxt">🔄 MyChat আপডেট করুন</span><small id="hmVer" style="color:#888"></small></div>
 <div class="item red" id="hmOut"><span>লগআউট</span></div>
 </div></div>
@@ -420,6 +446,32 @@ body.dark .splus { border-color: #111b21; }
 <div id="svTapL"></div><div id="svTapR"></div>
 <div id="svFoot" class="hidden"><span id="svViews"></span><button id="svDel">🗑</button></div>
 </div>
+<div id="groupSheet" class="overlay hidden"><div class="card">
+<h3 id="gsTitle">গ্রুপ তথ্য</h3>
+<div id="gsMembers"></div>
+<div id="gsAddHead" class="sec hidden">সদস্য যোগ করুন</div>
+<div id="gsAdd"></div>
+<div class="item red" id="gsLeave"><span>🚪 গ্রুপ ছাড়ুন</span></div>
+</div></div>
+<div id="gifSheet" class="overlay hidden"><div class="card">
+<h3>GIF পাঠান</h3>
+<div class="searchwrap"><input id="gifSearch" type="text" placeholder="🔍 GIF খুঁজুন" autocomplete="off"></div>
+<div id="gifGrid" class="gifgrid"></div>
+<div class="empty" style="padding:8px">Powered by GIPHY</div>
+</div></div>
+<div id="gameSheet" class="overlay hidden"><div class="card">
+<h3>গেম বেছে নিন</h3>
+<div class="item" id="gTtt"><span>❌⭕ টিক-ট্যাক-টো</span></div>
+<div class="item" id="gRps"><span>✊✋✌️ পাথর-কাগজ-কাঁচি</span></div>
+</div></div>
+<div id="shareSheet" class="overlay hidden"><div class="card" style="text-align:center">
+<h3>📲 অ্যাপ শেয়ার করুন</h3>
+<div id="qrCanvas"></div>
+<div class="empty" id="shUrl" style="word-break:break-all"></div>
+<div class="item" id="shCopy"><span>🔗 লিংক কপি করুন</span></div>
+<div class="item hidden" id="shInstall"><span>⬇️ এই ফোনে ইনস্টল করুন</span></div>
+<div class="empty" style="text-align:left">Android Chrome: ⋮ মেনু থেকে "অ্যাপ ইনস্টল করুন" বা "Add to Home screen" চাপুন।<br>iPhone: Safari-তে খুলে Share বাটন থেকে "Add to Home Screen" চাপুন।</div>
+</div></div>
 <div id="lightbox" class="hidden"><img id="lbimg" alt=""></div>
 
 <script type="module">
@@ -505,7 +557,7 @@ let groupsCache = [];
 let showArch = false;
 let unsubUsers = null, unsubGroups = null, unsubMsgs = null;
 let usersReady = false, groupsReady = false, listTimedOut = false, listTimer = null;
-let chatId = null, chatIsGroup = false;
+let chatId = null, chatIsGroup = false, chatGroupSeen = false;
 let lastDocs = [];
 let searchQ = "";
 
@@ -700,7 +752,7 @@ return d.toLocaleDateString([], { day: "2-digit", month: "2-digit" });
 function previewOf(m, isGroup) {
 const cm = callMark(m);
 if (cm) return (cm.type === "video" ? "📹 " : "📞 ") + (cm.st === "missed" ? "মিস কল" : (cm.type === "video" ? "ভিডিও কল" : "ফোন কল"));
-let t = m.file ? "📎 " + (m.fname || "ফাইল") : m.audio ? "🎤 ভয়েস মেসেজ" : m.video ? "🎥 ভিডিও" : m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
+let t = m.game ? "🎮 গেম" : m.gif ? "🎞 GIF" : m.file ? "📎 " + (m.fname || "ফাইল") : m.audio ? "🎤 ভয়েস মেসেজ" : m.video ? "🎥 ভিডিও" : m.image ? ("📷 ছবি" + (m.text ? " " + m.text : "")) : (m.text || "");
 if (m.senderId === me.uid) t = "আপনি: " + t;
 else if (isGroup) t = ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ") + ": " + t;
 return t;
@@ -875,6 +927,11 @@ groupsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 groupsReady = true;
 renderLists();
 watchGroupCalls();
+if (chatId && chatIsGroup) {
+if (groupsCache.some((g) => g.id === chatId)) chatGroupSeen = true;
+else if (chatGroupSeen) { chatGroupSeen = false; $("groupSheet").classList.add("hidden"); alert("আপনি আর এই গ্রুপে নেই"); leaveChat(); }
+}
+if (!$("groupSheet").classList.contains("hidden")) renderGroupInfo();
 }, (err) => { groupsReady = true; showError("groups", err); });
 }
 
@@ -908,7 +965,7 @@ if (!name) { $("gerr").textContent = "গ্রুপের নাম লিখ�
 if (picked.length < 1) { $("gerr").textContent = "কমপক্ষে একজন সদস্য বেছে নিন"; return; }
 try {
 const ref = await addDoc(collection(db, "groups"), {
-name, members: [me.uid, ...picked], createdBy: me.uid, time: serverTimestamp()
+name, members: [me.uid, ...picked], admins: [me.uid], createdBy: me.uid, time: serverTimestamp()
 });
 openChat(ref.id, name, true);
 } catch (e) {
@@ -1017,6 +1074,7 @@ i = j + q.length;
 
 /* ---------- চ্যাট ---------- */
 function openChat(id, title, isGroup) {
+chatGroupSeen = false;
 chatId = id;
 chatIsGroup = isGroup;
 chatTitle = title; chatPeer = isGroup ? null : id.split("_").find((u) => u !== me.uid); updateSub(); updateBar();
@@ -1108,6 +1166,13 @@ fa.style.cssText = "display:block;padding:8px 4px;color:inherit;font-weight:600;
 fa.onclick = (ev) => ev.stopPropagation();
 b.appendChild(fa);
 }
+if (m.gif && /^https:\/\/media\d*\.giphy\.com\//.test(m.gif)) {
+const gi = document.createElement("img");
+gi.src = m.gif; gi.loading = "lazy"; gi.alt = "GIF";
+gi.onclick = (ev) => { ev.stopPropagation(); $("lbimg").src = m.gif; $("lightbox").classList.remove("hidden"); };
+b.appendChild(gi);
+}
+if (m.game) b.appendChild(renderGame(d.id, m.game));
 if (m.audio) {
 const a = document.createElement("audio");
 a.src = m.audio.replace("/upload/", "/upload/f_mp3/"); a.controls = true; a.preload = "none";
@@ -1268,6 +1333,8 @@ let replyTo = null;
 function previewText(m) {
 const cm = callMark(m);
 if (cm) return cm.st === "missed" ? "মিস কল" : "কল";
+if (m.game) return "🎮 গেম";
+if (m.gif) return "🎞 GIF";
 if (m.image) return "📷 ছবি" + (m.text ? " " + m.text : "");
 if (m.video) return "🎥 ভিডিও";
 if (m.audio) return "🎤 ভয়েস মেসেজ";
@@ -1568,7 +1635,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-e";
+const APP_VERSION = "2026-12-21-f";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -1613,7 +1680,7 @@ const ui = $("callUI");
 if (isOpen("lightbox")) { $("lightbox").classList.add("hidden"); return true; }
 if (isOpen("storyView")) { closeStories(); return true; }
 if ((gc || pc) && isOpen("callUI") && !ui.classList.contains("mini")) { ui.classList.add("mini"); return true; }
-const ov = ["storyText", "storyAdd", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
+const ov = ["storyText", "storyAdd", "groupSheet", "gifSheet", "gameSheet", "shareSheet", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
 if (ov) { $(ov).classList.add("hidden"); return true; }
 if (isOpen("picker")) { $("picker").classList.add("hidden"); return true; }
 if (isOpen("chat") && isOpen("replyBar")) { clearReply(); return true; }
@@ -2026,6 +2093,7 @@ $("text").placeholder = b.byMe ? "ব্লক করা আছে" : b.me ? "�
 }
 $("menuBtn").addEventListener("click", () => {
 $("mBlock").classList.toggle("hidden", !chatPeer);
+$("mInfo").classList.toggle("hidden", !chatIsGroup);
 $("blockLabel").textContent = blockState().byMe ? "✅ আনব্লক করুন" : "🚫 ব্লক করুন";
 });
 $("mBlock").onclick = async () => {
@@ -2111,7 +2179,7 @@ alert("মাইক চালু করা যায়নি: " + (e.name || e.
 /* ---------- প্রোফাইল দেখা ---------- */
 $("chatName").style.cursor = "pointer";
 $("chatName").onclick = () => {
-if (!chatPeer) return;
+if (!chatPeer) { if (chatIsGroup) { renderGroupInfo(); $("groupSheet").classList.remove("hidden"); } return; }
 const u = usersMap[chatPeer] || {}, av = $("profAv");
 av.innerHTML = ""; av.textContent = "";
 setAvatar(av, u.name || "?", u.photo);
@@ -2393,6 +2461,283 @@ $("svBars").innerHTML = "";
 sv.list.forEach(() => { const i = document.createElement("i"); i.appendChild(document.createElement("b")); $("svBars").appendChild(i); });
 playStory();
 }
+
+/* ---------- গ্রুপ: সদস্য ও অ্যাডমিন ---------- */
+const adminsOf = (g) => (g.admins && g.admins.length) ? g.admins : (g.createdBy ? [g.createdBy] : []);
+async function gUpdate(g, data) {
+try { await updateDoc(doc(db, "groups", g.id), data); return true; }
+catch (e) { alert("করা যায়নি: " + (e.code || e.message)); return false; }
+}
+function setAdmin(g, uid, on) {
+const cur = adminsOf(g);
+const next = on ? Array.from(new Set(cur.concat(uid))) : cur.filter((x) => x !== uid);
+if (!next.length) return;
+gUpdate(g, { admins: next });
+}
+function removeMember(g, uid) {
+if (!confirm(nameOf(uid) + "-কে গ্রুপ থেকে বাদ দেবেন?")) return;
+gUpdate(g, { members: arrayRemove(uid), admins: adminsOf(g).filter((x) => x !== uid) });
+}
+function addMember(g, uid) { gUpdate(g, { members: arrayUnion(uid) }); }
+async function leaveGroup(g) {
+if (!confirm("গ্রুপ ছাড়বেন?")) return;
+const rest = (g.members || []).filter((x) => x !== me.uid);
+let adm = adminsOf(g).filter((x) => x !== me.uid);
+if (!adm.length && rest.length) adm = [rest[0]];
+chatGroupSeen = false;
+const ok = await gUpdate(g, { members: arrayRemove(me.uid), admins: adm });
+if (ok) { $("groupSheet").classList.add("hidden"); leaveChat(); }
+}
+function renderGroupInfo() {
+const g = groupsCache.find((x) => x.id === chatId);
+if (!g) { $("groupSheet").classList.add("hidden"); return; }
+const admins = adminsOf(g), meAdmin = admins.includes(me.uid);
+$("gsTitle").textContent = "👥 " + (g.name || "গ্রুপ") + " (" + (g.members || []).length + ")";
+const box = $("gsMembers");
+box.innerHTML = "";
+(g.members || []).forEach((uid) => {
+const row = document.createElement("div");
+row.className = "item";
+const left = document.createElement("span");
+left.textContent = (uid === me.uid ? "আপনি" : nameOf(uid)) + (admins.includes(uid) ? "  · অ্যাডমিন" : "");
+row.appendChild(left);
+if (meAdmin && uid !== me.uid) {
+const act = document.createElement("span");
+act.className = "gsacts";
+const b1 = document.createElement("button");
+b1.className = "mini";
+b1.textContent = admins.includes(uid) ? "অ্যাডমিন সরান" : "অ্যাডমিন বানান";
+b1.onclick = () => setAdmin(g, uid, !admins.includes(uid));
+const b2 = document.createElement("button");
+b2.className = "mini red";
+b2.textContent = "বাদ দিন";
+b2.onclick = () => removeMember(g, uid);
+act.append(b1, b2);
+row.appendChild(act);
+}
+box.appendChild(row);
+});
+const addBox = $("gsAdd");
+addBox.innerHTML = "";
+$("gsAddHead").classList.toggle("hidden", !meAdmin);
+if (meAdmin) {
+const cand = Object.keys(usersMap).filter((u) => !(g.members || []).includes(u));
+if (!cand.length) addBox.innerHTML = '<div class="empty">যোগ করার মতো আর কেউ নেই</div>';
+cand.forEach((uid) => {
+const row = document.createElement("div");
+row.className = "item";
+const n = document.createElement("span");
+n.textContent = nameOf(uid);
+const bt = document.createElement("button");
+bt.className = "mini";
+bt.textContent = "➕ যোগ করুন";
+bt.onclick = () => addMember(g, uid);
+row.append(n, bt);
+addBox.appendChild(row);
+});
+}
+}
+$("mInfo").onclick = () => { $("chatMenu").classList.add("hidden"); renderGroupInfo(); $("groupSheet").classList.remove("hidden"); };
+$("gsLeave").onclick = () => { const g = groupsCache.find((x) => x.id === chatId); if (g) leaveGroup(g); };
+
+/* ---------- GIF (Giphy) ---------- */
+const GIPHY_KEY = ""; // developers.giphy.com থেকে ফ্রি API key নিয়ে এখানে বসান
+let gifTimer = null;
+async function loadGifs(q) {
+const box = $("gifGrid");
+if (!GIPHY_KEY) { box.innerHTML = '<div class="empty">কোডে GIPHY_KEY বসাতে হবে (developers.giphy.com থেকে ফ্রি key নিন)</div>'; return; }
+box.innerHTML = '<div class="empty">⏳ লোড হচ্ছে…</div>';
+try {
+const url = "https://api.giphy.com/v1/gifs/" + (q ? "search" : "trending") + "?api_key=" + encodeURIComponent(GIPHY_KEY) + "&limit=24&rating=g" + (q ? "&q=" + encodeURIComponent(q) : "");
+const j = await (await fetch(url)).json();
+const arr = j.data || [];
+box.innerHTML = "";
+if (!arr.length) { box.innerHTML = '<div class="empty">কিছু পাওয়া যায়নি</div>'; return; }
+arr.forEach((g) => {
+const im = document.createElement("img");
+im.src = g.images.fixed_height_small.url; im.loading = "lazy"; im.alt = g.title || "GIF";
+im.onclick = () => sendGif(g.images.fixed_height.url);
+box.appendChild(im);
+});
+} catch (e) { box.innerHTML = '<div class="empty">GIF আনা যায়নি</div>'; }
+}
+async function sendGif(url) {
+if (!chatId || !canSend()) return;
+$("gifSheet").classList.add("hidden");
+try {
+await addDoc(collection(db, "chats", chatId, "messages"), withReply({ text: "", gif: url, senderId: me.uid, time: serverTimestamp() }, chatId));
+} catch (e) { alert("GIF যায়নি: " + (e.code || e.message)); }
+}
+$("mGif").onclick = () => {
+$("chatMenu").classList.add("hidden");
+if (!canSend()) return;
+$("gifSearch").value = "";
+$("gifSheet").classList.remove("hidden");
+loadGifs("");
+};
+$("gifSearch").addEventListener("input", () => {
+clearTimeout(gifTimer);
+gifTimer = setTimeout(() => loadGifs($("gifSearch").value.trim()), 450);
+});
+
+/* ---------- গেম (টিক-ট্যাক-টো, পাথর-কাগজ-কাঁচি) ---------- */
+const TT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const RPS = { r: "✊", p: "✋", s: "✌️" };
+function ttWinner(b) {
+for (const [x, y, z] of TT_LINES) if (b[x] !== "-" && b[x] === b[y] && b[x] === b[z]) return b[x];
+return b.includes("-") ? null : "draw";
+}
+async function gameUpdate(id, game) {
+try { await updateDoc(doc(db, "chats", chatId, "messages", id), { game }); }
+catch (e) { alert("গেমের চাল যায়নি: " + (e.code || e.message)); }
+}
+function ttMove(id, g, i) {
+if (g.winner || g.board[i] !== "-") return;
+let sym = g.x === me.uid ? "x" : (g.o === me.uid ? "o" : null);
+const n = { ...g };
+if (!sym) {
+if (g.o) { alert("এই গেমে দুজন খেলছে"); return; }
+sym = "o"; n.o = me.uid;
+}
+if (g.turn !== sym) return;
+n.board = g.board.slice(0, i) + sym + g.board.slice(i + 1);
+n.winner = ttWinner(n.board);
+n.turn = sym === "x" ? "o" : "x";
+gameUpdate(id, n);
+}
+function rpsPick(id, g, ch) {
+const picks = { ...(g.picks || {}) };
+if (picks[me.uid]) return;
+if (Object.keys(picks).length >= 2) { alert("এই গেমে দুজন খেলছে"); return; }
+picks[me.uid] = ch;
+gameUpdate(id, { ...g, picks });
+}
+function gAgain(g) {
+const b = document.createElement("button");
+b.className = "gagain";
+b.textContent = "🔁 আবার খেলুন";
+b.onclick = (ev) => { ev.stopPropagation(); sendGame(g.type); };
+return b;
+}
+function ttCard(id, g) {
+const box = document.createElement("div");
+box.className = "gcard";
+const px = nameOf(g.x), po = g.o ? nameOf(g.o) : "অপেক্ষা…";
+const head = document.createElement("div");
+head.className = "gh";
+head.textContent = "❌ " + px + "  vs  ⭕ " + po;
+const st = document.createElement("div");
+st.className = "gs";
+if (g.winner === "draw") st.textContent = "ড্র!";
+else if (g.winner) st.textContent = "🏆 " + nameOf(g.winner === "x" ? g.x : g.o) + " জিতেছে!";
+else if (g.turn === "x") st.textContent = "❌ " + px + "-এর চাল";
+else st.textContent = g.o ? "⭕ " + po + "-এর চাল" : "⭕-এর চাল (যে কেউ যোগ দিতে পারে)";
+const grid = document.createElement("div");
+grid.className = "tt";
+for (let i = 0; i < 9; i++) {
+const c = document.createElement("button");
+c.type = "button";
+c.textContent = g.board[i] === "x" ? "❌" : g.board[i] === "o" ? "⭕" : "";
+c.onclick = (ev) => { ev.stopPropagation(); ttMove(id, g, i); };
+grid.appendChild(c);
+}
+box.append(head, st, grid);
+if (g.winner) box.appendChild(gAgain(g));
+return box;
+}
+function rpsCard(id, g) {
+const box = document.createElement("div");
+box.className = "gcard";
+const head = document.createElement("div");
+head.className = "gh";
+head.textContent = "✊✋✌️ পাথর-কাগজ-কাঁচি";
+const st = document.createElement("div");
+st.className = "gs";
+st.style.whiteSpace = "pre-line";
+const picks = g.picks || {}, ids = Object.keys(picks);
+box.append(head, st);
+if (ids.length >= 2) {
+const a = ids[0], b = ids[1], beat = { r: "s", s: "p", p: "r" };
+const res = picks[a] === picks[b] ? "ড্র!" : "🏆 " + nameOf(beat[picks[a]] === picks[b] ? a : b) + " জিতেছে!";
+st.textContent = nameOf(a) + " " + RPS[picks[a]] + "  vs  " + RPS[picks[b]] + " " + nameOf(b) + "\n" + res;
+box.appendChild(gAgain(g));
+} else if (picks[me.uid]) {
+st.textContent = "আপনি " + RPS[picks[me.uid]] + " বেছেছেন। অন্যজনের জন্য অপেক্ষা…";
+} else {
+st.textContent = ids.length === 1 ? nameOf(ids[0]) + " বেছে ফেলেছে, এবার আপনার পালা" : "আপনার পছন্দ বেছে নিন";
+const row = document.createElement("div");
+row.className = "rps";
+["r", "p", "s"].forEach((ch) => {
+const bt = document.createElement("button");
+bt.type = "button";
+bt.textContent = RPS[ch];
+bt.onclick = (ev) => { ev.stopPropagation(); rpsPick(id, g, ch); };
+row.appendChild(bt);
+});
+box.appendChild(row);
+}
+return box;
+}
+function renderGame(id, g) { return g.type === "rps" ? rpsCard(id, g) : ttCard(id, g); }
+async function sendGame(type) {
+if (!chatId || !canSend()) return;
+$("gameSheet").classList.add("hidden");
+const game = type === "rps" ? { type: "rps", p1: me.uid, picks: {} } : { type: "ttt", board: "---------", x: me.uid, o: null, turn: "x", winner: null };
+try {
+await addDoc(collection(db, "chats", chatId, "messages"), withReply({ text: "", game, senderId: me.uid, time: serverTimestamp() }, chatId));
+} catch (e) { alert("গেম পাঠানো যায়নি: " + (e.code || e.message)); }
+}
+$("mGame").onclick = () => { $("chatMenu").classList.add("hidden"); if (canSend()) $("gameSheet").classList.remove("hidden"); };
+$("gTtt").onclick = () => sendGame("ttt");
+$("gRps").onclick = () => sendGame("rps");
+
+/* ---------- অ্যাপ শেয়ার (QR) ও ইনস্টল ---------- */
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+window.addEventListener("appinstalled", () => { deferredInstall = null; });
+const appUrl = () => location.origin + location.pathname.replace(/index\.html$/, "");
+function loadScript(src) {
+return new Promise((res, rej) => {
+const sc = document.createElement("script");
+sc.src = src; sc.onload = res; sc.onerror = rej;
+document.head.appendChild(sc);
+});
+}
+async function showShare() {
+const url = appUrl();
+$("shUrl").textContent = url;
+const box = $("qrCanvas");
+box.innerHTML = "";
+try {
+if (!window.QRCode) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js");
+new window.QRCode(box, { text: url, width: 220, height: 220, correctLevel: window.QRCode.CorrectLevel.M });
+} catch (e) {
+const im = document.createElement("img");
+im.width = 220; im.height = 220; im.alt = "QR";
+im.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(url);
+box.appendChild(im);
+}
+const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+$("shInstall").classList.toggle("hidden", !deferredInstall || !!standalone);
+$("shareSheet").classList.remove("hidden");
+}
+$("hmShare").onclick = () => { closeHome(); showShare(); };
+$("shCopy").onclick = async () => {
+const url = appUrl();
+try { await navigator.clipboard.writeText(url); alert("লিংক কপি হয়েছে"); }
+catch (e) { prompt("লিংকটি কপি করুন:", url); }
+};
+$("shInstall").onclick = async () => {
+if (!deferredInstall) return;
+deferredInstall.prompt();
+try { await deferredInstall.userChoice; } catch (e) {}
+deferredInstall = null;
+$("shInstall").classList.add("hidden");
+};
+
+["groupSheet", "gifSheet", "gameSheet", "shareSheet"].forEach((id) => {
+$(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).classList.add("hidden"); });
+});
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 const lang = store.get("lang") === "en" ? "en" : "bn";
