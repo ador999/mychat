@@ -174,6 +174,9 @@ body.dark #replyBar { background: #1f2c34; border-top-color: #2a3942; }
 body.dark #replyBar span { color: #8696a0; }
 .avatar { overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-wrap { position: relative; flex-shrink: 0; }
+.odot { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; border-radius: 50%; background: #25D366; border: 2px solid #fff; }
+body.dark .odot { border-color: #111b21; }
 .row .info { flex: 1; min-width: 0; }
 .row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .row .time { font-size: 12px; color: #777; white-space: nowrap; }
@@ -623,6 +626,11 @@ el.textContent = (name || "?").trim().charAt(0).toUpperCase();
 }
 }
 
+function isOnline(uid) {
+const u = usersMap[uid], ls = u && u.lastSeen && u.lastSeen.toMillis ? u.lastSeen.toMillis() : 0;
+return !!ls && Date.now() - ls < 150000;
+}
+
 function makeRow(it) {
 const row = document.createElement("div");
 row.className = "row";
@@ -644,7 +652,15 @@ const m = document.createElement("div");
 m.className = "mail";
 m.textContent = it.sub;
 info.append(top, m);
-row.append(av, info);
+const wrap = document.createElement("div");
+wrap.className = "avatar-wrap";
+wrap.appendChild(av);
+if (!it.isGroup && it.uid && isOnline(it.uid)) {
+const d = document.createElement("div");
+d.className = "odot";
+wrap.appendChild(d);
+}
+row.append(wrap, info);
 row.onclick = () => openChat(it.id, it.name, it.isGroup);
 return row;
 }
@@ -745,7 +761,7 @@ const id = [me.uid, uid].sort().join("_");
 watchLast(id);
 const m = lastMsg[id] || null;
 add({
-id, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m,
+id, uid, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m,
 t: tsOf(m),
 time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
 sub: m ? previewOf(m, false) : (u.email || "")
@@ -772,6 +788,8 @@ $("archived").classList.toggle("hidden", !showArch || !archived.length);
 renderStoryBar();
 }
 $("archHead").onclick = () => { showArch = !showArch; renderLists(); };
+
+setInterval(() => { if (me && !$("list").classList.contains("hidden")) renderLists(); }, 30000);
 
 $("listSearch").addEventListener("input", () => {
 listFilter = $("listSearch").value.trim().toLowerCase();
@@ -1550,7 +1568,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-d";
+const APP_VERSION = "2026-12-21-e";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
