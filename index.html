@@ -631,6 +631,7 @@ function loadUsers() {
   unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
     usersMap = {};
     snap.forEach((d) => { usersMap[d.id] = d.data(); });
+    if (chatId) { updateSub(); renderMsgs(false); }
     renderLists();
     if (chatId) $("archiveLabel").textContent = archivedIds().includes(chatId) ? "📤 আর্কাইভ থেকে ফেরান" : "📦 আর্কাইভ করুন";
   }, (err) => showError("users", err));
@@ -786,7 +787,7 @@ function highlight(node, text, q) {
 function openChat(id, title, isGroup) {
   chatId = id;
   chatIsGroup = isGroup;
-  $("chatName").textContent = title;
+  chatTitle = title; chatPeer = isGroup ? null : id.split("_").find((u) => u !== me.uid); updateSub();
   $("msgs").innerHTML = "";
   closeSearch();
   applyWallpaper();
@@ -806,6 +807,7 @@ function openChat(id, title, isGroup) {
       });
     }
     lastDocs = snap.docs;
+    markRead();
     renderMsgs(first || added);
     first = false;
   }, (err) => showError("msgs", err));
@@ -864,6 +866,13 @@ function renderMsgs(scroll) {
     t.className = "t";
     const dt = m.time && m.time.toDate ? m.time.toDate() : null;
     t.textContent = dt ? dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "…";
+    if (mine && dt) {
+      const tk = document.createElement("span");
+      const sn = seenBy(dt);
+      tk.textContent = sn ? " ✓✓" : " ✓";
+      if (sn) tk.style.color = "#34b7f1";
+      t.appendChild(tk);
+    }
     if (mine) {
       const del = document.createElement("span");
       del.className = "del";
@@ -1147,6 +1156,61 @@ onAuthStateChanged(auth, (u) => {
     });
   }, () => {});
 });
+
+/* ---------- অনলাইন ও "দেখেছে" ---------- */
+let chatTitle = "", chatPeer = null;
+function pingSeen() {
+  if (!me || document.visibilityState !== "visible") return;
+  setDoc(doc(db, "users", me.uid), { lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+}
+setInterval(pingSeen, 60000);
+document.addEventListener("visibilitychange", pingSeen);
+onAuthStateChanged(auth, (u) => { if (u) setTimeout(pingSeen, 1500); });
+
+function seenText(uid) {
+  const u = usersMap[uid], ls = u && u.lastSeen && u.lastSeen.toMillis ? u.lastSeen.toMillis() : 0;
+  if (!ls) return "";
+  if (Date.now() - ls < 150000) return "অনলাইন";
+  const d = new Date(ls);
+  const when = d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString([], { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return "শেষ দেখা: " + when;
+}
+function updateSub() {
+  const box = $("chatName");
+  if (!box) return;
+  box.textContent = chatTitle;
+  const st = chatPeer ? seenText(chatPeer) : "";
+  if (st) {
+    const sm = document.createElement("small");
+    sm.style.cssText = "display:block;font-size:12px;font-weight:400;opacity:.85";
+    sm.textContent = st;
+    box.appendChild(sm);
+  }
+}
+setInterval(() => { if (chatId) updateSub(); }, 20000);
+
+function markRead() {
+  if (!me || !chatId || document.visibilityState !== "visible") return;
+  updateDoc(doc(db, "users", me.uid), { ["reads." + chatId]: serverTimestamp() }).catch(() => {});
+}
+document.addEventListener("visibilitychange", markRead);
+function seenBy(dt) {
+  if (!chatId) return false;
+  let others;
+  if (chatIsGroup) {
+    const g = groupsCache.find((x) => x.id === chatId);
+    others = ((g && g.members) || []).filter((x) => x !== me.uid);
+  } else {
+    others = chatPeer ? [chatPeer] : [];
+  }
+  if (!others.length) return false;
+  return others.every((uid) => {
+    const r = usersMap[uid] && usersMap[uid].reads && usersMap[uid].reads[chatId];
+    return r && r.toMillis && r.toMillis() >= dt.getTime();
+  });
+}
 </script>
 </body>
 </html>
