@@ -135,6 +135,36 @@
   .callbtns button { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; background: #555; cursor: pointer; }
   #hangBtn, #inDecline { background: #d32f2f; }
   #inAccept { background: #2e7d32; }
+  /* স্টোরি */
+  .storybar { display: flex; gap: 14px; overflow-x: auto; padding: 10px 12px; border-bottom: 1px solid #eee; }
+  .sitem { display: flex; flex-direction: column; align-items: center; width: 64px; flex-shrink: 0; cursor: pointer; position: relative; }
+  .sring { width: 58px; height: 58px; border-radius: 50%; padding: 2px; border: 3px solid #bbb; }
+  .sring.new { border-color: var(--accent); }
+  .sring.mine { border-color: transparent; }
+  .sring.mine.has { border-color: #bbb; }
+  .sring .avatar { width: 100%; height: 100%; font-size: 20px; }
+  .sitem small { font-size: 12px; margin-top: 4px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .splus { position: absolute; right: 0; top: 36px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+  body.dark .storybar { border-color: #222d34; }
+  body.dark .splus { border-color: #111b21; }
+  #storyView { position: fixed; inset: 0; background: #000; z-index: 50; }
+  #svBody { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
+  #svBody img, #svBody video { max-width: 100%; max-height: 100%; }
+  #svBody .stext { padding: 30px; font-size: 26px; color: #fff; text-align: center; white-space: pre-wrap; word-break: break-word; }
+  #svTapL, #svTapR { position: absolute; top: 90px; bottom: 80px; z-index: 2; }
+  #svTapL { left: 0; width: 35%; }
+  #svTapR { right: 0; width: 65%; }
+  #svBars { position: relative; z-index: 3; display: flex; gap: 4px; padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 6px; }
+  #svBars i { flex: 1; height: 3px; background: rgba(255,255,255,.35); border-radius: 2px; overflow: hidden; }
+  #svBars i b { display: block; height: 100%; width: 0; background: #fff; }
+  #svHead { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 4px 12px; color: #fff; text-shadow: 0 1px 3px #000; }
+  #svHead .avatar { width: 38px; height: 38px; font-size: 16px; }
+  #svHead small { display: block; font-size: 12px; opacity: .85; }
+  #svHead button { margin-left: auto; background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
+  #svFoot { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); color: #fff; font-size: 16px; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+  #svFoot span, #svFoot button { cursor: pointer; background: none; border: none; color: #fff; font-size: 16px; }
+  #stInput { display: block; width: calc(100% - 40px); margin: 0 20px 10px; min-height: 150px; padding: 16px; border: none; border-radius: 12px; color: #fff; font-size: 22px; text-align: center; resize: none; background: #075E54; outline: none; font-family: inherit; }
+  #stInput::placeholder { color: rgba(255,255,255,.7); }
 </style>
 </head>
 <body>
@@ -160,6 +190,7 @@
   </header>
   <div class="searchwrap"><input id="listSearch" type="text" placeholder="🔍 নাম দিয়ে খুঁজুন" autocomplete="off"></div>
   <div class="body">
+    <div id="storyBar" class="storybar"></div>
     <div class="sec">চ্যাট</div>
     <div id="groups"></div>
     <div class="sec hidden" id="newHead">নতুন কথা শুরু করুন</div>
@@ -277,6 +308,27 @@
     <h3 id="inWho"></h3>
     <div class="callbtns"><button id="inDecline">❌</button><button id="inAccept">✅</button></div>
   </div>
+</div>
+<div id="storyAdd" class="overlay hidden"><div class="card">
+  <h3>স্টোরি দিন</h3>
+  <div class="item" id="saPhoto"><span>📷 ছবি</span></div>
+  <div class="item" id="saVideo"><span>🎥 ভিডিও</span></div>
+  <div class="item" id="saText"><span>✏️ লেখা</span></div>
+  <input id="sfile" type="file" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <input id="svfile" type="file" accept="video/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+</div></div>
+<div id="storyText" class="overlay hidden"><div class="card">
+  <h3>লেখা স্টোরি</h3>
+  <textarea id="stInput" maxlength="200" placeholder="এখানে লিখুন…"></textarea>
+  <div class="swatches" id="stColors"></div>
+  <div class="item" id="stPost"><span><b>পোস্ট করুন</b></span></div>
+</div></div>
+<div id="storyView" class="hidden">
+  <div id="svBars"></div>
+  <div id="svHead"><div class="avatar" id="svAv"></div><div><b id="svName"></b><small id="svTime"></small></div><button id="svClose">✕</button></div>
+  <div id="svBody"></div>
+  <div id="svTapL"></div><div id="svTapR"></div>
+  <div id="svFoot" class="hidden"><span id="svViews"></span><button id="svDel">🗑</button></div>
 </div>
 <div id="lightbox" class="hidden"><img id="lbimg" alt=""></div>
 
@@ -583,6 +635,7 @@ function renderLists() {
   $("archHead").classList.toggle("hidden", !archived.length);
   $("archHead").textContent = "📦 আর্কাইভ করা চ্যাট (" + archived.length + ") " + (showArch ? "▲" : "▼");
   $("archived").classList.toggle("hidden", !showArch || !archived.length);
+  renderStoryBar();
 }
 $("archHead").onclick = () => { showArch = !showArch; renderLists(); };
 
@@ -1377,6 +1430,258 @@ $("ffile").onchange = async () => {
   } finally { input.value = ""; }
 };
 
+/* ---------- স্টোরি (২৪ ঘণ্টা) ---------- */
+const DAY_MS = 24 * 3600 * 1000;
+let storiesCache = [], unsubStories = null, storyBusy = false, sv = null;
+const storyTime = (s) => s.time && s.time.toMillis ? s.time.toMillis() : Date.now();
+
+onAuthStateChanged(auth, (u) => {
+  if (unsubStories) { unsubStories(); unsubStories = null; }
+  storiesCache = [];
+  if (!u) return;
+  const q = query(collection(db, "stories"), where("time", ">", new Date(Date.now() - DAY_MS)));
+  unsubStories = onSnapshot(q, (snap) => {
+    storiesCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderStoryBar();
+  }, () => {});
+});
+setInterval(() => { if (me) renderStoryBar(); }, 60000);
+
+function storyGroups() {
+  const cut = Date.now() - DAY_MS, by = {};
+  const blocked = (usersMap[me.uid] && usersMap[me.uid].blocked) || [];
+  storiesCache.forEach((s) => {
+    if (storyTime(s) < cut) return;
+    if (s.uid !== me.uid) {
+      if (blocked.includes(s.uid)) return;
+      if (((usersMap[s.uid] && usersMap[s.uid].blocked) || []).includes(me.uid)) return;
+    }
+    (by[s.uid] = by[s.uid] || []).push(s);
+  });
+  Object.keys(by).forEach((k) => by[k].sort((a, b) => storyTime(a) - storyTime(b)));
+  return by;
+}
+const unseen = (list) => list.some((s) => !(s.views || []).includes(me.uid));
+function orderedUids(g) {
+  const others = Object.keys(g).filter((u) => u !== me.uid);
+  others.sort((a, b) => {
+    const ua = unseen(g[a]) ? 1 : 0, ub = unseen(g[b]) ? 1 : 0;
+    if (ua !== ub) return ub - ua;
+    return storyTime(g[b][g[b].length - 1]) - storyTime(g[a][g[a].length - 1]);
+  });
+  return (g[me.uid] ? [me.uid] : []).concat(others);
+}
+
+function renderStoryBar() {
+  const bar = $("storyBar");
+  if (!bar || !me) return;
+  const g = storyGroups();
+  bar.innerHTML = "";
+  const mk = (uid, label, ring, plus) => {
+    const u = usersMap[uid] || {};
+    const it = document.createElement("div");
+    it.className = "sitem";
+    const r = document.createElement("div");
+    r.className = "sring " + ring;
+    const av = document.createElement("div");
+    av.className = "avatar";
+    setAvatar(av, u.name, u.photo);
+    r.appendChild(av);
+    it.appendChild(r);
+    if (plus) {
+      const pl = document.createElement("div");
+      pl.className = "splus";
+      pl.textContent = storyBusy ? "⏳" : "+";
+      pl.onclick = (e) => { e.stopPropagation(); if (!storyBusy) $("storyAdd").classList.remove("hidden"); };
+      it.appendChild(pl);
+    }
+    const sm = document.createElement("small");
+    sm.textContent = label;
+    it.appendChild(sm);
+    return it;
+  };
+  const mine = mk(me.uid, "আপনার স্টোরি", "mine" + (g[me.uid] ? " has" : ""), true);
+  mine.onclick = () => { if (g[me.uid]) openStories(me.uid); else if (!storyBusy) $("storyAdd").classList.remove("hidden"); };
+  bar.appendChild(mine);
+  orderedUids(g).forEach((uid) => {
+    if (uid === me.uid) return;
+    const it = mk(uid, (usersMap[uid] && usersMap[uid].name) || "নামহীন", unseen(g[uid]) ? "new" : "", false);
+    it.onclick = () => openStories(uid);
+    bar.appendChild(it);
+  });
+}
+
+/* স্টোরি দেওয়া */
+["storyAdd", "storyText"].forEach((id) => {
+  $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).classList.add("hidden"); });
+});
+async function postStory(data) {
+  storyBusy = true; renderStoryBar();
+  try {
+    await addDoc(collection(db, "stories"), { uid: me.uid, views: [], time: serverTimestamp(), ...data });
+  } catch (e) {
+    alert("স্টোরি দেওয়া যায়নি: " + (e.code || e.message));
+  } finally { storyBusy = false; renderStoryBar(); }
+}
+$("saPhoto").onclick = () => { $("storyAdd").classList.add("hidden"); $("sfile").click(); };
+$("saVideo").onclick = () => {
+  $("storyAdd").classList.add("hidden");
+  if (!CLOUD_NAME || !UPLOAD_PRESET) { alert("Cloudinary সেট করা নেই"); return; }
+  $("svfile").click();
+};
+$("sfile").onchange = async () => {
+  const input = $("sfile"), file = input.files && input.files[0];
+  if (!file) return;
+  try { await postStory({ image: await compressImage(file) }); }
+  catch (e) { alert("ছবি নেওয়া যায়নি: " + (e.code || e.message)); }
+  finally { input.value = ""; }
+};
+$("svfile").onchange = async () => {
+  const input = $("svfile"), file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 60 * 1024 * 1024) { alert("ভিডিও ৬০ MB-র বেশি বড়"); input.value = ""; return; }
+  storyBusy = true; renderStoryBar();
+  try {
+    const fd = new FormData();
+    fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
+    const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+    storyBusy = false;
+    await postStory({ video: j.secure_url });
+  } catch (e) {
+    alert("ভিডিও পাঠানো যায়নি: " + (e.code || e.message));
+  } finally { storyBusy = false; renderStoryBar(); input.value = ""; }
+};
+
+let stColor = "#075E54";
+["#075E54", "#1565c0", "#6a1b9a", "#c2185b", "#e65100", "#37474f"].forEach((c) => {
+  const d = document.createElement("div");
+  d.className = "sw"; d.style.background = c;
+  d.onclick = () => { stColor = c; $("stInput").style.background = c; };
+  $("stColors").appendChild(d);
+});
+$("saText").onclick = () => {
+  $("storyAdd").classList.add("hidden");
+  $("stInput").value = ""; $("stInput").style.background = stColor;
+  $("storyText").classList.remove("hidden");
+  setTimeout(() => $("stInput").focus(), 100);
+};
+$("stPost").onclick = async () => {
+  const text = $("stInput").value.trim();
+  if (!text) return;
+  $("storyText").classList.add("hidden");
+  await postStory({ text, bg: stColor });
+};
+
+/* স্টোরি দেখা */
+function clearStoryTimer() { if (sv && sv.t) { clearTimeout(sv.t); sv.t = null; } }
+function openStories(uid) {
+  const g = storyGroups();
+  if (!g[uid]) return;
+  sv = { g, order: orderedUids(g), t: null };
+  $("storyView").classList.remove("hidden");
+  startUser(uid);
+}
+function startUser(uid) {
+  sv.u = uid; sv.list = sv.g[uid];
+  const k = sv.list.findIndex((s) => !(s.views || []).includes(me.uid));
+  sv.i = k < 0 ? 0 : k;
+  $("svBars").innerHTML = "";
+  sv.list.forEach(() => { const i = document.createElement("i"); i.appendChild(document.createElement("b")); $("svBars").appendChild(i); });
+  playStory();
+}
+function startFill(ms) {
+  clearStoryTimer();
+  const b = $("svBars").children[sv.i] && $("svBars").children[sv.i].firstChild;
+  if (b) {
+    b.style.transition = "none"; b.style.width = "0";
+    void b.offsetWidth;
+    b.style.transition = "width " + ms + "ms linear"; b.style.width = "100%";
+  }
+  sv.t = setTimeout(nextStory, ms);
+}
+function playStory() {
+  clearStoryTimer();
+  const s = sv.list[sv.i];
+  Array.from($("svBars").children).forEach((i, n) => {
+    const b = i.firstChild; b.style.transition = "none"; b.style.width = n < sv.i ? "100%" : "0";
+  });
+  const body = $("svBody");
+  body.innerHTML = ""; body.style.background = "#000";
+  const u = usersMap[s.uid] || {};
+  setAvatar($("svAv"), u.name, u.photo);
+  $("svName").textContent = s.uid === me.uid ? "আপনার স্টোরি" : (u.name || "নামহীন");
+  $("svTime").textContent = fmtTime(new Date(storyTime(s)));
+  const own = s.uid === me.uid;
+  $("svFoot").classList.toggle("hidden", !own);
+  if (own) $("svViews").textContent = "👁 " + (s.views || []).length;
+  if (!own && !(s.views || []).includes(me.uid)) {
+    updateDoc(doc(db, "stories", s.id), { views: arrayUnion(me.uid) }).catch(() => {});
+  }
+  if (s.image) {
+    const im = document.createElement("img"); im.src = s.image; body.appendChild(im);
+    startFill(5000);
+  } else if (s.video) {
+    const v = document.createElement("video");
+    v.setAttribute("playsinline", ""); v.autoplay = true;
+    v.onloadedmetadata = () => startFill(Math.min(v.duration || 15, 60) * 1000);
+    v.onended = () => nextStory();
+    v.src = s.video; body.appendChild(v);
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  } else {
+    body.style.background = s.bg || "#075E54";
+    const t = document.createElement("div"); t.className = "stext"; t.textContent = s.text || "";
+    body.appendChild(t);
+    startFill(5000);
+  }
+}
+function nextStory() {
+  if (!sv) return;
+  if (sv.i < sv.list.length - 1) { sv.i++; playStory(); return; }
+  const k = sv.order.indexOf(sv.u);
+  if (k >= 0 && k + 1 < sv.order.length) startUser(sv.order[k + 1]);
+  else closeStories();
+}
+function prevStory() { if (!sv) return; if (sv.i > 0) sv.i--; playStory(); }
+function closeStories() {
+  clearStoryTimer();
+  $("svBody").innerHTML = "";
+  $("storyView").classList.add("hidden");
+  sv = null;
+  renderStoryBar();
+}
+$("svTapR").onclick = nextStory;
+$("svTapL").onclick = prevStory;
+$("svClose").onclick = closeStories;
+$("svViews").onclick = () => {
+  if (!sv) return;
+  const s = sv.list[sv.i];
+  const live = storiesCache.find((x) => x.id === s.id) || s;
+  const names = (live.views || []).map(nameOf);
+  alert(names.length ? "দেখেছেন:\n" + names.join("\n") : "এখনও কেউ দেখেনি");
+};
+$("svDel").onclick = async () => {
+  if (!sv || !confirm("এই স্টোরিটি মুছে ফেলবেন?")) return;
+  const s = sv.list[sv.i];
+  clearStoryTimer();
+  try {
+    await deleteDoc(doc(db, "stories", s.id));
+    sv.list.splice(sv.i, 1);
+    if (!sv.list.length) { closeStories(); return; }
+    if (sv.i >= sv.list.length) sv.i = sv.list.length - 1;
+    startUser2();
+  } catch (e) {
+    alert("মোছা যায়নি: " + (e.code || e.message));
+    playStory();
+  }
+};
+function startUser2() {
+  $("svBars").innerHTML = "";
+  sv.list.forEach(() => { const i = document.createElement("i"); i.appendChild(document.createElement("b")); $("svBars").appendChild(i); });
+  playStory();
+}
+
 /* ---------- ভাষা (বাংলা / English) ---------- */
 const lang = store.get("lang") === "en" ? "en" : "bn";
 $("langNow").textContent = lang === "en" ? "English" : "বাংলা";
@@ -1404,7 +1709,7 @@ if (lang === "en") {
     "কথা চলছে": "In call", "-কে ডাকা হচ্ছে": " is being called", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection",
     "মেসেজ পাঠানো যাচ্ছে না": "Cannot send messages", "মেসেজ যায়নি": "Message not sent",
     "আপনি এই ব্যবহারকারীকে ব্লক করেছেন": "You blocked this user", "ইমেইল বা পাসওয়ার্ড ভুল": "Wrong email or password",
-    "সমস্যা": "Error", "যায়নি": "failed", "যায়নি:": "failed:"
+    "সমস্যা": "Error", "আপনার স্টোরি": "Your story", "স্টোরি দিন": "Add story", "লেখা স্টোরি": "Text story", "পোস্ট করুন": "Post", "দেখেছেন": "Seen by", "যায়নি": "failed", "যায়নি:": "failed:"
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
   const BN = /[\u0980-\u09FF]/;
