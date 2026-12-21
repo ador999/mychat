@@ -31,6 +31,17 @@ body.dark .sk i { background: linear-gradient(90deg, #1f2c34 25%, #2a3942 50%, #
 .cavatar { width: 110px; height: 110px; border-radius: 50%; background: #128C7E; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 700; }
 #cName { font-size: 24px; font-weight: 700; } #cTimer { margin-top: 6px; font-size: 16px; opacity: .85; }
 #callUI.mini #callWho { display: none !important; }
+.dlgov { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.dlg { background: #fff; color: #111; border-radius: 18px; padding: 22px 20px 12px; width: 100%; max-width: 320px; box-shadow: 0 8px 30px rgba(0,0,0,.35); animation: dlgIn .15s ease-out; }
+.dlg p { font-size: 16px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; margin: 0 0 10px; user-select: text; }
+.dlgrow { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.dlgrow button { background: none; border: none; color: var(--accent); font-size: 16px; font-weight: 600; padding: 10px 14px; border-radius: 10px; cursor: pointer; }
+.dlgrow button.danger { color: #d32f2f; }
+.dlgrow button:active { background: rgba(0,0,0,.07); }
+body.dark .dlg { background: #233138; color: #e9edef; }
+body.dark .dlgrow button { color: #25D366; }
+body.dark .dlgrow button.danger { color: #ef5350; }
+@keyframes dlgIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 .hidden { display: none !important; }
 .screen { display: flex; flex-direction: column; height: 100dvh; max-width: 600px; margin: 0 auto; background: #fff; }
 
@@ -1291,7 +1302,7 @@ del.className = "del";
 del.textContent = "🗑";
 del.onclick = async (ev) => {
 ev.stopPropagation();
-if (!confirm("এই মেসেজটি মুছে ফেলবেন?")) return;
+if (!(await askConfirm("এই মেসেজটি মুছে ফেলবেন?", "মুছুন", true))) return;
 try {
 await deleteDoc(doc(db, "chats", chatId, "messages", d.id));
 } catch (e) {
@@ -2521,7 +2532,7 @@ const names = (live.views || []).map(nameOf);
 alert(names.length ? "দেখেছেন:\n" + names.join("\n") : "এখনও কেউ দেখেনি");
 };
 $("svDel").onclick = async () => {
-if (!sv || !confirm("এই স্টোরিটি মুছে ফেলবেন?")) return;
+if (!sv || !(await askConfirm("এই স্টোরিটি মুছে ফেলবেন?", "মুছুন", true))) return;
 const s = sv.list[sv.i];
 clearStoryTimer();
 try {
@@ -2553,13 +2564,13 @@ const next = on ? Array.from(new Set(cur.concat(uid))) : cur.filter((x) => x !==
 if (!next.length) return;
 gUpdate(g, { admins: next });
 }
-function removeMember(g, uid) {
-if (!confirm(nameOf(uid) + "-কে গ্রুপ থেকে বাদ দেবেন?")) return;
+async function removeMember(g, uid) {
+if (!(await askConfirm(nameOf(uid) + "-কে গ্রুপ থেকে বাদ দেবেন?", "বাদ দিন", true))) return;
 gUpdate(g, { members: arrayRemove(uid), admins: adminsOf(g).filter((x) => x !== uid) });
 }
 function addMember(g, uid) { gUpdate(g, { members: arrayUnion(uid) }); }
 async function leaveGroup(g) {
-if (!confirm("গ্রুপ ছাড়বেন?")) return;
+if (!(await askConfirm("গ্রুপ ছাড়বেন?", "ছাড়ুন", true))) return;
 const rest = (g.members || []).filter((x) => x !== me.uid);
 let adm = adminsOf(g).filter((x) => x !== me.uid);
 if (!adm.length && rest.length) adm = [rest[0]];
@@ -2804,7 +2815,7 @@ $("hmShare").onclick = () => { closeHome(); showShare(); };
 $("shCopy").onclick = async () => {
 const url = appUrl();
 try { await navigator.clipboard.writeText(url); alert("লিংক কপি হয়েছে"); }
-catch (e) { prompt("লিংকটি কপি করুন:", url); }
+catch (e) { alert("লিংকটি কপি করুন:\n" + url); }
 };
 $("shInstall").onclick = async () => {
 if (!deferredInstall) return;
@@ -2879,8 +2890,8 @@ alert(e.message === "unsupported" ? "এই ফোন/ব্রাউজার�
 };
 $("settingsBtn").addEventListener("click", () => { $("lockToggle").checked = lockOn(); });
 $("unlockBtn").onclick = tryUnlock;
-$("lockOut").onclick = () => {
-if (!confirm("লগআউট করে লক বন্ধ করবেন?")) return;
+$("lockOut").onclick = async () => {
+if (!(await askConfirm("লগআউট করে লক বন্ধ করবেন?", "লগআউট", true))) return;
 store.del("lockOn"); store.del("lockCred");
 document.documentElement.classList.remove("locked");
 signOut(auth);
@@ -3055,6 +3066,32 @@ const EN = {
 "ব্যাকআপ হয়নি": "Backup failed", "ব্যাকআপ করার মতো চ্যাট নেই": "No chats to back up", "আপনি আর এই গ্রুপে নেই": "You are no longer in this group",
 "লোড হচ্ছে": "Loading", "নতুন আপডেট এসেছে": "New update available", "আপডেট করুন": "Update"
 };
+Object.assign(EN, { "বাতিল": "Cancel", "মুছুন": "Delete", "ঠিক আছে": "OK", "ছাড়ুন": "Leave" });
+window.askConfirm = (msg, okLabel, danger) => new Promise((res) => {
+  const ov = document.createElement("div"); ov.className = "dlgov";
+  const box = document.createElement("div"); box.className = "dlg";
+  const p = document.createElement("p"); p.textContent = msg;
+  const row = document.createElement("div"); row.className = "dlgrow";
+  const no = document.createElement("button"); no.textContent = "বাতিল";
+  const ok = document.createElement("button"); ok.textContent = okLabel || "ঠিক আছে"; if (danger) ok.className = "danger";
+  const done = (v) => { ov.remove(); res(v); };
+  no.onclick = () => done(false); ok.onclick = () => done(true);
+  ov.onclick = (e) => { if (e.target === ov) done(false); };
+  row.append(no, ok); box.append(p, row); ov.append(box); document.body.appendChild(ov);
+});
+let msgBox = null;
+window.showMsg = (m) => {
+  if (msgBox && msgBox.ov.isConnected) { const q = document.createElement("p"); q.textContent = m; msgBox.box.insertBefore(q, msgBox.row); return; }
+  const ov = document.createElement("div"); ov.className = "dlgov";
+  const box = document.createElement("div"); box.className = "dlg";
+  const p = document.createElement("p"); p.textContent = m;
+  const row = document.createElement("div"); row.className = "dlgrow";
+  const ok = document.createElement("button"); ok.textContent = "ঠিক আছে";
+  const close = () => ov.remove();
+  ok.onclick = close; ov.onclick = (e) => { if (e.target === ov) close(); };
+  row.append(ok); box.append(p, row); ov.append(box); document.body.appendChild(ov);
+  msgBox = { ov, box, row };
+};
 const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
 const BN = /[\u0980-\u09FF]/;
 const tr = (str) => { let o = str; for (const k of keys) if (o.includes(k)) o = o.split(k).join(EN[k]); return o; };
@@ -3067,7 +3104,7 @@ n.childNodes.forEach(trNode);
 }
 };
 const _al = window.alert, _cf = window.confirm;
-window.alert = (m) => _al(tr(String(m)));
+window.alert = (m) => window.showMsg(tr(String(m)));
 window.confirm = (m) => _cf(tr(String(m)));
 trNode(document.body);
 new MutationObserver((ms) => ms.forEach((m) => {
