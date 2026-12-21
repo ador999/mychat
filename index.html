@@ -280,11 +280,10 @@ html.locked #lockScreen { display: flex; }
 #lockScreen .lockbox { display: flex; flex-direction: column; gap: 14px; align-items: center; max-width: 320px; }
 #lockScreen button { padding: 14px 22px; border: none; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; background: #fff; color: var(--accent); }
 #lockScreen button.lnk { background: none; color: #fff; font-size: 14px; font-weight: 400; text-decoration: underline; padding: 6px; }
-#lockPinInput { width: 200px; padding: 14px; border: none; border-radius: 12px; font-size: 22px; text-align: center; letter-spacing: 6px; outline: none; }
 </style>
 </head>
 <body>
-<script>try { if (localStorage.getItem('lockOn') === '1' && (localStorage.getItem('lockCred') || localStorage.getItem('lockPin'))) document.documentElement.classList.add('locked'); } catch (e) {}</script>
+<script>try { if (localStorage.getItem('lockOn') === '1' && localStorage.getItem('lockCred')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 
 <!-- লগইন -->
 <div id="auth" class="screen">
@@ -503,7 +502,6 @@ html.locked #lockScreen { display: flex; }
 <div style="font-size:56px">🔒</div>
 <h2>MyChat লক করা আছে</h2>
 <div id="lockMsg" style="min-height:20px;font-size:14px"></div>
-<input id="lockPinInput" class="hidden" type="password" inputmode="numeric" maxlength="8" placeholder="পিন" autocomplete="off">
 <button id="unlockBtn" type="button">🔓 আনলক করুন</button>
 <button id="lockOut" class="lnk" type="button">লগআউট ও লক বন্ধ করুন</button>
 </div></div>
@@ -1681,7 +1679,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-i";
+const APP_VERSION = "2026-12-21-h";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -2786,7 +2784,7 @@ $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).classList
 });
 
 /* ---------- ফিঙ্গারপ্রিন্ট / স্ক্রিন লক ---------- */
-const lockOn = () => store.get("lockOn") === "1" && !!(store.get("lockCred") || store.get("lockPin"));
+const lockOn = () => store.get("lockOn") === "1" && !!store.get("lockCred");
 const b64e = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64d = (str) => {
 const t = str.replace(/-/g, "+").replace(/_/g, "/");
@@ -2794,15 +2792,9 @@ return Uint8Array.from(atob(t + "=".repeat((4 - (t.length % 4)) % 4)), (c) => c.
 };
 const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 let lockBusy = false, hiddenAt = 0;
-const showLock = () => { $("lockMsg").textContent = ""; $("lockPinInput").value = ""; $("lockPinInput").classList.toggle("hidden", !store.get("lockPin")); document.documentElement.classList.add("locked"); };
+const showLock = () => { $("lockMsg").textContent = ""; document.documentElement.classList.add("locked"); };
 
-async function sha(str) {
-const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mychat:" + str));
-return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-async function verifyLock(pinTry) {
-const pin = store.get("lockPin");
-if (pin) return (await sha(pinTry || "")) === pin;
+async function verifyLock() {
 const id = store.get("lockCred");
 if (!id) return true;
 const cred = await navigator.credentials.get({ publicKey: {
@@ -2816,19 +2808,16 @@ async function tryUnlock() {
 if (lockBusy) return;
 lockBusy = true;
 try {
-const ok = await verifyLock($("lockPinInput").value);
-if (ok) { document.documentElement.classList.remove("locked"); $("lockMsg").textContent = ""; $("lockPinInput").value = ""; }
-else { $("lockMsg").textContent = "ভুল পিন"; $("lockPinInput").value = ""; }
+if (await verifyLock()) { document.documentElement.classList.remove("locked"); $("lockMsg").textContent = ""; }
 } catch (e) {
-$("lockMsg").textContent = "আনলক হয়নি, আবার চেষ্টা করুন (" + (e.name || "error") + ")";
+$("lockMsg").textContent = "আনলক হয়নি, আবার চেষ্টা করুন";
 } finally { lockBusy = false; }
 }
 async function enableLock() {
-if (!window.isSecureContext) throw new Error("সাইট HTTPS-এ নেই");
-if (!window.PublicKeyCredential || !navigator.credentials) throw new Error("এই ব্রাউজারে ফিঙ্গারপ্রিন্ট API নেই");
+if (!window.PublicKeyCredential || !navigator.credentials) throw new Error("unsupported");
 let ok = false;
 try { ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) {}
-if (!ok) throw new Error("ফোনে ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক পাওয়া যায়নি");
+if (!ok) throw new Error("unsupported");
 const cred = await navigator.credentials.create({ publicKey: {
 challenge: rnd(32),
 rp: { name: "MyChat", id: location.hostname },
@@ -2838,61 +2827,35 @@ authenticatorSelection: { authenticatorAttachment: "platform", userVerification:
 timeout: 60000, attestation: "none"
 } });
 store.set("lockCred", b64e(cred.rawId));
-store.del("lockPin");
 store.set("lockOn", "1");
-}
-async function setupPin() {
-const p1 = prompt("৪ থেকে ৮ সংখ্যার পিন দিন:");
-if (p1 === null) return false;
-if (!/^\d{4,8}$/.test(p1)) { alert("পিন ৪ থেকে ৮টা সংখ্যার হতে হবে"); return false; }
-const p2 = prompt("আবার একই পিন দিন:");
-if (p2 !== p1) { alert("পিন মেলেনি"); return false; }
-store.set("lockPin", await sha(p1));
-store.del("lockCred");
-store.set("lockOn", "1");
-return true;
 }
 $("lockToggle").onchange = async () => {
 const want = $("lockToggle").checked;
-if (!want) {
 try {
-const t = store.get("lockPin") ? prompt("পিন দিন:") : undefined;
-if (store.get("lockPin") && t === null) throw new Error("cancel");
-if (!(await verifyLock(t))) throw new Error("no");
-store.del("lockOn"); store.del("lockCred"); store.del("lockPin");
+if (want) await enableLock();
+else {
+if (!(await verifyLock())) throw new Error("no");
+store.del("lockOn"); store.del("lockCred");
+}
 } catch (e) {
-$("lockToggle").checked = true;
-alert("লক বন্ধ করা যায়নি");
-}
-return;
-}
-try {
-await enableLock();
-alert("ফিঙ্গারপ্রিন্ট লক চালু হয়েছে ✓");
-} catch (e) {
-const why = (e.name && e.name !== "Error" ? e.name + ": " : "") + (e.message || "");
-if (confirm("ফিঙ্গারপ্রিন্ট চালু করা যায়নি।\nকারণ: " + why + "\n\nএর বদলে পিন দিয়ে লক করবেন?")) {
-if (await setupPin()) { alert("পিন লক চালু হয়েছে ✓"); return; }
-}
-$("lockToggle").checked = false;
+$("lockToggle").checked = !want;
+alert(e.message === "unsupported" ? "এই ফোন/ব্রাউজারে লক চলবে না। ফোনে ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক সেট আছে কিনা দেখুন" : "লক বদলানো যায়নি");
 }
 };
 $("settingsBtn").addEventListener("click", () => { $("lockToggle").checked = lockOn(); });
 $("unlockBtn").onclick = tryUnlock;
-$("lockPinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
 $("lockOut").onclick = () => {
 if (!confirm("লগআউট করে লক বন্ধ করবেন?")) return;
-store.del("lockOn"); store.del("lockCred"); store.del("lockPin");
+store.del("lockOn"); store.del("lockCred");
 document.documentElement.classList.remove("locked");
 signOut(auth);
 };
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
-if (lockOn() && hiddenAt && Date.now() - hiddenAt > 30000 && !pc && !gc) { showLock(); if (!store.get("lockPin")) tryUnlock(); }
+if (lockOn() && hiddenAt && Date.now() - hiddenAt > 30000 && !pc && !gc) { showLock(); tryUnlock(); }
 hiddenAt = 0;
 });
-if (lockOn()) { $("lockPinInput").classList.toggle("hidden", !store.get("lockPin")); if (!store.get("lockPin")) tryUnlock(); }
-else document.documentElement.classList.remove("locked");
+if (lockOn()) tryUnlock(); else document.documentElement.classList.remove("locked");
 
 /* ---------- সার্ভিস ওয়ার্কার ও নোটিফিকেশন ---------- */
 let swReg = null;
@@ -3055,7 +3018,7 @@ const EN = {
 "নোটিফিকেশন (সিস্টেম)": "Notifications (system)", "এই চ্যাটের ব্যাকআপ": "Back up this chat", "সব চ্যাটের ব্যাকআপ": "Back up all chats",
 "চ্যাট ব্যাকআপ": "Chat backup", "পড়ার মতো টেক্সট ফাইল": "Readable text file", "পুরো ব্যাকআপ": "Full backup", "ছবিসহ": "with images",
 "ব্যাকআপ হয়নি": "Backup failed", "ব্যাকআপ করার মতো চ্যাট নেই": "No chats to back up", "আপনি আর এই গ্রুপে নেই": "You are no longer in this group",
-"লোড হচ্ছে": "Loading", "নতুন আপডেট এসেছে": "New update available", "আপডেট করুন": "Update", "ভুল পিন": "Wrong PIN", "পিন লক চালু হয়েছে": "PIN lock turned on", "ফিঙ্গারপ্রিন্ট লক চালু হয়েছে": "Fingerprint lock turned on", "পিন": "PIN"
+"লোড হচ্ছে": "Loading", "নতুন আপডেট এসেছে": "New update available", "আপডেট করুন": "Update"
 };
 const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
 const BN = /[\u0980-\u09FF]/;
