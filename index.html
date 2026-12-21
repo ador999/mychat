@@ -336,6 +336,8 @@ body.dark .row.unr .mail { color: #e9edef; }
 #picker .pkact { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; border-top: 1px solid rgba(0,0,0,.1); padding-top: 6px; }
 #picker .pkact button { font-size: 13px; padding: 6px 10px; border-radius: 14px; background: rgba(0,0,0,.06); color: inherit; cursor: pointer; }
 body.dark #picker .pkact button { background: rgba(255,255,255,.12); }
+#picker .pkact button.pkdel { color: #d32f2f; font-weight: 600; }
+body.dark #picker .pkact button.pkdel { color: #ef5350; }
 .fwdl { font-size: 11px; opacity: .7; font-style: italic; margin-bottom: 2px; }
 .bubble .t .ed { font-size: 10px; opacity: .8; margin-right: 4px; }
 .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 12px; }
@@ -480,7 +482,7 @@ body.dark #picker .pkact button { background: rgba(255,255,255,.12); }
 <div id="picker" class="hidden">
 <button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="😂">😂</button>
 <button data-e="😮">😮</button><button data-e="😢">😢</button><button data-e="🙏">🙏</button>
-<div class="pkact"><button data-a="fwd">↪️ ফরওয়ার্ড</button><button data-a="star" id="pkStar">⭐ স্টার</button><button data-a="edit" id="pkEdit">✏️ এডিট</button><button data-a="copy" id="pkCopy">📋 কপি</button></div>
+<div class="pkact"><button data-a="fwd">↪️ ফরওয়ার্ড</button><button data-a="star" id="pkStar">⭐ স্টার</button><button data-a="edit" id="pkEdit">✏️ এডিট</button><button data-a="copy" id="pkCopy">📋 কপি</button><button data-a="delme" class="pkdel">🙈 শুধু আমার জন্য মুছুন</button><button data-a="delall" id="pkDelAll" class="pkdel">🗑 সবার জন্য মুছুন</button></div>
 </div>
 
 <div id="profSheet" class="overlay hidden"><div class="card" style="text-align:center;padding-top:24px">
@@ -1319,9 +1321,11 @@ box.innerHTML = "";
 let shown = 0;
 
 let lastLabel = 0;
+const hidSet = new Set((usersMap[me.uid] && usersMap[me.uid].hidMsgs) || []);
 lastDocs.forEach((d, idx) => {
 const m = d.data();
 if (chatDis && isExpired(m)) return;
+if (hidSet.has(chatId + "|" + d.id) || localHid.has(chatId + "|" + d.id)) return;
 if (searchQ && !(m.text || "").toLowerCase().includes(searchQ)) return;
 shown++;
 const mine = m.senderId === me.uid;
@@ -1449,21 +1453,6 @@ tk.className = "tick" + (sn ? " seen" : "");
 tk.textContent = "✓";
 t.appendChild(tk);
 }
-if (mine) {
-const del = document.createElement("span");
-del.className = "del";
-del.textContent = "🗑";
-del.onclick = async (ev) => {
-ev.stopPropagation();
-if (!(await askConfirm("এই মেসেজটি মুছে ফেলবেন?", "মুছুন", true))) return;
-try {
-await deleteDoc(doc(db, "chats", chatId, "messages", d.id));
-} catch (e) {
-alert("মোছা যায়নি: " + (e.code || e.message));
-}
-};
-t.insertBefore(del, t.firstChild);
-}
 b.appendChild(t);
 
 b.onclick = (ev) => { ev.stopPropagation(); showPicker(b, d.id, r[me.uid], m); };
@@ -1517,6 +1506,7 @@ pickerMsg = { id: msgId, mine: myEmoji, m };
 const own = !!(m && m.senderId === me.uid && m.text && !callMark(m));
 $("pkEdit").classList.toggle("hidden", !own);
 $("pkCopy").classList.toggle("hidden", !(m && m.text && !callMark(m)));
+$("pkDelAll").classList.toggle("hidden", !(m && m.senderId === me.uid));
 $("pkStar").textContent = isStarred(chatId, msgId) ? "⭐ স্টার সরান" : "⭐ স্টার";
 const p = $("picker");
 p.classList.remove("hidden");
@@ -3359,6 +3349,29 @@ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.wr
 } else if (act === "edit") startEdit(pm.id, m);
 else if (act === "star") toggleStar(pm.id, m);
 else if (act === "fwd") openForward(m);
+else if (act === "delall") delForAll(pm.id);
+else if (act === "delme") delForMe(pm.id);
+}
+const localHid = new Set();
+async function delForAll(id) {
+if (!(await askConfirm("এই মেসেজটি সবার জন্য মুছে ফেলবেন?", "সবার জন্য মুছুন", true))) return;
+try {
+await deleteDoc(doc(db, "chats", chatId, "messages", id));
+} catch (e) {
+alert("মোছা যায়নি: " + (e.code || e.message));
+}
+}
+async function delForMe(id) {
+const key = chatId + "|" + id;
+localHid.add(key);
+renderMsgs(false);
+try {
+await setDoc(doc(db, "users", me.uid), { hidMsgs: arrayUnion(key) }, { merge: true });
+} catch (e) {
+localHid.delete(key);
+renderMsgs(false);
+alert("মোছা যায়নি: " + (e.code || e.message));
+}
 }
 function startEdit(id, m) {
 clearReply();
