@@ -317,34 +317,6 @@ body.dark #ipCap, body.dark #bioInput { background: #2a3942; color: #e9edef; bor
 .mvid video { max-width: 100%; max-height: 100%; }
 .cl .ci2 { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,.2); font-size: 18px; flex-shrink: 0; }
 .cl .miss { color: #d32f2f; }
-/* ---------- ইসলামিক পেজ ---------- */
-#islamPage { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #f0f2f5; max-width: 600px; margin: 0 auto; }
-#islamPage header { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
-#islBody { flex: 1; overflow-y: auto; padding-bottom: 30px; }
-.islc { background: #fff; border-radius: 14px; margin: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.islc h4 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
-.ptr { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,.2); font-size: 16px; }
-.ptr:last-child { border-bottom: none; }
-.ptr.on { color: var(--accent); font-weight: 700; }
-.islbtn { background: var(--accent); color: #fff; border: none; border-radius: 18px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.islbtn.ghost { background: rgba(128,128,128,.18); color: inherit; }
-.aar { direction: rtl; text-align: right; font-size: 26px; line-height: 2.1; font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif; }
-.abn { font-size: 15px; line-height: 1.7; opacity: .9; margin-top: 4px; }
-.ayr { padding: 12px 6px; border-bottom: 1px solid rgba(128,128,128,.2); }
-.ayn { display: inline-block; font-size: 12px; background: var(--accent); color: #fff; border-radius: 10px; padding: 1px 8px; margin-bottom: 4px; }
-#tsBtn { width: 170px; height: 170px; border-radius: 50%; border: 6px solid var(--accent); background: transparent; color: inherit; font-size: 52px; font-weight: 700; cursor: pointer; display: block; margin: 8px auto; }
-#tsBtn:active { background: rgba(128,128,128,.2); }
-#qCompass { width: 150px; height: 150px; margin: 6px auto; position: relative; border: 4px solid rgba(128,128,128,.35); border-radius: 50%; }
-#qArrow { position: absolute; inset: 0; transition: transform .15s linear; }
-#qArrow svg { width: 100%; height: 100%; }
-.srow { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-bottom: 1px solid rgba(128,128,128,.2); cursor: pointer; }
-.srow .sn { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
-.srow .sa { margin-left: auto; font-size: 20px; font-family: "Amiri", "Noto Naskh Arabic", serif; }
-#islStrip { margin: 6px 12px 0; padding: 8px 12px; border-radius: 12px; background: rgba(128,128,128,.14); font-size: 14px; cursor: pointer; }
-.islt { position: fixed; left: 50%; top: calc(20px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 15px; z-index: 95; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
-body.dark #islamPage { background: #0b141a; color: #e9edef; }
-body.dark .islc { background: #1f2c34; }
-body.dark #islStrip { background: rgba(255,255,255,.08); }
 /* গ্রুপ তথ্য, GIF, গেম, শেয়ার */
 .gsacts { display: flex; gap: 4px; flex-shrink: 0; }
 .mini { background: none; border: none; color: var(--accent); font-size: 14px; padding: 6px; cursor: pointer; }
@@ -399,7 +371,6 @@ html.locked #lockScreen { display: flex; }
 <button id="settingsBtn" class="icon hidden">⚙️</button><button id="homeMenuBtn" class="icon">⋮</button>
 </header>
 <div class="searchwrap"><input id="listSearch" type="text" placeholder="🔍 নাম দিয়ে খুঁজুন" autocomplete="off"></div>
-<div id="islStrip" class="hidden"></div>
 <div class="body">
 <div id="storyBar" class="storybar"></div>
 <div class="sec">চ্যাট</div>
@@ -524,7 +495,6 @@ html.locked #lockScreen { display: flex; }
 <div class="item" id="hmGroup"><span>👥 নতুন গ্রুপ</span></div>
 <div class="item" id="hmArch"><span>📦 আর্কাইভ করা চ্যাট</span></div>
 <div class="item" id="hmCalls"><span>📞 কল হিস্ট্রি</span></div>
-<div class="item" id="hmIslam"><span>🕌 ইসলামিক</span></div>
 <div class="item" id="hmBlock"><span>🚫 ব্লক করা ব্যবহারকারী</span></div>
 <div class="item" id="hmSet"><span>⚙️ সেটিংস</span></div>
 <div class="item" id="hmBackup"><span>💾 সব চ্যাটের ব্যাকআপ</span></div>
@@ -601,40 +571,6 @@ html.locked #lockScreen { display: flex; }
 <textarea id="bioInput" maxlength="150" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
 <div class="dlgrow" style="margin-top:8px"><button id="bioCancel">বাতিল</button><button id="bioSave">সেভ করুন</button></div>
 </div></div>
-<div id="islamPage" class="hidden">
-<header><button id="islBack" class="back">←</button><span class="grow" id="islTitle">🕌 ইসলামিক</span></header>
-<div id="islBody">
-<div id="isMain">
-<div class="islc" id="isHero" style="text-align:center">
-<div id="isHijri" style="font-size:22px;font-weight:700"></div>
-<div id="isGreg" style="opacity:.7;font-size:13px;margin-top:2px"></div>
-<div style="margin-top:12px;font-size:14px;opacity:.8">পরের ওয়াক্ত</div>
-<div id="isNext" style="font-size:22px;font-weight:700;color:var(--accent)"></div>
-<div id="isLeft" style="font-size:15px"></div>
-<div style="margin-top:8px;font-size:12px;opacity:.6">চাঁদ দেখার উপর হিজরি তারিখ ১ দিন এদিক-ওদিক হতে পারে</div>
-</div>
-<div class="islc"><h4>🕐 নামাজের সময়</h4><div id="isTimes"><div class="empty">⏳ লোড হচ্ছে…</div></div>
-<div style="margin-top:10px;font-size:13px;opacity:.75">📍 <b id="isLocName"></b></div>
-<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="isCitySel" style="padding:8px;border-radius:10px;font-size:15px"></select><button class="islbtn ghost" id="isGps">📍 আমার অবস্থান</button></div>
-<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px"><input type="checkbox" id="isAlert"> ⏰ ওয়াক্ত হলে সতর্ক করুন (অ্যাপ খোলা থাকলে)</label>
-</div>
-<div class="islc" id="isVerse"><h4>📖 আজকের আয়াত</h4><div class="empty">⏳ লোড হচ্ছে…</div></div>
-<div class="islc" style="text-align:center"><h4 style="text-align:left">🧭 কিবলা</h4>
-<div id="qCompass"><div id="qArrow"><svg viewBox="0 0 100 100"><polygon points="50,6 62,52 50,44 38,52" fill="#d32f2f"/><circle cx="50" cy="50" r="4" fill="#555"/></svg></div></div>
-<div id="qBear" style="font-size:14px"></div>
-<button class="islbtn" id="qBtn" style="margin-top:8px">কম্পাস চালু করুন</button>
-<div style="font-size:12px;opacity:.65;margin-top:6px">লাল তীর কিবলার দিক নির্দেশ করবে। ফোন সমতলে ধরুন।</div>
-</div>
-<div class="islc" style="text-align:center"><h4 style="text-align:left">📿 তাসবিহ</h4>
-<button id="tsBtn">0</button>
-<button class="islbtn ghost" id="tsReset">রিসেট</button>
-</div>
-<div class="islc"><button class="islbtn" id="isQuran" style="width:100%;padding:12px">📖 কুরআন পড়ুন (আরবি ও বাংলা)</button></div>
-</div>
-<div id="isQList" class="hidden"><div class="islc" id="isQListBox"><div class="empty">⏳ লোড হচ্ছে…</div></div></div>
-<div id="isSurah" class="hidden"><div class="islc" id="isSurahBox"></div></div>
-</div>
-</div>
 <div id="fwdSheet" class="overlay hidden"><div class="card"><h3>ফরওয়ার্ড করুন</h3><div id="fwdList" style="max-height:55vh;overflow-y:auto"></div></div></div>
 <div id="callsSheet" class="overlay hidden"><div class="card"><h3>কল হিস্ট্রি</h3><div id="callsList" class="cl" style="max-height:60vh;overflow-y:auto"></div></div></div>
 <div id="mediaSheet" class="overlay hidden"><div class="card"><h3>মিডিয়া ও ফাইল</h3><div id="mediaGrid" class="mgrid"></div><div id="mediaFiles"></div></div></div>
@@ -1628,7 +1564,7 @@ o.senderId = me.uid;
 o.time = serverTimestamp();
 const colRef = collection(db, "chats", it.id, "messages");
 try {
-await addDoc(colRef, m._plain ? o : { ...o, fwd: true });
+await addDoc(colRef, { ...o, fwd: true });
 } catch (e) {
 try { await addDoc(colRef, o); } catch (e2) { alert("ফরওয়ার্ড হয়নি: " + (e2.code || e2.message)); return; }
 }
@@ -2055,7 +1991,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-22-l";
+const APP_VERSION = "2026-12-21-k";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -2100,7 +2036,6 @@ const ui = $("callUI");
 if (isOpen("lightbox")) { $("lightbox").classList.add("hidden"); return true; }
 if (isOpen("storyView")) { closeStories(); return true; }
 if ((gc || pc) && isOpen("callUI") && !ui.classList.contains("mini")) { ui.classList.add("mini"); return true; }
-if (isOpen("islamPage")) { islamBack(); return true; }
 const ov = ["storyText", "storyAdd", "imgPrev", "emSheet", "disSheet", "bioSheet", "fwdSheet", "callsSheet", "mediaSheet", "rowSheet", "groupSheet", "gifSheet", "gameSheet", "shareSheet", "backupSheet", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
 if (ov) { $(ov).classList.add("hidden"); return true; }
 if (isOpen("picker")) { $("picker").classList.add("hidden"); return true; }
@@ -3068,283 +3003,6 @@ n++;
 if (!n) grid.innerHTML = '<div class="empty" style="grid-column:1/-1">এই চ্যাটে এখনও কোনো ছবি, ভিডিও বা ফাইল নেই</div>';
 $("mediaSheet").classList.remove("hidden");
 };
-
-
-/* ---------- ইসলামিক ---------- */
-const ISL_CITIES = {
-"ঢাকা": [23.8103, 90.4125], "চট্টগ্রাম": [22.3569, 91.7832], "সিলেট": [24.8949, 91.8687], "রাজশাহী": [24.3745, 88.6042],
-"খুলনা": [22.8456, 89.5403], "বরিশাল": [22.7010, 90.3535], "রংপুর": [25.7439, 89.2752], "ময়মনসিংহ": [24.7471, 90.4203]
-};
-const HIJRI_BN = ["", "মুহররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি", "জমাদিউল আউয়াল", "জমাদিউস সানি", "রজব", "শাবান", "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ"];
-const PRAYERS = [["fajr", "ফজর", "Fajr"], ["sunrise", "সূর্যোদয়", "Sunrise"], ["dhuhr", "যোহর", "Dhuhr"], ["asr", "আসর", "Asr"], ["maghrib", "মাগরিব", "Maghrib"], ["isha", "এশা", "Isha"]];
-const bnNum = (x) => String(x).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-const readJson = (k, def) => { try { const v = JSON.parse(store.get(k) || ""); return v == null ? def : v; } catch (e) { return def; } };
-let islLoc = readJson("islLoc", null) || { name: "ঢাকা", lat: 23.8103, lon: 90.4125 };
-let islData = null, islLoading = false;
-const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
-function ptDate(hhmm) { const p = String(hhmm).split(" ")[0].split(":"); const d = new Date(); d.setHours(parseInt(p[0], 10), parseInt(p[1], 10), 0, 0); return d; }
-function fmt12(d) { let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, "0"); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m + " " + ap; }
-function leftText(ms) {
-const mins = Math.max(0, Math.round(ms / 60000));
-const h = Math.floor(mins / 60), m = mins % 60;
-return (h ? bnNum(h) + " ঘণ্টা " : "") + bnNum(m) + " মিনিট বাকি";
-}
-function nextPrayer() {
-if (!islData) return null;
-const now = new Date();
-for (const p of PRAYERS) {
-if (p[0] === "sunrise") continue;
-const d = ptDate(islData.timings[p[2]]);
-if (d > now) return { name: p[1], at: d };
-}
-const d = ptDate(islData.timings.Fajr); d.setDate(d.getDate() + 1);
-return { name: "ফজর", at: d };
-}
-function hijriText() {
-if (!islData || !islData.hijri) return "";
-const h = islData.hijri;
-return bnNum(parseInt(h.day, 10)) + " " + (HIJRI_BN[h.month.number] || h.month.en) + " " + bnNum(h.year);
-}
-function updateStrip() {
-const st = $("islStrip");
-if (!st) return;
-const np = nextPrayer();
-if (!np) { st.classList.add("hidden"); return; }
-st.classList.remove("hidden");
-st.textContent = "🕌 " + hijriText() + " · " + np.name + " " + fmt12(np.at) + " (" + leftText(np.at - new Date()) + ")";
-}
-$("islStrip").onclick = () => openIslam();
-async function loadIslam(force) {
-if (islLoading) return;
-const key = dayKey() + "|" + islLoc.lat + "," + islLoc.lon;
-const cache = readJson("islCache", null);
-if (!force && cache && cache.key === key) { islData = cache; updateStrip(); return; }
-islLoading = true;
-try {
-const d = new Date();
-const ds = String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear();
-const r = await fetch("https://api.aladhan.com/v1/timings/" + ds + "?latitude=" + islLoc.lat + "&longitude=" + islLoc.lon + "&method=1&school=1");
-const j = await r.json();
-if (j && j.data && j.data.timings) {
-islData = { key, timings: j.data.timings, hijri: j.data.date && j.data.date.hijri };
-store.set("islCache", JSON.stringify(islData));
-}
-} catch (e) {}
-islLoading = false;
-updateStrip();
-if (!$("islamPage").classList.contains("hidden")) renderIslam();
-}
-function renderIslam() {
-$("isLocName").textContent = islLoc.name;
-const box = $("isTimes");
-if (!islData) { box.innerHTML = '<div class="empty">সময় আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>'; $("isHijri").textContent = ""; return; }
-$("isHijri").textContent = hijriText();
-$("isGreg").textContent = new Date().toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const np = nextPrayer();
-$("isNext").textContent = np.name + " · " + fmt12(np.at);
-$("isLeft").textContent = leftText(np.at - new Date());
-box.innerHTML = "";
-const rows = [];
-PRAYERS.forEach((p) => rows.push([p[1], fmt12(ptDate(islData.timings[p[2]])), np.name === p[1]]));
-if (islData.hijri && islData.hijri.month.number === 9) {
-rows.push(["সেহরি শেষ", fmt12(ptDate(islData.timings.Fajr)), false]);
-rows.push(["ইফতার", fmt12(ptDate(islData.timings.Maghrib)), false]);
-}
-rows.forEach((r) => {
-const d = document.createElement("div");
-d.className = "ptr" + (r[2] ? " on" : "");
-const a = document.createElement("span"); a.textContent = r[0];
-const b = document.createElement("span"); b.textContent = r[1];
-d.append(a, b);
-box.appendChild(d);
-});
-}
-setInterval(() => { if (me) updateStrip(); if (!$("islamPage").classList.contains("hidden") && islData) { const np = nextPrayer(); $("isLeft").textContent = leftText(np.at - new Date()); } }, 20000);
-setTimeout(() => { if (me) loadIslam(false); }, 3500);
-setInterval(() => { if (me) loadIslam(false); }, 1800000);
-
-/* শহর, GPS, সতর্কবার্তা */
-{
-const sel = $("isCitySel");
-Object.keys(ISL_CITIES).forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
-const o2 = document.createElement("option"); o2.value = "__gps"; o2.textContent = "📍 আমার অবস্থান"; sel.appendChild(o2);
-sel.value = ISL_CITIES[islLoc.name] ? islLoc.name : "__gps";
-sel.onchange = () => {
-if (sel.value === "__gps") { $("isGps").click(); return; }
-const c = ISL_CITIES[sel.value];
-islLoc = { name: sel.value, lat: c[0], lon: c[1] };
-store.set("islLoc", JSON.stringify(islLoc));
-loadIslam(true); qUpdate();
-};
-$("isGps").onclick = () => {
-if (!navigator.geolocation) { alert("এই ফোনে লোকেশন পাওয়া যাচ্ছে না"); return; }
-navigator.geolocation.getCurrentPosition((p) => {
-islLoc = { name: "আমার অবস্থান", lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) };
-store.set("islLoc", JSON.stringify(islLoc));
-sel.value = "__gps";
-loadIslam(true); qUpdate();
-}, () => { alert("লোকেশনের অনুমতি দিন, অথবা নিচের তালিকা থেকে শহর বাছুন"); sel.value = ISL_CITIES[islLoc.name] ? islLoc.name : "ঢাকা"; }, { timeout: 15000 });
-};
-const al = $("isAlert");
-al.checked = store.get("islAlert") === "1";
-al.onchange = async () => {
-store.set("islAlert", al.checked ? "1" : "0");
-if (al.checked && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch (e) {} }
-};
-}
-const islFired = {};
-function islToast(t) { const d = document.createElement("div"); d.className = "islt"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 6000); }
-setInterval(async () => {
-if (!me || !islData || store.get("islAlert") !== "1") return;
-const now = new Date();
-for (const p of PRAYERS) {
-if (p[0] === "sunrise") continue;
-const d = ptDate(islData.timings[p[2]]), k = dayKey() + p[0];
-if (now - d >= 0 && now - d < 60000 && !islFired[k]) {
-islFired[k] = true;
-const msg = "🕌 " + p[1] + " নামাজের ওয়াক্ত হয়েছে";
-islToast(msg);
-try { beep(); } catch (e) {}
-try {
-if (notifOk()) { const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration()); if (reg) reg.showNotification(msg, { tag: "isl-" + p[0], icon: "icon-192.png", badge: "icon-192.png" }); }
-} catch (e) {}
-}
-}
-}, 15000);
-
-/* কিবলা */
-function qiblaBearing(lat, lon) {
-const f1 = lat * Math.PI / 180, f2 = 21.4225 * Math.PI / 180, dl = (39.8262 - lon) * Math.PI / 180;
-const y = Math.sin(dl) * Math.cos(f2), x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
-return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-}
-let qHeading = null, qOn = false;
-function qUpdate() {
-const q = qiblaBearing(islLoc.lat, islLoc.lon);
-$("qBear").textContent = "কিবলা: উত্তর থেকে " + bnNum(Math.round(q)) + "° (ঘড়ির কাঁটার দিকে)";
-$("qArrow").style.transform = "rotate(" + (qHeading == null ? q : q - qHeading) + "deg)";
-}
-$("qBtn").onclick = async () => {
-try { if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== "granted") return; } } catch (e) {}
-if (qOn) return;
-qOn = true;
-const h = (e) => {
-let hd = null;
-if (e.webkitCompassHeading != null) hd = e.webkitCompassHeading;
-else if (e.absolute && e.alpha != null) hd = (360 - e.alpha) % 360;
-if (hd != null) { qHeading = hd; qUpdate(); }
-};
-window.addEventListener("deviceorientationabsolute", h, true);
-window.addEventListener("deviceorientation", h, true);
-$("qBtn").textContent = "কম্পাস চালু আছে";
-};
-qUpdate();
-
-/* তাসবিহ */
-let tsCount = parseInt(store.get("tasbih") || "0", 10) || 0;
-$("tsBtn").textContent = bnNum(tsCount);
-$("tsBtn").onclick = () => {
-tsCount++;
-store.set("tasbih", String(tsCount));
-$("tsBtn").textContent = bnNum(tsCount);
-try { navigator.vibrate && navigator.vibrate(tsCount % 33 === 0 ? [60, 40, 60] : 15); } catch (e) {}
-};
-$("tsReset").onclick = () => { if (!tsCount || confirm("তাসবিহ ০ করবেন?")) { tsCount = 0; store.set("tasbih", "0"); $("tsBtn").textContent = bnNum(0); } };
-
-/* আজকের আয়াত */
-async function loadVerse() {
-const box = $("isVerse");
-const dk = Math.floor(Date.now() / 86400000);
-let v = readJson("islVerse", null);
-if (!v || v.day !== dk) {
-try {
-const n = ((dk * 97) % 6236) + 1;
-const j = await (await fetch("https://api.alquran.cloud/v1/ayah/" + n + "/editions/quran-uthmani,bn.bengali")).json();
-const a = j.data[0], b = j.data[1];
-v = { day: dk, ar: a.text, bn: b.text, sur: a.surah.name, surEn: a.surah.englishName, no: a.numberInSurah };
-store.set("islVerse", JSON.stringify(v));
-} catch (e) { v = null; }
-}
-if (!v) { box.innerHTML = "<h4>📖 আজকের আয়াত</h4><div class=\"empty\">আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>"; return; }
-box.innerHTML = "<h4>📖 আজকের আয়াত</h4>";
-const ar = document.createElement("div"); ar.className = "aar"; ar.textContent = v.ar;
-const bn = document.createElement("div"); bn.className = "abn"; bn.textContent = v.bn;
-const ref = document.createElement("div"); ref.style.cssText = "font-size:13px;opacity:.7;margin-top:6px"; ref.textContent = "— সূরা " + v.surEn + ", আয়াত " + bnNum(v.no);
-const sh = document.createElement("button"); sh.className = "islbtn ghost"; sh.style.marginTop = "10px"; sh.textContent = "↪ চ্যাটে শেয়ার করুন";
-sh.onclick = () => openFwd({ text: "📖 " + v.ar + "\n\n" + v.bn + "\n— সূরা " + v.surEn + ", আয়াত " + v.no, _plain: true });
-box.append(ar, bn, ref, sh);
-}
-
-/* কুরআন */
-let isView = "main";
-function isShow(v) {
-isView = v;
-$("isMain").classList.toggle("hidden", v !== "main");
-$("isQList").classList.toggle("hidden", v !== "list");
-$("isSurah").classList.toggle("hidden", v !== "surah");
-$("islTitle").textContent = v === "main" ? "🕌 ইসলামিক" : "📖 কুরআন";
-$("islBody").scrollTop = 0;
-}
-async function openQuranList() {
-isShow("list");
-const box = $("isQListBox");
-let list = readJson("isSurahs", null);
-if (!list) {
-box.innerHTML = '<div class="empty">⏳ লোড হচ্ছে…</div>';
-try { const j = await (await fetch("https://api.alquran.cloud/v1/surah")).json(); list = j.data.map((x) => ({ n: x.number, ar: x.name, en: x.englishName, c: x.numberOfAyahs })); store.set("isSurahs", JSON.stringify(list)); }
-catch (e) { box.innerHTML = '<div class="empty">আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>'; return; }
-}
-box.innerHTML = "";
-list.forEach((x) => {
-const r = document.createElement("div");
-r.className = "srow";
-const nn = document.createElement("div"); nn.className = "sn"; nn.textContent = bnNum(x.n);
-const mid = document.createElement("div");
-const t = document.createElement("div"); t.style.fontWeight = "600"; t.textContent = x.en;
-const c = document.createElement("div"); c.style.cssText = "font-size:12px;opacity:.65"; c.textContent = bnNum(x.c) + " আয়াত";
-mid.append(t, c);
-const ar = document.createElement("div"); ar.className = "sa"; ar.textContent = x.ar;
-r.append(nn, mid, ar);
-r.onclick = () => openSurah(x);
-box.appendChild(r);
-});
-}
-async function openSurah(x) {
-isShow("surah");
-const box = $("isSurahBox");
-box.innerHTML = '<div class="empty">⏳ লোড হচ্ছে…</div>';
-try {
-const j = await (await fetch("https://api.alquran.cloud/v1/surah/" + x.n + "/editions/quran-uthmani,bn.bengali")).json();
-const A = j.data[0].ayahs, B = j.data[1].ayahs;
-box.innerHTML = "";
-const h = document.createElement("h4"); h.style.cssText = "text-align:center;font-size:18px"; h.textContent = "সূরা " + x.en + " · " + x.ar;
-box.appendChild(h);
-A.forEach((a, i) => {
-const w = document.createElement("div"); w.className = "ayr";
-const no = document.createElement("span"); no.className = "ayn"; no.textContent = bnNum(a.numberInSurah);
-const ar = document.createElement("div"); ar.className = "aar"; ar.textContent = a.text;
-const bn = document.createElement("div"); bn.className = "abn"; bn.textContent = B[i] ? B[i].text : "";
-w.append(no, ar, bn);
-box.appendChild(w);
-});
-} catch (e) { box.innerHTML = '<div class="empty">আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>'; }
-}
-$("isQuran").onclick = openQuranList;
-function islamBack() {
-if (isView === "surah") { isShow("list"); return; }
-if (isView === "list") { isShow("main"); return; }
-$("islamPage").classList.add("hidden");
-}
-$("islBack").onclick = islamBack;
-function openIslam() {
-isShow("main");
-$("islamPage").classList.remove("hidden");
-renderIslam();
-loadIslam(false);
-loadVerse();
-qUpdate();
-}
-$("hmIslam").onclick = () => { closeHome(); openIslam(); };
 
 /* ---------- কল হিস্ট্রি ---------- */
 $("hmCalls").onclick = async () => {
