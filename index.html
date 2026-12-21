@@ -1812,7 +1812,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-i";
+const APP_VERSION = "2026-12-21-j";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -2830,7 +2830,7 @@ await setDoc(doc(db, "chats", chatId), { disappear: secs ? { secs, from: serverT
 });
 
 /* ---------- GIF (Giphy) ---------- */
-const GIPHY_KEY = ""; // developers.giphy.com থেকে ফ্রি API key নিয়ে এখানে বসান
+const GIPHY_KEY = "AuDOiY4hcEN9HkksMb2CGpDytyl0BYGw";
 let gifTimer = null;
 async function loadGifs(q) {
 const box = $("gifGrid");
