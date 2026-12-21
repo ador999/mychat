@@ -19,6 +19,18 @@
 html, body { height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #ece5dd; color: #111; }
 html, body { overscroll-behavior: none; }
 #callUI { touch-action: none; overscroll-behavior: none; }
+@keyframes shine { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.sk { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+.sk > div { flex: 1; }
+.sk i { display: block; border-radius: 8px; background: linear-gradient(90deg, #eee 25%, #f8f8f8 50%, #eee 75%); background-size: 200% 100%; animation: shine 1.4s linear infinite; }
+.sk .skc { width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; }
+.sk .l1 { height: 14px; width: 40%; margin-bottom: 8px; } .sk .l2 { height: 12px; width: 70%; }
+body.dark .sk i { background: linear-gradient(90deg, #1f2c34 25%, #2a3942 50%, #1f2c34 75%); background-size: 200% 100%; }
+.bar button:active, .callbtns button:active { transform: scale(.92); }
+#callWho { position: absolute; top: 20%; left: 0; right: 0; text-align: center; color: #fff; z-index: 1; pointer-events: none; }
+.cavatar { width: 110px; height: 110px; border-radius: 50%; background: #128C7E; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 700; }
+#cName { font-size: 24px; font-weight: 700; } #cTimer { margin-top: 6px; font-size: 16px; opacity: .85; }
+#callUI.mini #callWho { display: none !important; }
 .hidden { display: none !important; }
 .screen { display: flex; flex-direction: column; height: 100dvh; max-width: 600px; margin: 0 auto; background: #fff; }
 
@@ -309,7 +321,7 @@ html.locked #lockScreen { display: flex; }
 <div class="body">
 <div id="storyBar" class="storybar"></div>
 <div class="sec">চ্যাট</div>
-<div id="groups"></div>
+<div id="groups"><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div></div>
 <div class="sec hidden" id="newHead">নতুন কথা শুরু করুন</div>
 <div id="users"></div>
 <div class="sec click hidden" id="archHead"></div>
@@ -432,6 +444,7 @@ html.locked #lockScreen { display: flex; }
 <div id="gcGrid" class="hidden"></div>
 <video id="lv" class="hidden" autoplay playsinline muted></video>
 <div id="callStatus"></div>
+<div id="callWho" class="hidden"><div class="cavatar" id="cAv"></div><div id="cName"></div><div id="cTimer"></div></div>
 <button id="minBtn" class="ctop">⤡</button>
 <button id="callMenuBtn" class="ctop">⋮</button>
 <div id="callMenu" class="hidden"><div id="cmMirror">🪞 আমার ভিডিও মিরর</div><div id="cmFull">⛶ ফুলস্ক্রিন</div></div>
@@ -821,7 +834,7 @@ if (lastMsg[cid] === undefined) pending = true;
 });
 }
 if (pending) {
-$("groups").innerHTML = '<div class="empty">⏳ লোড হচ্ছে...</div>';
+$("groups").innerHTML = '<div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div>';
 $("users").innerHTML = "";
 $("archived").innerHTML = "";
 $("newHead").classList.add("hidden");
@@ -1586,15 +1599,35 @@ if (p.iceGatheringState === "complete") { clearTimeout(t); res(); }
 });
 });
 }
+let callTimer = null, callT0 = 0, callKind = "video";
+function setWho(name, type) {
+callKind = type;
+$("cAv").textContent = (name || "?").trim().charAt(0).toUpperCase();
+$("cName").textContent = name || "";
+$("cTimer").textContent = "";
+$("callWho").classList.remove("hidden");
+}
+function startCallTimer() {
+if (callTimer) return;
+callT0 = Date.now();
+if (callKind === "video") $("callWho").classList.add("hidden");
+callTimer = setInterval(() => {
+const sec = Math.floor((Date.now() - callT0) / 1000);
+const t = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+$("cTimer").textContent = t;
+if (callKind === "video" && pc) $("callStatus").textContent = "কথা চলছে · " + t;
+}, 1000);
+}
 async function setupCall(id, type) {
 callId = id;
+setWho(nameOf(id.split("_").find((u) => u !== me.uid)), type);
 localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
 pc = new RTCPeerConnection(ICE);
 localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
 pc.ontrack = (e) => { $("rv").srcObject = e.streams[0]; $("rv").play().catch(() => {}); };
 pc.onconnectionstatechange = () => {
 if (!pc) return;
-if (pc.connectionState === "connected") { stopRing(); $("callStatus").textContent = "কথা চলছে"; }
+if (pc.connectionState === "connected") { stopRing(); $("callStatus").textContent = "কথা চলছে"; startCallTimer(); }
 if (pc.connectionState === "failed") hangup();
 };
 $("lv").srcObject = localStream;
@@ -1609,6 +1642,8 @@ callGuardPush();
 }
 function cleanupCall() {
 stopRing();
+if (callTimer) { clearInterval(callTimer); callTimer = null; }
+$("callWho").classList.add("hidden");
 if (unsubCall) { unsubCall(); unsubCall = null; }
 if (pc) { pc.close(); pc = null; }
 if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
