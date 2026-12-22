@@ -1929,7 +1929,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-22-c";
+const APP_VERSION = "2026-12-22-d";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -3754,6 +3754,87 @@ onAuthStateChanged(auth, (u) => {
   try { Object.keys(localStorage).filter((k) => k.startsWith("draft_")).forEach((k) => store.del(k)); } catch (e) {}
   store.del("schList");
 });
+}
+
+/* ========== নতুন: ফুল প্রোফাইল ও কভার ফটো ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#profSheet{align-items:stretch;background:rgba(0,0,0,.6)}#profSheet>.card{height:100%;max-height:none;border-radius:0;overflow-y:auto;padding-top:0!important}" +
+  "#pfCover{height:200px;background:var(--accent) center/cover no-repeat;position:relative;cursor:pointer}#profAv{margin-top:-60px!important;position:relative;border:4px solid #fff;box-sizing:content-box}body.dark #profAv{border-color:#111b21}" +
+  "#pfCover button{position:absolute;border:0;border-radius:20px;padding:8px 12px;background:rgba(0,0,0,.55);color:#fff;font-size:15px}" +
+  ".pfRow{display:flex;gap:8px;padding:8px 16px}.pfRow button{flex:1;border:0;border-radius:12px;padding:12px 4px;background:var(--accent);color:#fff;font-size:15px}";
+document.head.appendChild(css);
+
+const btn = (txt, fn, parent) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.onclick = (e) => { e.stopPropagation(); fn(); }; parent.appendChild(b); return b; };
+const close = () => $("profSheet").classList.add("hidden");
+let pfUid = null;
+
+const cover = document.createElement("div"); cover.id = "pfCover";
+$("profAv").before(cover);
+const back = btn("←", close, cover); back.style.cssText = "left:12px;top:calc(12px + env(safe-area-inset-top,0px))";
+const file = document.createElement("input");
+file.type = "file"; file.accept = "image/*"; file.style.display = "none";
+document.body.appendChild(file);
+const change = btn("📷 কভার বদলান", () => file.click(), cover); change.style.cssText = "right:12px;bottom:12px";
+const remove = btn("🗑", async () => {
+  try { await updateDoc(doc(db, "users", me.uid), { cover: deleteField() }); cover.style.backgroundImage = ""; remove.style.display = "none"; }
+  catch (e) { alert("সরানো যায়নি: " + (e.code || e.message)); }
+}, cover); remove.style.cssText = "right:12px;top:calc(12px + env(safe-area-inset-top,0px))";
+cover.onclick = () => { const c = usersMap[pfUid] && usersMap[pfUid].cover; if (c) { $("lbimg").src = c; $("lightbox").classList.remove("hidden"); } };
+
+file.onchange = async () => {
+  const f = file.files && file.files[0];
+  if (!f || !me) return;
+  if (f.size > 10 * 1024 * 1024) { alert("ছবি ১০ MB-র বেশি বড়"); file.value = ""; return; }
+  change.textContent = "⏳ আপলোড হচ্ছে..."; change.disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append("file", f); fd.append("upload_preset", UPLOAD_PRESET);
+    const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd });
+    const j = await r.json();
+    if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+    await setDoc(doc(db, "users", me.uid), { cover: j.secure_url }, { merge: true });
+    if (pfUid === me.uid) { cover.style.backgroundImage = 'url("' + j.secure_url + '")'; remove.style.display = ""; }
+  } catch (e) { alert("কভার দেওয়া যায়নি: " + (e.code || e.message)); }
+  change.textContent = "📷 কভার বদলান"; change.disabled = false; file.value = "";
+};
+
+const acts = document.createElement("div"); acts.className = "pfRow";
+$("profMail").after(acts);
+const goChat = (then) => {
+  const uid = pfUid, id = [me.uid, uid].sort().join("_");
+  close();
+  if (chatId !== id) openChat(id, (usersMap[uid] && usersMap[uid].name) || "নামহীন", false);
+  if (then) then.click();
+};
+btn("💬 মেসেজ", () => goChat(), acts);
+btn("📞 কল", () => goChat($("callA")), acts);
+btn("🎥 ভিডিও", () => goChat($("callV")), acts);
+const storyRow = document.createElement("div"); storyRow.className = "pfRow";
+acts.after(storyRow);
+btn("⭕ স্টোরি দেখুন", () => { close(); openStories(pfUid); }, storyRow);
+
+const oldShow = showProfile;
+showProfile = function (uid) {
+  oldShow(uid);
+  pfUid = uid;
+  const u = usersMap[uid] || {}, self = uid === me.uid;
+  cover.style.backgroundImage = u.cover ? 'url("' + encodeURI(u.cover) + '")' : "";
+  change.style.display = self ? "" : "none";
+  remove.style.display = self && u.cover ? "" : "none";
+  acts.style.display = self ? "none" : "";
+  storyRow.style.display = storyGroups()[uid] ? "" : "none";
+  $("profSheet").firstElementChild.scrollTop = 0;
+};
+
+/* চ্যাট লিস্টে প্রোফাইল ছবিতে চাপ দিলে প্রোফাইল */
+const oldRow = makeRow;
+makeRow = function (it) {
+  const row = oldRow(it);
+  const av = !it.isGroup && row.querySelector(".avatar");
+  if (av) av.addEventListener("click", (e) => { e.stopPropagation(); showProfile(it.uid); });
+  return row;
+};
 }
 </script>
 </body>
