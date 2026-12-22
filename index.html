@@ -353,7 +353,7 @@ body.dark #picker .pkact button.pkdel { color: #ef5350; }
 <script>try { if (localStorage.getItem('lockOn') === '1' && localStorage.getItem('lockCred')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 
 <!-- লগইন -->
-<div id="auth" class="screen">
+<div id="auth" class="screen hidden">
 <h1>MyChat</h1>
 <p class="sub" id="authSub">আপনার অ্যাকাউন্টে লগইন করুন</p>
 <input id="name" type="text" placeholder="আপনার নাম" class="hidden" autocomplete="name">
@@ -383,6 +383,17 @@ body.dark #picker .pkact button.pkdel { color: #ef5350; }
 <div id="archived" class="hidden"></div>
 </div>
 </div>
+<script>
+/* আগের বার সেভ করা চ্যাট লিস্ট সাথে সাথে দেখানো */
+try {
+  var cl = localStorage.getItem("listCache");
+  if (cl) {
+    document.getElementById("groups").innerHTML = cl;
+    document.getElementById("list").classList.remove("hidden");
+    window.fromCache = true;
+  }
+} catch (e) {}
+</script>
 
 <!-- নতুন গ্রুপ -->
 <div id="newgroup" class="screen hidden">
@@ -771,13 +782,14 @@ onAuthStateChanged(auth, (user) => {
 if (user) {
 me = user;
 usersReady = false; groupsReady = false; listTimedOut = false;
-clearTimeout(listTimer); listTimer = setTimeout(() => { listTimedOut = true; renderLists(); }, 1200);
+clearTimeout(listTimer); listTimer = setTimeout(() => { listTimedOut = true; renderLists(); }, window.fromCache ? 5000 : 1200);
 show("list");
 ensureBackGuard();
 loadUsers();
 loadGroups();
 } else {
 me = null;
+store.del("listCache"); window.fromCache = false; $("groups").innerHTML = "";
 [unsubUsers, unsubGroups, unsubMsgs].forEach(u => u && u());
 usersMap = {}; groupsCache = []; usersReady = false; groupsReady = false;
 if (gc) leaveGroupCall();
@@ -979,6 +991,7 @@ if (lastMsg[cid] === undefined) pending = true;
 });
 }
 if (pending) {
+if (window.fromCache) return;   /* সেভ করা লিস্টই থাকবে */
 $("groups").innerHTML = '<div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div><div class="sk"><i class="skc"></i><div><i class="l1"></i><i class="l2"></i></div></div>';
 $("users").innerHTML = "";
 $("archived").innerHTML = "";
@@ -1042,6 +1055,11 @@ $("archHead").classList.toggle("hidden", !archived.length);
 $("archHead").textContent = "📦 আর্কাইভ করা চ্যাট (" + archived.length + ") " + (showArch ? "▲" : "▼");
 $("archived").classList.toggle("hidden", !showArch || !archived.length);
 renderStoryBar();
+window.fromCache = false;
+if (!f && usersReady && groupsReady) {
+  if (chats.length) store.set("listCache", $("groups").innerHTML);
+  else store.del("listCache");
+}
 }
 $("archHead").onclick = () => { showArch = !showArch; renderLists(); };
 
@@ -1911,7 +1929,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-21-k";
+const APP_VERSION = "2026-12-22-a";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
