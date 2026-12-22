@@ -1929,7 +1929,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-22-a";
+const APP_VERSION = "2026-12-22-c";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -3635,6 +3635,125 @@ trNode(document.body);
 new MutationObserver((ms) => ms.forEach((m) => {
 if (m.type === "childList") m.addedNodes.forEach(trNode); else trNode(m.target);
 })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder"] });
+}
+
+/* ========== নতুন ফিচার: লোকেশন, পোল, শিডিউল, ড্রাফট ========== */
+{
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const post = (cid, data) => addDoc(collection(db, "chats", cid, "messages"), { ...data, senderId: me.uid, time: serverTimestamp() });
+const fail = (e) => alert("করা যায়নি: " + (e.code || e.message));
+const addItem = (label, fn) => {
+  const d = el("div", "", "item"); d.appendChild(el("span", label));
+  d.onclick = () => { $("chatMenu").classList.add("hidden"); if (chatId && canSend()) fn(); };
+  $("mFile").after(d);
+};
+const sheet = () => {
+  const o = el("div", "", "overlay"), c = el("div", "", "card");
+  c.style.padding = "16px"; o.appendChild(c); document.body.appendChild(o);
+  o.onclick = (e) => { if (e.target === o) o.remove(); };
+  const add = (e) => { e.style.cssText = "display:block;width:100%;margin:8px 0;padding:10px;font-size:16px"; c.appendChild(e); return e; };
+  return { add, close: () => o.remove() };
+};
+
+/* লোকেশন */
+addItem("📍 লোকেশন পাঠান", () => {
+  const cid = chatId;
+  if (!navigator.geolocation) return alert("এই ফোনে লোকেশন পাওয়া যাচ্ছে না");
+  navigator.geolocation.getCurrentPosition(
+    (p) => post(cid, { text: "📍 লোকেশন: https://maps.google.com/?q=" + p.coords.latitude + "," + p.coords.longitude }).catch(fail),
+    () => alert("লোকেশন চালু করে অনুমতি দিন"), { enableHighAccuracy: true, timeout: 15000 });
+});
+
+/* পোল */
+addItem("📊 পোল বানান", () => {
+  const cid = chatId, s = sheet();
+  const q = s.add(el("input")); q.placeholder = "প্রশ্ন";
+  const opts = s.add(el("textarea")); opts.rows = 4; opts.placeholder = "প্রতি লাইনে একটা অপশন";
+  s.add(el("button", "পাঠান")).onclick = () => {
+    const question = q.value.trim(), o = opts.value.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 10);
+    if (!question || o.length < 2) return alert("প্রশ্ন আর অন্তত ২টা অপশন দিন");
+    s.close();
+    post(cid, { text: "📊 " + question, poll: { q: question, o } }).catch(fail);
+  };
+});
+
+function decorate() {
+  $("msgs").querySelectorAll("[data-mid]").forEach((b) => {
+    if (b.querySelector(".xtra")) return;
+    const d = lastDocs.find((x) => x.id === b.dataset.mid);
+    if (!d) return;
+    const m = d.data(), cid = chatId;
+    const map = /https:\/\/maps\.google\.com\/\?q=[-\d.]+,[-\d.]+/.exec(m.text || "");
+    if (!m.poll && !map) return;
+    const box = el("div", "", "xtra");
+    ["click", "pointerdown", "touchstart"].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation()));
+    if (map) { const a = el("a", "🗺 ম্যাপে দেখুন"); a.href = map[0]; a.target = "_blank"; a.rel = "noopener"; box.appendChild(a); }
+    if (m.poll) {
+      const votes = m.votes || {};
+      m.poll.o.forEach((name, i) => {
+        const n = Object.values(votes).filter((v) => v === i).length;
+        const btn = el("button", (votes[me.uid] === i ? "✅ " : "⚪ ") + name + " (" + n + ")");
+        btn.style.cssText = "display:block;width:100%;margin-top:6px;padding:8px;text-align:left;font-size:15px";
+        btn.onclick = () => updateDoc(doc(db, "chats", cid, "messages", d.id), { ["votes." + me.uid]: i }).catch(fail);
+        box.appendChild(btn);
+      });
+    }
+    b.appendChild(box);
+  });
+}
+new MutationObserver(decorate).observe($("msgs"), { childList: true, subtree: true });
+
+/* ড্রাফট */
+const saveDraft = () => {
+  if (!me || !chatId || editing) return;
+  const v = $("text").value;
+  if (v.trim()) store.set("draft_" + me.uid + "_" + chatId, v); else store.del("draft_" + me.uid + "_" + chatId);
+};
+$("text").addEventListener("input", saveDraft);
+$("send").addEventListener("click", () => setTimeout(saveDraft, 0));
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter") setTimeout(saveDraft, 0); });
+const oldOpenChat = openChat;
+openChat = function (...args) {
+  const r = oldOpenChat.apply(this, args);
+  $("text").value = (me && store.get("draft_" + me.uid + "_" + chatId)) || "";
+  updateSendBtn();
+  return r;
+};
+
+/* শিডিউল */
+const load = () => { try { return JSON.parse(store.get("schList") || "[]"); } catch (e) { return []; } };
+const save = (a) => store.set("schList", JSON.stringify(a));
+addItem("🕒 শিডিউল মেসেজ", () => {
+  const cid = chatId, s = sheet();
+  const t = s.add(el("textarea")); t.placeholder = "মেসেজ লিখুন"; t.value = $("text").value;
+  const w = s.add(el("input")); w.type = "datetime-local";
+  s.add(el("button", "সেট করুন")).onclick = () => {
+    const at = new Date(w.value).getTime(), text = t.value.trim();
+    if (!text || !(at > Date.now())) return alert("মেসেজ আর সামনের একটা সময় দিন");
+    save([...load(), { id: String(Date.now()), uid: me.uid, cid, text, at }]);
+    $("text").value = ""; saveDraft(); updateSendBtn(); s.close();
+  };
+  load().filter((x) => x.uid === me.uid && x.cid === cid).forEach((x) => {
+    const b = s.add(el("button", "❌ " + new Date(x.at).toLocaleString() + " — " + x.text));
+    b.onclick = () => { save(load().filter((y) => y.id !== x.id)); b.remove(); };
+  });
+});
+setInterval(() => {
+  if (!me) return;
+  load().filter((x) => x.uid === me.uid && x.at <= Date.now()).forEach((x) => {
+    save(load().filter((y) => y.id !== x.id));
+    post(x.cid, { text: x.text }).catch((e) => { fail(e); });
+  });
+}, 10000);
+
+/* লগআউটে ড্রাফট ও শিডিউল মুছে যাবে */
+let wasIn = false;
+onAuthStateChanged(auth, (u) => {
+  if (u) { wasIn = true; return; }
+  if (!wasIn) return;
+  try { Object.keys(localStorage).filter((k) => k.startsWith("draft_")).forEach((k) => store.del(k)); } catch (e) {}
+  store.del("schList");
+});
 }
 </script>
 </body>
