@@ -293,58 +293,6 @@ body.dark #ipCap, body.dark #bioInput { background: #2a3942; color: #e9edef; bor
 .bubble.stk img { max-width: 170px; height: auto; }
 #profBio { color: inherit; }
 .disck { color: var(--accent); font-weight: 700; }
-/* ---------- নতুন ফিচার (আনরিড, ফরওয়ার্ড, এডিট, পিন, গ্যালারি, লিংক) ---------- */
-.badge { background: #25D366; color: #fff; border-radius: 12px; min-width: 20px; height: 20px; padding: 0 6px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; }
-.badge.mute { background: #9e9e9e; }
-.row .mail.unr { font-weight: 700; color: inherit; }
-.row .time.unr { color: #25D366; font-weight: 700; }
-.pico { font-size: 12px; margin-left: 4px; opacity: .8; }
-#picker { flex-wrap: wrap; max-width: 300px; justify-content: center; border-radius: 22px; }
-#picker .pacts { display: flex; width: 100%; gap: 2px; border-top: 1px solid rgba(128,128,128,.25); margin-top: 4px; padding-top: 4px; justify-content: space-around; }
-#picker .pacts button { font-size: 13px; font-weight: 600; padding: 6px 8px; border-radius: 12px; }
-.fwdl { font-size: 12px; opacity: .7; font-style: italic; margin-bottom: 3px; }
-.edt { opacity: .6; font-size: 11px; }
-.lkc { display: block; margin-top: 6px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.07); text-decoration: none; color: inherit; cursor: pointer; max-width: 260px; }
-.lkc img { width: 100%; max-height: 140px; object-fit: cover; display: block; }
-.lkc div { padding: 6px 8px; font-size: 13px; }
-.lkc b { display: block; font-size: 13px; }
-.lkc small { opacity: .7; }
-.mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px; max-height: 60vh; overflow-y: auto; }
-.mgrid .mi { position: relative; aspect-ratio: 1; background: rgba(128,128,128,.2); border-radius: 6px; overflow: hidden; cursor: pointer; }
-.mgrid .mi img, .mgrid .mi video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.mgrid .mi i { position: absolute; right: 4px; bottom: 4px; color: #fff; font-style: normal; font-size: 14px; text-shadow: 0 0 4px #000; }
-.mvid { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 90; display: flex; align-items: center; justify-content: center; }
-.mvid video { max-width: 100%; max-height: 100%; }
-.cl .ci2 { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,.2); font-size: 18px; flex-shrink: 0; }
-.cl .miss { color: #d32f2f; }
-/* ---------- ইসলামিক পেজ ---------- */
-#islamPage { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #f0f2f5; max-width: 600px; margin: 0 auto; }
-#islamPage header { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
-#islBody { flex: 1; overflow-y: auto; padding-bottom: 30px; }
-.islc { background: #fff; border-radius: 14px; margin: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-.islc h4 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
-.ptr { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,.2); font-size: 16px; }
-.ptr:last-child { border-bottom: none; }
-.ptr.on { color: var(--accent); font-weight: 700; }
-.islbtn { background: var(--accent); color: #fff; border: none; border-radius: 18px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.islbtn.ghost { background: rgba(128,128,128,.18); color: inherit; }
-.aar { direction: rtl; text-align: right; font-size: 26px; line-height: 2.1; font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif; }
-.abn { font-size: 15px; line-height: 1.7; opacity: .9; margin-top: 4px; }
-.ayr { padding: 12px 6px; border-bottom: 1px solid rgba(128,128,128,.2); }
-.ayn { display: inline-block; font-size: 12px; background: var(--accent); color: #fff; border-radius: 10px; padding: 1px 8px; margin-bottom: 4px; }
-#tsBtn { width: 170px; height: 170px; border-radius: 50%; border: 6px solid var(--accent); background: transparent; color: inherit; font-size: 52px; font-weight: 700; cursor: pointer; display: block; margin: 8px auto; }
-#tsBtn:active { background: rgba(128,128,128,.2); }
-#qCompass { width: 150px; height: 150px; margin: 6px auto; position: relative; border: 4px solid rgba(128,128,128,.35); border-radius: 50%; }
-#qArrow { position: absolute; inset: 0; transition: transform .15s linear; }
-#qArrow svg { width: 100%; height: 100%; }
-.srow { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-bottom: 1px solid rgba(128,128,128,.2); cursor: pointer; }
-.srow .sn { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
-.srow .sa { margin-left: auto; font-size: 20px; font-family: "Amiri", "Noto Naskh Arabic", serif; }
-#islStrip { margin: 6px 12px 0; padding: 8px 12px; border-radius: 12px; background: rgba(128,128,128,.14); font-size: 14px; cursor: pointer; }
-.islt { position: fixed; left: 50%; top: calc(20px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 15px; z-index: 95; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
-body.dark #islamPage { background: #0b141a; color: #e9edef; }
-body.dark .islc { background: #1f2c34; }
-body.dark #islStrip { background: rgba(255,255,255,.08); }
 /* গ্রুপ তথ্য, GIF, গেম, শেয়ার */
 .gsacts { display: flex; gap: 4px; flex-shrink: 0; }
 .mini { background: none; border: none; color: var(--accent); font-size: 14px; padding: 6px; cursor: pointer; }
@@ -373,7 +321,32 @@ html.locked #lockScreen { display: flex; }
 #lockScreen .lockbox { display: flex; flex-direction: column; gap: 14px; align-items: center; max-width: 320px; }
 #lockScreen button { padding: 14px 22px; border: none; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; background: #fff; color: var(--accent); }
 #lockScreen button.lnk { background: none; color: #fff; font-size: 14px; font-weight: 400; text-decoration: underline; padding: 6px; }
-#islStrip, #hmIslam, #islamPage { display: none !important; }
+
+/* আনরিড, পিন/মিউট, ফরওয়ার্ড, স্টার, গ্যালারি, কল হিস্ট্রি */
+#lightbox { z-index: 60 !important; }
+.row .btm { display: flex; align-items: center; gap: 6px; }
+.row .btm .mail { flex: 1; min-width: 0; }
+.row .ricon { font-size: 12px; flex-shrink: 0; }
+.ubadge { background: #25D366; color: #fff; border-radius: 12px; min-width: 22px; height: 22px; padding: 0 6px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ubadge.mute { background: #9aa5a0; }
+.row.unr .time { color: #1faa59; font-weight: 700; }
+.row.unr .mail { color: #222; font-weight: 600; }
+body.dark .row.unr .mail { color: #e9edef; }
+#picker { flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 12px); border-radius: 22px; }
+#picker .pkact { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; border-top: 1px solid rgba(0,0,0,.1); padding-top: 6px; }
+#picker .pkact button { font-size: 13px; padding: 6px 10px; border-radius: 14px; background: rgba(0,0,0,.06); color: inherit; cursor: pointer; }
+body.dark #picker .pkact button { background: rgba(255,255,255,.12); }
+#picker .pkact button.pkdel { color: #d32f2f; font-weight: 600; }
+body.dark #picker .pkact button.pkdel { color: #ef5350; }
+.fwdl { font-size: 11px; opacity: .7; font-style: italic; margin-bottom: 2px; }
+.bubble .t .ed { font-size: 10px; opacity: .8; margin-right: 4px; }
+.mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 12px; }
+.mgrid img, .mgrid video { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; cursor: pointer; background: rgba(128,128,128,.25); }
+.tabs { display: flex; gap: 8px; padding: 4px 16px 8px; }
+.tabs button { flex: 1; padding: 8px; border: none; border-radius: 16px; background: rgba(0,0,0,.07); color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tabs button.on { background: var(--accent); color: #fff; }
+.crow small { opacity: .7; }
+.crow.miss b { color: #c62828; }
 </style>
 </head>
 <body>
@@ -400,7 +373,6 @@ html.locked #lockScreen { display: flex; }
 <button id="settingsBtn" class="icon hidden">⚙️</button><button id="homeMenuBtn" class="icon">⋮</button>
 </header>
 <div class="searchwrap"><input id="listSearch" type="text" placeholder="🔍 নাম দিয়ে খুঁজুন" autocomplete="off"></div>
-<div id="islStrip" class="hidden"></div>
 <div class="body">
 <div id="storyBar" class="storybar"></div>
 <div class="sec">চ্যাট</div>
@@ -482,14 +454,14 @@ html.locked #lockScreen { display: flex; }
 <div class="item" id="mSearch"><span>🔍 খুঁজুন</span></div>
 <div class="item" id="mWall"><span>🖼 ওয়ালপেপার</span></div>
 <div class="item" id="mDis"><span>⏱ অদৃশ্য মেসেজ</span></div>
-<div class="item" id="mPin"><span id="pinLabel">📌 চ্যাট পিন করুন</span></div>
-<div class="item" id="mMute"><span id="muteLabel">🔕 নোটিফিকেশন বন্ধ করুন</span></div>
-<div class="item" id="mMedia"><span>🖼 মিডিয়া ও ফাইল</span></div>
 <div class="item" id="mFile"><span>📎 ফাইল পাঠান</span></div>
 <input id="ffile" type="file" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <div class="item hidden" id="mInfo"><span>👥 গ্রুপ তথ্য ও সদস্য</span></div>
 <div class="item" id="mGif"><span>🎞 GIF পাঠান</span></div>
 <div class="item" id="mGame"><span>🎮 গেম খেলুন</span></div>
+<div class="item" id="mPin"><span id="pinLabel">📌 পিন করুন</span></div>
+<div class="item" id="mMute"><span id="muteLabel">🔕 মিউট</span></div>
+<div class="item" id="mMedia"><span>🖼 ছবি, ভিডিও ও ফাইল</span></div>
 <div class="item" id="mBackup"><span>💾 এই চ্যাটের ব্যাকআপ</span></div>
 <div class="item" id="mBlock"><span id="blockLabel">🚫 ব্লক করুন</span></div>
 <div class="item" id="mArchive"><span id="archiveLabel">📦 আর্কাইভ করুন</span></div>
@@ -510,7 +482,7 @@ html.locked #lockScreen { display: flex; }
 <div id="picker" class="hidden">
 <button data-e="👍">👍</button><button data-e="❤️">❤️</button><button data-e="😂">😂</button>
 <button data-e="😮">😮</button><button data-e="😢">😢</button><button data-e="🙏">🙏</button>
-<div class="pacts"><button data-a="fwd">↪ ফরওয়ার্ড</button><button data-a="edit" id="pEdit" class="hidden">✏️ এডিট</button><button data-a="copy">📋 কপি</button></div>
+<div class="pkact"><button data-a="fwd">↪️ ফরওয়ার্ড</button><button data-a="star" id="pkStar">⭐ স্টার</button><button data-a="edit" id="pkEdit">✏️ এডিট</button><button data-a="copy" id="pkCopy">📋 কপি</button><button data-a="delme" class="pkdel">🙈 শুধু আমার জন্য মুছুন</button><button data-a="delall" id="pkDelAll" class="pkdel">🗑 সবার জন্য মুছুন</button></div>
 </div>
 
 <div id="profSheet" class="overlay hidden"><div class="card" style="text-align:center;padding-top:24px">
@@ -524,10 +496,10 @@ html.locked #lockScreen { display: flex; }
 <div id="homeMenu" class="overlay hidden"><div class="card">
 <div class="item" id="hmGroup"><span>👥 নতুন গ্রুপ</span></div>
 <div class="item" id="hmArch"><span>📦 আর্কাইভ করা চ্যাট</span></div>
-<div class="item" id="hmCalls"><span>📞 কল হিস্ট্রি</span></div>
-<div class="item" id="hmIslam"><span>🕌 ইসলামিক</span></div>
 <div class="item" id="hmBlock"><span>🚫 ব্লক করা ব্যবহারকারী</span></div>
 <div class="item" id="hmSet"><span>⚙️ সেটিংস</span></div>
+<div class="item" id="hmCalls"><span>📞 কল হিস্ট্রি</span></div>
+<div class="item" id="hmStar"><span>⭐ তারকা চিহ্নিত মেসেজ</span></div>
 <div class="item" id="hmBackup"><span>💾 সব চ্যাটের ব্যাকআপ</span></div>
 <div class="item" id="hmShare"><span>📲 অ্যাপ শেয়ার / ইনস্টল (QR)</span></div>
 <div class="item" id="hmUpd"><span id="hmUpdTxt">🔄 MyChat আপডেট করুন</span><small id="hmVer" style="color:#888"></small></div>
@@ -602,47 +574,6 @@ html.locked #lockScreen { display: flex; }
 <textarea id="bioInput" maxlength="150" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
 <div class="dlgrow" style="margin-top:8px"><button id="bioCancel">বাতিল</button><button id="bioSave">সেভ করুন</button></div>
 </div></div>
-<div id="islamPage" class="hidden">
-<header><button id="islBack" class="back">←</button><span class="grow" id="islTitle">🕌 ইসলামিক</span></header>
-<div id="islBody">
-<div id="isMain">
-<div class="islc" id="isHero" style="text-align:center">
-<div id="isHijri" style="font-size:22px;font-weight:700"></div>
-<div id="isGreg" style="opacity:.7;font-size:13px;margin-top:2px"></div>
-<div style="margin-top:12px;font-size:14px;opacity:.8">পরের ওয়াক্ত</div>
-<div id="isNext" style="font-size:22px;font-weight:700;color:var(--accent)"></div>
-<div id="isLeft" style="font-size:15px"></div>
-<div style="margin-top:8px;font-size:12px;opacity:.6">চাঁদ দেখার উপর হিজরি তারিখ ১ দিন এদিক-ওদিক হতে পারে</div>
-</div>
-<div class="islc"><h4>🕐 নামাজের সময়</h4><div id="isTimes"><div class="empty">⏳ লোড হচ্ছে…</div></div>
-<div style="margin-top:10px;font-size:13px;opacity:.75">📍 <b id="isLocName"></b></div>
-<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select id="isCitySel" style="padding:8px;border-radius:10px;font-size:15px"></select><button class="islbtn ghost" id="isGps">📍 আমার অবস্থান</button></div>
-<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px"><input type="checkbox" id="isAlert"> ⏰ ওয়াক্ত হলে সতর্ক করুন (অ্যাপ খোলা থাকলে)</label>
-</div>
-<div class="islc" id="isVerse"><h4>📖 আজকের আয়াত</h4><div class="empty">⏳ লোড হচ্ছে…</div></div>
-<div class="islc" style="text-align:center"><h4 style="text-align:left">🧭 কিবলা</h4>
-<div id="qCompass"><div id="qArrow"><svg viewBox="0 0 100 100"><polygon points="50,6 62,52 50,44 38,52" fill="#d32f2f"/><circle cx="50" cy="50" r="4" fill="#555"/></svg></div></div>
-<div id="qBear" style="font-size:14px"></div>
-<button class="islbtn" id="qBtn" style="margin-top:8px">কম্পাস চালু করুন</button>
-<div style="font-size:12px;opacity:.65;margin-top:6px">লাল তীর কিবলার দিক নির্দেশ করবে। ফোন সমতলে ধরুন।</div>
-</div>
-<div class="islc" style="text-align:center"><h4 style="text-align:left">📿 তাসবিহ</h4>
-<button id="tsBtn">0</button>
-<button class="islbtn ghost" id="tsReset">রিসেট</button>
-</div>
-<div class="islc"><button class="islbtn" id="isQuran" style="width:100%;padding:12px">📖 কুরআন পড়ুন (আরবি ও বাংলা)</button></div>
-</div>
-<div id="isQList" class="hidden"><div class="islc" id="isQListBox"><div class="empty">⏳ লোড হচ্ছে…</div></div></div>
-<div id="isSurah" class="hidden"><div class="islc" id="isSurahBox"></div></div>
-</div>
-</div>
-<div id="fwdSheet" class="overlay hidden"><div class="card"><h3>ফরওয়ার্ড করুন</h3><div id="fwdList" style="max-height:55vh;overflow-y:auto"></div></div></div>
-<div id="callsSheet" class="overlay hidden"><div class="card"><h3>কল হিস্ট্রি</h3><div id="callsList" class="cl" style="max-height:60vh;overflow-y:auto"></div></div></div>
-<div id="mediaSheet" class="overlay hidden"><div class="card"><h3>মিডিয়া ও ফাইল</h3><div id="mediaGrid" class="mgrid"></div><div id="mediaFiles"></div></div></div>
-<div id="rowSheet" class="overlay hidden"><div class="card"><h3 id="rowTitle"></h3>
-<div class="item" id="rsPin"><span id="rsPinT">📌 পিন করুন</span></div>
-<div class="item" id="rsMute"><span id="rsMuteT">🔕 নোটিফিকেশন বন্ধ</span></div>
-</div></div>
 <div id="gifSheet" class="overlay hidden"><div class="card">
 <h3>GIF পাঠান</h3>
 <div class="searchwrap"><input id="gifSearch" type="text" placeholder="🔍 GIF খুঁজুন" autocomplete="off"></div>
@@ -669,6 +600,23 @@ html.locked #lockScreen { display: flex; }
 <div class="item" id="bkTxt"><span>📄 পড়ার মতো টেক্সট ফাইল (.txt)</span></div>
 <div class="item" id="bkJson"><span>🗂 পুরো ব্যাকআপ (.json, ছবিসহ)</span></div>
 <div class="empty">তোমার চ্যাট Firebase-এ আগে থেকেই সেভ থাকে। এটা শুধু নিজের কাছে ফাইল রাখার জন্য।</div>
+</div></div>
+<div id="fwdSheet" class="overlay hidden"><div class="card">
+<h3>↪️ কার কাছে পাঠাবেন?</h3>
+<div id="fwdList"></div>
+</div></div>
+<div id="mediaSheet" class="overlay hidden"><div class="card">
+<h3>🖼 ছবি, ভিডিও ও ফাইল</h3>
+<div id="mediaBody"></div>
+</div></div>
+<div id="starSheet" class="overlay hidden"><div class="card">
+<h3>⭐ তারকা চিহ্নিত মেসেজ</h3>
+<div id="starList"></div>
+</div></div>
+<div id="callsSheet" class="overlay hidden"><div class="card">
+<h3>📞 কল হিস্ট্রি</h3>
+<div class="tabs"><button id="ctAll" class="on" type="button">সব</button><button id="ctMiss" type="button">মিস কল</button></div>
+<div id="callList"></div>
 </div></div>
 <div id="lockScreen"><div class="lockbox">
 <div style="font-size:56px">🔒</div>
@@ -836,6 +784,7 @@ if (gc) leaveGroupCall();
 clearGroupCallWatch();
 Object.keys(lastUnsubs).forEach((k) => { lastUnsubs[k](); delete lastUnsubs[k]; });
 Object.keys(lastMsg).forEach((k) => delete lastMsg[k]);
+Object.keys(lastRecent).forEach((k) => delete lastRecent[k]);
 Object.keys(lastIds).forEach((k) => delete lastIds[k]);
 Object.keys(lastSynced).forEach((k) => delete lastSynced[k]);
 show("auth");
@@ -843,7 +792,7 @@ show("auth");
 });
 
 /* ---------- ওভারলে (সেটিংস, মেনু, ওয়ালপেপার) ---------- */
-["settings", "chatMenu", "wallSheet", "imgPrev", "emSheet", "disSheet", "bioSheet", "fwdSheet", "callsSheet", "mediaSheet", "rowSheet"].forEach((id) => {
+["settings", "chatMenu", "wallSheet", "imgPrev", "emSheet", "disSheet", "bioSheet"].forEach((id) => {
 $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).classList.add("hidden"); });
 });
 
@@ -917,22 +866,23 @@ n.textContent = it.name;
 const tm = document.createElement("div");
 tm.className = "time";
 tm.textContent = it.time || "";
-const isMuted = mutedIds().includes(it.id), isPinned = pinnedIds().includes(it.id);
-if (it.unread > 0) { tm.classList.add("unr"); }
-if (isPinned) { const pi = document.createElement("span"); pi.className = "pico"; pi.textContent = "📌"; n.appendChild(pi); }
-if (isMuted) { const mi = document.createElement("span"); mi.className = "pico"; mi.textContent = "🔕"; n.appendChild(mi); }
 top.append(n, tm);
 const m = document.createElement("div");
 m.className = "mail";
 m.textContent = it.sub;
+const btm = document.createElement("div");
+btm.className = "btm";
+btm.appendChild(m);
+if (it.muted) { const mi = document.createElement("span"); mi.className = "ricon"; mi.textContent = "🔇"; btm.appendChild(mi); }
+if (it.pinned) { const pi = document.createElement("span"); pi.className = "ricon"; pi.textContent = "📌"; btm.appendChild(pi); }
 if (it.unread > 0) {
-m.classList.add("unr");
-const bd = document.createElement("span");
-bd.className = "badge" + (isMuted ? " mute" : "");
-bd.textContent = it.unread >= 20 ? "20+" : String(it.unread);
-tm.appendChild(bd);
+const ub = document.createElement("span");
+ub.className = "ubadge" + (it.muted ? " mute" : "");
+ub.textContent = it.unread >= 30 ? "30+" : String(it.unread);
+btm.appendChild(ub);
+row.classList.add("unr");
 }
-info.append(top, m);
+info.append(top, btm);
 const wrap = document.createElement("div");
 wrap.className = "avatar-wrap";
 wrap.appendChild(av);
@@ -943,11 +893,24 @@ wrap.appendChild(d);
 }
 row.append(wrap, info);
 row.onclick = () => openChat(it.id, it.name, it.isGroup);
-row.oncontextmenu = (e) => { e.preventDefault(); openRowSheet(it); };
 return row;
 }
 
 const archivedIds = () => (me && usersMap[me.uid] && usersMap[me.uid].archived) || [];
+const pinnedIds = () => (me && usersMap[me.uid] && usersMap[me.uid].pinned) || [];
+const mutedIds = () => (me && usersMap[me.uid] && usersMap[me.uid].muted) || [];
+const starsList = () => (me && usersMap[me.uid] && usersMap[me.uid].stars) || [];
+const isStarred = (c, i) => starsList().some((x) => x.c === c && x.i === i);
+let unreadBase = parseInt(store.get("unreadBase") || "0", 10);
+if (!unreadBase) { unreadBase = Date.now(); store.set("unreadBase", String(unreadBase)); }
+const lastRecent = {};
+function unreadOf(id) {
+const arr = lastRecent[id];
+if (!arr || !me || chatId === id) return 0;
+const r = usersMap[me.uid] && usersMap[me.uid].reads && usersMap[me.uid].reads[id];
+const base = r && r.toMillis ? r.toMillis() : unreadBase;
+return arr.filter((m) => m.senderId !== me.uid && m.time && m.time.toMillis && m.time.toMillis() > base).length;
+}
 
 /* প্রতিটা চ্যাটের শেষ মেসেজ */
 const lastMsg = {};
@@ -957,24 +920,15 @@ let renderTimer = null;
 let listFilter = "";
 function scheduleRender() { clearTimeout(renderTimer); renderTimer = setTimeout(renderLists, 80); }
 
-const lastInfo = {};
-const pinnedIds = () => (me && usersMap[me.uid] && usersMap[me.uid].pinned) || [];
-const mutedIds = () => (me && usersMap[me.uid] && usersMap[me.uid].muted) || [];
-function unreadOf(id) {
-if (!me || chatId === id) return 0;
-const rd = usersMap[me.uid] && usersMap[me.uid].reads && usersMap[me.uid].reads[id];
-const rt = rd && rd.toMillis ? rd.toMillis() : 0;
-return (lastInfo[id] || []).filter((x) => x.s !== me.uid && x.t > rt).length;
-}
 function watchLast(id) {
 if (lastUnsubs[id]) return;
-const q = query(collection(db, "chats", id, "messages"), orderBy("time", "desc"), limit(20));
+const q = query(collection(db, "chats", id, "messages"), orderBy("time", "desc"), limit(30));
 lastUnsubs[id] = onSnapshot(q, (snap) => {
-lastInfo[id] = snap.docs.map((x) => { const y = x.data(); return { s: y.senderId, t: y.time && y.time.toMillis ? y.time.toMillis() : 0 }; });
 const d0 = snap.empty ? null : snap.docs[0];
 const pid = lastIds[id];
 lastIds[id] = d0 ? d0.id : null;
 lastMsg[id] = d0 ? d0.data() : null;
+lastRecent[id] = snap.docs.map((x) => x.data());
 if (!snap.metadata.fromCache) {
 if (lastSynced[id] && d0 && d0.id !== pid && !d0.metadata.hasPendingWrites && d0.data().senderId !== me.uid) notifyMsg(id, d0.data());
 lastSynced[id] = true;
@@ -1033,7 +987,7 @@ $("archHead").classList.add("hidden");
 return;
 }
 }
-const arch = archivedIds();
+const arch = archivedIds(), pins = pinnedIds(), mutes = mutedIds();
 const f = listFilter;
 const chats = [], fresh = [], archived = [];
 const add = (it) => {
@@ -1047,11 +1001,10 @@ groupsCache.forEach((g) => {
 watchLast(g.id);
 const m = lastMsg[g.id] || null;
 add({
-id: g.id, isGroup: true, name: g.name || "গ্রুপ", photo: null, m,
+id: g.id, isGroup: true, name: g.name || "গ্রুপ", photo: null, m, unread: unreadOf(g.id), pinned: pins.includes(g.id), muted: mutes.includes(g.id),
 t: m ? tsOf(m) : (g.time && g.time.toMillis ? g.time.toMillis() : 0),
 time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
-sub: m ? previewOf(m, true) : ((g.members || []).length + " জন সদস্য"),
-unread: unreadOf(g.id)
+sub: m ? previewOf(m, true) : ((g.members || []).length + " জন সদস্য")
 });
 });
 
@@ -1062,16 +1015,14 @@ const id = [me.uid, uid].sort().join("_");
 watchLast(id);
 const m = lastMsg[id] || null;
 add({
-id, uid, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m,
+id, uid, isGroup: false, name: u.name || "নামহীন", photo: u.photo || null, m, unread: unreadOf(id), pinned: pins.includes(id), muted: mutes.includes(id),
 t: tsOf(m),
 time: m ? fmtTime(m.time && m.time.toDate ? m.time.toDate() : new Date()) : "",
-sub: m ? previewOf(m, false) : (u.email || ""),
-unread: unreadOf(id)
+sub: m ? previewOf(m, false) : (u.email || "")
 });
 });
 
-const pins = pinnedIds();
-chats.sort((a, b) => (pins.includes(b.id) - pins.includes(a.id)) || (b.t - a.t));
+chats.sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || (b.t - a.t));
 archived.sort((a, b) => b.t - a.t);
 fresh.sort((a, b) => a.name.localeCompare(b.name));
 
@@ -1079,6 +1030,8 @@ const fill = (box, arr) => { box.innerHTML = ""; arr.forEach((it) => box.appendC
 fill($("groups"), chats);
 fill($("users"), fresh);
 fill($("archived"), archived);
+const totalUnread = chats.reduce((n, c) => n + (c.muted ? 0 : (c.unread || 0)), 0);
+document.title = totalUnread ? "(" + totalUnread + ") MyChat" : "MyChat";
 
 if (!chats.length && !(f && fresh.length)) {
 $("groups").innerHTML = '<div class="empty">' + (f ? "কিছু পাওয়া যায়নি।" :
@@ -1088,12 +1041,6 @@ $("newHead").classList.toggle("hidden", !fresh.length);
 $("archHead").classList.toggle("hidden", !archived.length);
 $("archHead").textContent = "📦 আর্কাইভ করা চ্যাট (" + archived.length + ") " + (showArch ? "▲" : "▼");
 $("archived").classList.toggle("hidden", !showArch || !archived.length);
-{
-let tot = 0;
-chats.forEach((it) => { if (!mutedIds().includes(it.id)) tot += it.unread; });
-document.title = (tot ? "(" + tot + ") " : "") + "MyChat";
-try { if (navigator.setAppBadge) { tot ? navigator.setAppBadge(tot) : navigator.clearAppBadge(); } } catch (e) {}
-}
 renderStoryBar();
 }
 $("archHead").onclick = () => { showArch = !showArch; renderLists(); };
@@ -1177,7 +1124,7 @@ if (sig === lastUsersSig) { if (chatId) updateTyping(); return; }
 lastUsersSig = sig;
 if (chatId) { updateSub(); updateBar(); renderMsgs(false); }
 renderLists();
-if (chatId) $("archiveLabel").textContent = archivedIds().includes(chatId) ? "📤 আর্কাইভ থেকে ফেরান" : "📦 আর্কাইভ করুন";
+if (chatId) updMenuLabels();
 }, (err) => { usersReady = true; showError("users", err); });
 }
 
@@ -1285,8 +1232,7 @@ input.value = "";
 
 /* ---------- চ্যাট মেনু ---------- */
 $("menuBtn").onclick = () => {
-if (chatId) { $("pinLabel").textContent = pinnedIds().includes(chatId) ? "📌 আনপিন করুন" : "📌 চ্যাট পিন করুন"; $("muteLabel").textContent = mutedIds().includes(chatId) ? "🔔 নোটিফিকেশন চালু করুন" : "🔕 নোটিফিকেশন বন্ধ করুন"; }
-$("archiveLabel").textContent = archivedIds().includes(chatId) ? "📤 আর্কাইভ থেকে ফেরান" : "📦 আর্কাইভ করুন";
+updMenuLabels();
 $("chatMenu").classList.remove("hidden");
 };
 $("mWall").onclick = () => { $("chatMenu").classList.add("hidden"); $("wallSheet").classList.remove("hidden"); };
@@ -1338,6 +1284,7 @@ i = j + q.length;
 /* ---------- চ্যাট ---------- */
 function openChat(id, title, isGroup) {
 chatGroupSeen = false;
+clearReply();
 chatId = id;
 chatIsGroup = isGroup;
 chatTitle = title; chatPeer = isGroup ? null : id.split("_").find((u) => u !== me.uid); updateSub(); updateBar();
@@ -1374,9 +1321,11 @@ box.innerHTML = "";
 let shown = 0;
 
 let lastLabel = 0;
+const hidSet = new Set((usersMap[me.uid] && usersMap[me.uid].hidMsgs) || []);
 lastDocs.forEach((d, idx) => {
 const m = d.data();
 if (chatDis && isExpired(m)) return;
+if (hidSet.has(chatId + "|" + d.id) || localHid.has(chatId + "|" + d.id)) return;
 if (searchQ && !(m.text || "").toLowerCase().includes(searchQ)) return;
 shown++;
 const mine = m.senderId === me.uid;
@@ -1397,7 +1346,12 @@ w.className = "who";
 w.textContent = (usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ একজন";
 b.appendChild(w);
 }
-if (m.fwd) { const fl = document.createElement("div"); fl.className = "fwdl"; fl.textContent = "↪ ফরওয়ার্ড করা"; b.appendChild(fl); }
+if (m.fwd) {
+const fl = document.createElement("div");
+fl.className = "fwdl";
+fl.textContent = "↪️ ফরওয়ার্ড করা";
+b.appendChild(fl);
+}
 if (m.reply && m.reply.text !== undefined) {
 const qt = document.createElement("div");
 qt.className = "qt";
@@ -1472,10 +1426,7 @@ b.appendChild(ag);
 const sp = document.createElement("span");
 highlight(sp, m.text, searchQ);
 if (!m.image && isOnlyEmoji(m.text)) sp.style.cssText = "font-size:40px;line-height:1.2";
-if (m.edited) { const ed = document.createElement("small"); ed.className = "edt"; ed.textContent = " (এডিটেড)"; sp.appendChild(ed); }
 b.appendChild(sp);
-const lk = /https?:\/\/[^\s<>"]+/.exec(m.text);
-if (lk && !m.image && !m.gif && !m.video) addLinkPreview(b, lk[0].replace(/[.,;:!?)]+$/, ""));
 }
 
 const r = m.reactions || {};
@@ -1493,27 +1444,14 @@ const t = document.createElement("span");
 t.className = "t";
 const dt = m.time && m.time.toDate ? m.time.toDate() : null;
 t.textContent = dt ? tm(dt) : "…";
+if (m.edited) { const ed = document.createElement("span"); ed.className = "ed"; ed.textContent = "এডিটেড"; t.insertBefore(ed, t.firstChild); }
+if (isStarred(chatId, d.id)) t.insertBefore(document.createTextNode("⭐ "), t.firstChild);
 if (mine && dt) {
 const tk = document.createElement("span");
 const sn = seenBy(dt);
 tk.className = "tick" + (sn ? " seen" : "");
 tk.textContent = "✓";
 t.appendChild(tk);
-}
-if (mine) {
-const del = document.createElement("span");
-del.className = "del";
-del.textContent = "🗑";
-del.onclick = async (ev) => {
-ev.stopPropagation();
-if (!(await askConfirm("এই মেসেজটি মুছে ফেলবেন?", "মুছুন", true))) return;
-try {
-await deleteDoc(doc(db, "chats", chatId, "messages", d.id));
-} catch (e) {
-alert("মোছা যায়নি: " + (e.code || e.message));
-}
-};
-t.insertBefore(del, t.firstChild);
 }
 b.appendChild(t);
 
@@ -1546,6 +1484,10 @@ box.appendChild(row);
 
 if (searchQ) $("searchCount").textContent = shown + " টি পাওয়া গেছে";
 box.scrollTop = scroll ? box.scrollHeight : keep;
+if (pendingJump) {
+const jt = box.querySelector('[data-mid="' + pendingJump + '"]');
+if (jt) { pendingJump = null; jt.scrollIntoView({ block: "center" }); jt.classList.remove("hl"); void jt.offsetWidth; jt.classList.add("hl"); }
+}
 }
 
 const WD = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
@@ -1558,105 +1500,21 @@ return d.toLocaleDateString([], { day: "numeric", month: "short", year: d.getFul
 }
 
 /* ---------- রিঅ্যাকশন ---------- */
-
-/* ---------- পিন, মিউট ---------- */
-async function togglePin(id) {
-const on = pinnedIds().includes(id);
-try { await setDoc(doc(db, "users", me.uid), { pinned: on ? arrayRemove(id) : arrayUnion(id) }, { merge: true }); } catch (e) { alert("হয়নি: " + (e.code || e.message)); }
-}
-async function toggleMute(id) {
-const on = mutedIds().includes(id);
-try { await setDoc(doc(db, "users", me.uid), { muted: on ? arrayRemove(id) : arrayUnion(id) }, { merge: true }); } catch (e) { alert("হয়নি: " + (e.code || e.message)); }
-}
-$("mPin").onclick = () => { $("chatMenu").classList.add("hidden"); if (chatId) togglePin(chatId); };
-$("mMute").onclick = () => { $("chatMenu").classList.add("hidden"); if (chatId) toggleMute(chatId); };
-let rowItem = null;
-function openRowSheet(it) {
-rowItem = it;
-$("rowTitle").textContent = it.name;
-$("rsPinT").textContent = pinnedIds().includes(it.id) ? "📌 আনপিন করুন" : "📌 পিন করুন";
-$("rsMuteT").textContent = mutedIds().includes(it.id) ? "🔔 নোটিফিকেশন চালু করুন" : "🔕 নোটিফিকেশন বন্ধ";
-$("rowSheet").classList.remove("hidden");
-}
-$("rsPin").onclick = () => { $("rowSheet").classList.add("hidden"); if (rowItem) togglePin(rowItem.id); };
-$("rsMute").onclick = () => { $("rowSheet").classList.add("hidden"); if (rowItem) toggleMute(rowItem.id); };
-
-/* ---------- কপি, ফরওয়ার্ড, এডিট ---------- */
-let editing = null, fwdMsg = null;
-async function copyText(t) {
-try { await navigator.clipboard.writeText(t); }
-catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (x) {} ta.remove(); }
-}
-function openFwd(m) {
-fwdMsg = m;
-const box = $("fwdList");
-box.innerHTML = "";
-const blocked = (usersMap[me.uid] && usersMap[me.uid].blocked) || [];
-const items = [];
-groupsCache.forEach((g) => items.push({ id: g.id, name: g.name || "গ্রুপ", isGroup: true }));
-Object.keys(usersMap).forEach((uid) => {
-if (uid === me.uid || blocked.includes(uid)) return;
-const u = usersMap[uid];
-items.push({ id: [me.uid, uid].sort().join("_"), name: u.name || "নামহীন", photo: u.photo, isGroup: false });
-});
-items.forEach((it) => {
-const row = document.createElement("div");
-row.className = "row";
-const av = document.createElement("div");
-av.className = "avatar" + (it.isGroup ? " group" : "");
-if (it.isGroup) av.textContent = "👥"; else setAvatar(av, it.name, it.photo);
-const info = document.createElement("div");
-info.className = "info";
-const n = document.createElement("div");
-n.className = "name";
-n.textContent = it.name;
-info.appendChild(n);
-row.append(av, info);
-row.onclick = () => sendForward(it);
-box.appendChild(row);
-});
-$("fwdSheet").classList.remove("hidden");
-}
-async function sendForward(it) {
-const m = fwdMsg;
-$("fwdSheet").classList.add("hidden");
-if (!m) return;
-const o = {};
-["text", "image", "video", "audio", "file", "fname", "gif"].forEach((k) => { if (m[k]) o[k] = m[k]; });
-if (!Object.keys(o).length) { alert("এই মেসেজ ফরওয়ার্ড করা যাবে না"); return; }
-if (o.text === undefined) o.text = "";
-o.senderId = me.uid;
-o.time = serverTimestamp();
-const colRef = collection(db, "chats", it.id, "messages");
-try {
-await addDoc(colRef, m._plain ? o : { ...o, fwd: true });
-} catch (e) {
-try { await addDoc(colRef, o); } catch (e2) { alert("ফরওয়ার্ড হয়নি: " + (e2.code || e2.message)); return; }
-}
-alert("✅ " + it.name + "-এ ফরওয়ার্ড হয়েছে");
-}
-function startEdit(id, m) {
-editing = { id, chat: chatId };
-$("text").value = m.text || "";
-$("rbName").textContent = "✏️ মেসেজ এডিট করছেন";
-$("rbText").textContent = m.text || "";
-$("replyBar").classList.remove("hidden");
-$("text").focus();
-updateSendBtn();
-}
-
 let pickerMsg = null;
 function showPicker(bubble, msgId, myEmoji, m) {
-pickerMsg = { id: msgId, mine: myEmoji, m: m || {} };
-const pm = pickerMsg.m;
-$("pEdit").classList.toggle("hidden", !(pm.senderId === me.uid && pm.text && !pm.image && !pm.video && !pm.audio && !pm.file && !pm.gif && !pm.game && !callMark(pm)));
+pickerMsg = { id: msgId, mine: myEmoji, m };
+const own = !!(m && m.senderId === me.uid && m.text && !callMark(m));
+$("pkEdit").classList.toggle("hidden", !own);
+$("pkCopy").classList.toggle("hidden", !(m && m.text && !callMark(m)));
+$("pkDelAll").classList.toggle("hidden", !(m && m.senderId === me.uid));
+$("pkStar").textContent = isStarred(chatId, msgId) ? "⭐ স্টার সরান" : "⭐ স্টার";
 const p = $("picker");
 p.classList.remove("hidden");
 const r = bubble.getBoundingClientRect();
 const pw = p.offsetWidth;
 let left = r.left + r.width / 2 - pw / 2;
 left = Math.max(6, Math.min(left, window.innerWidth - pw - 6));
-let top = r.top - 54;
+let top = r.top - p.offsetHeight - 6;
 if (top < 60) top = r.bottom + 6;
 p.style.left = left + "px";
 p.style.top = top + "px";
@@ -1667,13 +1525,7 @@ ev.stopPropagation();
 const btn = ev.target.closest("button");
 if (!btn || !pickerMsg) return;
 $("picker").classList.add("hidden");
-if (btn.dataset.a) {
-const a = btn.dataset.a, pm = pickerMsg;
-if (a === "copy") { const t = pm.m.text || pm.m.image || pm.m.video || pm.m.audio || pm.m.file || pm.m.gif || ""; copyText(t.replace(/#sticker$/, "")); }
-else if (a === "fwd") openFwd(pm.m);
-else if (a === "edit") startEdit(pm.id, pm.m);
-return;
-}
+if (btn.dataset.a) { pickerAction(btn.dataset.a, pickerMsg); return; }
 const emoji = btn.dataset.e;
 const ref = doc(db, "chats", chatId, "messages", pickerMsg.id);
 try {
@@ -1712,6 +1564,7 @@ if (m.file) return "📄 " + (m.fname || "ফাইল");
 return m.text || "";
 }
 function setReply(id, m) {
+if (editing) clearReply();
 const mine = m.senderId === me.uid;
 replyTo = { id, chat: chatId, name: mine ? "আপনি" : ((usersMap[m.senderId] && usersMap[m.senderId].name) || "কেউ একজন"), text: previewText(m).slice(0, 100) };
 $("rbName").textContent = (mine ? "নিজেকে" : replyTo.name) + " রিপ্লাই";
@@ -1719,7 +1572,12 @@ $("rbText").textContent = replyTo.text;
 $("replyBar").classList.remove("hidden");
 $("text").focus();
 }
-function clearReply() { replyTo = null; if (editing) { editing = null; $("text").value = ""; updateSendBtn(); } $("replyBar").classList.add("hidden"); }
+let editing = null, pendingJump = null;
+function clearReply() {
+replyTo = null;
+$("replyBar").classList.add("hidden");
+if (editing) { editing = null; $("text").value = ""; updateSendBtn(); }
+}
 $("rbX").onclick = clearReply;
 function withReply(o, cid) {
 if (replyTo && replyTo.chat === cid) { o.reply = { id: replyTo.id, name: replyTo.name, text: replyTo.text }; clearReply(); }
@@ -1749,13 +1607,10 @@ wrap.addEventListener("touchcancel", end);
 async function sendMsg() {
 if (editing) {
 const ed = editing, nt = $("text").value.trim();
-if (!nt) return;
-editing = null;
-$("text").value = "";
-$("replyBar").classList.add("hidden");
-updateSendBtn();
+if (!nt || !canSend()) return;
+clearReply();
 try { await updateDoc(doc(db, "chats", ed.chat, "messages", ed.id), { text: nt, edited: true }); }
-catch (e) { alert("এডিট হয়নি (Firestore Rules আপডেট লাগতে পারে): " + (e.code || e.message)); }
+catch (e) { alert("এডিট করা যায়নি: " + (e.code || e.message)); }
 return;
 }
 const text = $("text").value.trim() || "👍";
@@ -2056,7 +1911,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-22-l";
+const APP_VERSION = "2026-12-21-k";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -2101,8 +1956,7 @@ const ui = $("callUI");
 if (isOpen("lightbox")) { $("lightbox").classList.add("hidden"); return true; }
 if (isOpen("storyView")) { closeStories(); return true; }
 if ((gc || pc) && isOpen("callUI") && !ui.classList.contains("mini")) { ui.classList.add("mini"); return true; }
-if (isOpen("islamPage")) { islamBack(); return true; }
-const ov = ["storyText", "storyAdd", "imgPrev", "emSheet", "disSheet", "bioSheet", "fwdSheet", "callsSheet", "mediaSheet", "rowSheet", "groupSheet", "gifSheet", "gameSheet", "shareSheet", "backupSheet", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
+const ov = ["storyText", "storyAdd", "imgPrev", "emSheet", "disSheet", "bioSheet", "groupSheet", "gifSheet", "fwdSheet", "mediaSheet", "starSheet", "callsSheet", "gameSheet", "shareSheet", "backupSheet", "wallSheet", "chatMenu", "profSheet", "homeMenu", "blockSheet", "settings"].find(isOpen);
 if (ov) { $(ov).classList.add("hidden"); return true; }
 if (isOpen("picker")) { $("picker").classList.add("hidden"); return true; }
 if (isOpen("chat") && isOpen("replyBar")) { clearReply(); return true; }
@@ -2982,421 +2836,6 @@ addBox.appendChild(row);
 $("mInfo").onclick = () => { $("chatMenu").classList.add("hidden"); renderGroupInfo(); $("groupSheet").classList.remove("hidden"); };
 $("gsLeave").onclick = () => { const g = groupsCache.find((x) => x.id === chatId); if (g) leaveGroup(g); };
 
-
-/* ---------- লিংক প্রিভিউ ---------- */
-const linkCache = {};
-function fillLink(card, d) {
-card.innerHTML = "";
-if (d.image) { const im = document.createElement("img"); im.src = d.image; im.loading = "lazy"; im.alt = ""; im.onerror = () => im.remove(); card.appendChild(im); }
-const box = document.createElement("div");
-const t = document.createElement("b");
-t.textContent = (d.title || d.url).slice(0, 90);
-const p = document.createElement("small");
-p.textContent = d.pub || "";
-box.append(t, p);
-card.appendChild(box);
-}
-function addLinkPreview(b, url) {
-const card = document.createElement("a");
-card.className = "lkc";
-card.href = url; card.target = "_blank"; card.rel = "noopener";
-card.onclick = (e) => e.stopPropagation();
-const c = linkCache[url];
-if (c && c.ok) { fillLink(card, c); b.appendChild(card); return; }
-if (c && !c.ok && c.done) return;
-b.appendChild(card);
-card.style.display = "none";
-if (!c) {
-linkCache[url] = { done: false, ok: false, waiters: [] };
-fetch("https://api.microlink.io/?url=" + encodeURIComponent(url)).then((r) => r.json()).then((j) => {
-const d = j && j.status === "success" ? j.data : null;
-const e = linkCache[url];
-e.done = true;
-if (d && (d.title || d.image)) { e.ok = true; e.title = d.title; e.pub = d.publisher; e.image = d.image && d.image.url; e.url = url; }
-e.waiters.forEach((w) => { if (e.ok) { fillLink(w, e); w.style.display = "block"; } });
-e.waiters = [];
-}).catch(() => { linkCache[url].done = true; linkCache[url].waiters = []; });
-}
-linkCache[url].waiters.push(card);
-}
-
-/* ---------- মিডিয়া ও ফাইল গ্যালারি ---------- */
-$("mMedia").onclick = () => {
-$("chatMenu").classList.add("hidden");
-if (!chatId) return;
-const grid = $("mediaGrid"), files = $("mediaFiles");
-grid.innerHTML = ""; files.innerHTML = "";
-let n = 0;
-lastDocs.slice().reverse().forEach((d) => {
-const m = d.data();
-if (chatDis && isExpired(m)) return;
-if (m.image || m.video || (m.gif && !m.gif.endsWith("#sticker"))) {
-const cell = document.createElement("div");
-cell.className = "mi";
-if (m.video) {
-const v = document.createElement("video");
-v.src = m.video; v.muted = true; v.preload = "metadata"; v.playsInline = true;
-cell.appendChild(v);
-const pi = document.createElement("i"); pi.textContent = "▶"; cell.appendChild(pi);
-cell.onclick = () => {
-const ov = document.createElement("div");
-ov.className = "mvid";
-const vv = document.createElement("video");
-vv.src = m.video; vv.controls = true; vv.autoplay = true; vv.playsInline = true;
-ov.appendChild(vv);
-ov.onclick = (e) => { if (e.target === ov) { vv.pause(); ov.remove(); } };
-document.body.appendChild(ov);
-};
-} else {
-const im = document.createElement("img");
-im.src = m.image || m.gif; im.loading = "lazy"; im.alt = "";
-cell.appendChild(im);
-cell.onclick = () => { $("mediaSheet").classList.add("hidden"); $("lbimg").src = m.image || m.gif; $("lightbox").classList.remove("hidden"); };
-}
-grid.appendChild(cell);
-n++;
-} else if (m.file) {
-const a = document.createElement("a");
-a.className = "item";
-a.href = m.file; a.target = "_blank"; a.rel = "noopener";
-a.style.textDecoration = "none"; a.style.color = "inherit";
-a.innerHTML = "<span></span>";
-a.firstChild.textContent = "📎 " + (m.fname || "ফাইল");
-files.appendChild(a);
-n++;
-}
-});
-if (!n) grid.innerHTML = '<div class="empty" style="grid-column:1/-1">এই চ্যাটে এখনও কোনো ছবি, ভিডিও বা ফাইল নেই</div>';
-$("mediaSheet").classList.remove("hidden");
-};
-
-
-/* ---------- ইসলামিক ---------- */
-const ISL_CITIES = {
-"ঢাকা": [23.8103, 90.4125], "চট্টগ্রাম": [22.3569, 91.7832], "সিলেট": [24.8949, 91.8687], "রাজশাহী": [24.3745, 88.6042],
-"খুলনা": [22.8456, 89.5403], "বরিশাল": [22.7010, 90.3535], "রংপুর": [25.7439, 89.2752], "ময়মনসিংহ": [24.7471, 90.4203]
-};
-const HIJRI_BN = ["", "মুহররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি", "জমাদিউল আউয়াল", "জমাদিউস সানি", "রজব", "শাবান", "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ"];
-const PRAYERS = [["fajr", "ফজর", "Fajr"], ["sunrise", "সূর্যোদয়", "Sunrise"], ["dhuhr", "যোহর", "Dhuhr"], ["asr", "আসর", "Asr"], ["maghrib", "মাগরিব", "Maghrib"], ["isha", "এশা", "Isha"]];
-const bnNum = (x) => String(x).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-const readJson = (k, def) => { try { const v = JSON.parse(store.get(k) || ""); return v == null ? def : v; } catch (e) { return def; } };
-let islLoc = readJson("islLoc", null) || { name: "ঢাকা", lat: 23.8103, lon: 90.4125 };
-let islData = null, islLoading = false;
-const dayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
-function ptDate(hhmm) { const p = String(hhmm).split(" ")[0].split(":"); const d = new Date(); d.setHours(parseInt(p[0], 10), parseInt(p[1], 10), 0, 0); return d; }
-function fmt12(d) { let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, "0"); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m + " " + ap; }
-function leftText(ms) {
-const mins = Math.max(0, Math.round(ms / 60000));
-const h = Math.floor(mins / 60), m = mins % 60;
-return (h ? bnNum(h) + " ঘণ্টা " : "") + bnNum(m) + " মিনিট বাকি";
-}
-function nextPrayer() {
-if (!islData) return null;
-const now = new Date();
-for (const p of PRAYERS) {
-if (p[0] === "sunrise") continue;
-const d = ptDate(islData.timings[p[2]]);
-if (d > now) return { name: p[1], at: d };
-}
-const d = ptDate(islData.timings.Fajr); d.setDate(d.getDate() + 1);
-return { name: "ফজর", at: d };
-}
-function hijriText() {
-if (!islData || !islData.hijri) return "";
-const h = islData.hijri;
-return bnNum(parseInt(h.day, 10)) + " " + (HIJRI_BN[h.month.number] || h.month.en) + " " + bnNum(h.year);
-}
-function updateStrip() {
-const st = $("islStrip");
-if (!st) return;
-const np = nextPrayer();
-if (!np) { st.classList.add("hidden"); return; }
-st.classList.remove("hidden");
-st.textContent = "🕌 " + hijriText() + " · " + np.name + " " + fmt12(np.at) + " (" + leftText(np.at - new Date()) + ")";
-}
-$("islStrip").onclick = () => openIslam();
-async function loadIslam(force) {
-return; // ইসলামিক অংশ বন্ধ
-if (islLoading) return;
-const key = dayKey() + "|" + islLoc.lat + "," + islLoc.lon;
-const cache = readJson("islCache", null);
-if (!force && cache && cache.key === key) { islData = cache; updateStrip(); return; }
-islLoading = true;
-try {
-const d = new Date();
-const ds = String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear();
-const r = await fetch("https://api.aladhan.com/v1/timings/" + ds + "?latitude=" + islLoc.lat + "&longitude=" + islLoc.lon + "&method=1&school=1");
-const j = await r.json();
-if (j && j.data && j.data.timings) {
-islData = { key, timings: j.data.timings, hijri: j.data.date && j.data.date.hijri };
-store.set("islCache", JSON.stringify(islData));
-}
-} catch (e) {}
-islLoading = false;
-updateStrip();
-if (!$("islamPage").classList.contains("hidden")) renderIslam();
-}
-function renderIslam() {
-$("isLocName").textContent = islLoc.name;
-const box = $("isTimes");
-if (!islData) { box.innerHTML = '<div class="empty">সময় আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>'; $("isHijri").textContent = ""; return; }
-$("isHijri").textContent = hijriText();
-$("isGreg").textContent = new Date().toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const np = nextPrayer();
-$("isNext").textContent = np.name + " · " + fmt12(np.at);
-$("isLeft").textContent = leftText(np.at - new Date());
-box.innerHTML = "";
-const rows = [];
-PRAYERS.forEach((p) => rows.push([p[1], fmt12(ptDate(islData.timings[p[2]])), np.name === p[1]]));
-if (islData.hijri && islData.hijri.month.number === 9) {
-rows.push(["সেহরি শেষ", fmt12(ptDate(islData.timings.Fajr)), false]);
-rows.push(["ইফতার", fmt12(ptDate(islData.timings.Maghrib)), false]);
-}
-rows.forEach((r) => {
-const d = document.createElement("div");
-d.className = "ptr" + (r[2] ? " on" : "");
-const a = document.createElement("span"); a.textContent = r[0];
-const b = document.createElement("span"); b.textContent = r[1];
-d.append(a, b);
-box.appendChild(d);
-});
-}
-setInterval(() => { if (me) updateStrip(); if (!$("islamPage").classList.contains("hidden") && islData) { const np = nextPrayer(); $("isLeft").textContent = leftText(np.at - new Date()); } }, 20000);
-setTimeout(() => { if (me) loadIslam(false); }, 3500);
-setInterval(() => { if (me) loadIslam(false); }, 1800000);
-
-/* শহর, GPS, সতর্কবার্তা */
-{
-const sel = $("isCitySel");
-Object.keys(ISL_CITIES).forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
-const o2 = document.createElement("option"); o2.value = "__gps"; o2.textContent = "📍 আমার অবস্থান"; sel.appendChild(o2);
-sel.value = ISL_CITIES[islLoc.name] ? islLoc.name : "__gps";
-sel.onchange = () => {
-if (sel.value === "__gps") { $("isGps").click(); return; }
-const c = ISL_CITIES[sel.value];
-islLoc = { name: sel.value, lat: c[0], lon: c[1] };
-store.set("islLoc", JSON.stringify(islLoc));
-loadIslam(true); qUpdate();
-};
-$("isGps").onclick = () => {
-if (!navigator.geolocation) { alert("এই ফোনে লোকেশন পাওয়া যাচ্ছে না"); return; }
-navigator.geolocation.getCurrentPosition((p) => {
-islLoc = { name: "আমার অবস্থান", lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) };
-store.set("islLoc", JSON.stringify(islLoc));
-sel.value = "__gps";
-loadIslam(true); qUpdate();
-}, () => { alert("লোকেশনের অনুমতি দিন, অথবা নিচের তালিকা থেকে শহর বাছুন"); sel.value = ISL_CITIES[islLoc.name] ? islLoc.name : "ঢাকা"; }, { timeout: 15000 });
-};
-const al = $("isAlert");
-al.checked = store.get("islAlert") === "1";
-al.onchange = async () => {
-store.set("islAlert", al.checked ? "1" : "0");
-if (al.checked && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch (e) {} }
-};
-}
-const islFired = {};
-function islToast(t) { const d = document.createElement("div"); d.className = "islt"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 6000); }
-setInterval(async () => {
-if (!me || !islData || store.get("islAlert") !== "1") return;
-const now = new Date();
-for (const p of PRAYERS) {
-if (p[0] === "sunrise") continue;
-const d = ptDate(islData.timings[p[2]]), k = dayKey() + p[0];
-if (now - d >= 0 && now - d < 60000 && !islFired[k]) {
-islFired[k] = true;
-const msg = "🕌 " + p[1] + " নামাজের ওয়াক্ত হয়েছে";
-islToast(msg);
-try { beep(); } catch (e) {}
-try {
-if (notifOk()) { const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration()); if (reg) reg.showNotification(msg, { tag: "isl-" + p[0], icon: "icon-192.png", badge: "icon-192.png" }); }
-} catch (e) {}
-}
-}
-}, 15000);
-
-/* কিবলা */
-function qiblaBearing(lat, lon) {
-const f1 = lat * Math.PI / 180, f2 = 21.4225 * Math.PI / 180, dl = (39.8262 - lon) * Math.PI / 180;
-const y = Math.sin(dl) * Math.cos(f2), x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
-return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-}
-let qHeading = null, qOn = false;
-function qUpdate() {
-const q = qiblaBearing(islLoc.lat, islLoc.lon);
-$("qBear").textContent = "কিবলা: উত্তর থেকে " + bnNum(Math.round(q)) + "° (ঘড়ির কাঁটার দিকে)";
-$("qArrow").style.transform = "rotate(" + (qHeading == null ? q : q - qHeading) + "deg)";
-}
-$("qBtn").onclick = async () => {
-try { if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== "granted") return; } } catch (e) {}
-if (qOn) return;
-qOn = true;
-const h = (e) => {
-let hd = null;
-if (e.webkitCompassHeading != null) hd = e.webkitCompassHeading;
-else if (e.absolute && e.alpha != null) hd = (360 - e.alpha) % 360;
-if (hd != null) { qHeading = hd; qUpdate(); }
-};
-window.addEventListener("deviceorientationabsolute", h, true);
-window.addEventListener("deviceorientation", h, true);
-$("qBtn").textContent = "কম্পাস চালু আছে";
-};
-qUpdate();
-
-/* তাসবিহ */
-let tsCount = parseInt(store.get("tasbih") || "0", 10) || 0;
-$("tsBtn").textContent = bnNum(tsCount);
-$("tsBtn").onclick = () => {
-tsCount++;
-store.set("tasbih", String(tsCount));
-$("tsBtn").textContent = bnNum(tsCount);
-try { navigator.vibrate && navigator.vibrate(tsCount % 33 === 0 ? [60, 40, 60] : 15); } catch (e) {}
-};
-$("tsReset").onclick = () => { if (!tsCount || confirm("তাসবিহ ০ করবেন?")) { tsCount = 0; store.set("tasbih", "0"); $("tsBtn").textContent = bnNum(0); } };
-
-/* আজকের আয়াত */
-async function loadVerse() {
-const box = $("isVerse");
-const dk = Math.floor(Date.now() / 86400000);
-let v = readJson("islVerse", null);
-if (!v || v.day !== dk) {
-try {
-const n = ((dk * 97) % 6236) + 1;
-const j = await (await fetch("https://api.alquran.cloud/v1/ayah/" + n + "/editions/quran-uthmani,bn.bengali")).json();
-const a = j.data[0], b = j.data[1];
-v = { day: dk, ar: a.text, bn: b.text, sur: a.surah.name, surEn: a.surah.englishName, no: a.numberInSurah };
-store.set("islVerse", JSON.stringify(v));
-} catch (e) { v = null; }
-}
-if (!v) { box.innerHTML = "<h4>📖 আজকের আয়াত</h4><div class=\"empty\">আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>"; return; }
-box.innerHTML = "<h4>📖 আজকের আয়াত</h4>";
-const ar = document.createElement("div"); ar.className = "aar"; ar.textContent = v.ar;
-const bn = document.createElement("div"); bn.className = "abn"; bn.textContent = v.bn;
-const ref = document.createElement("div"); ref.style.cssText = "font-size:13px;opacity:.7;margin-top:6px"; ref.textContent = "— সূরা " + v.surEn + ", আয়াত " + bnNum(v.no);
-const sh = document.createElement("button"); sh.className = "islbtn ghost"; sh.style.marginTop = "10px"; sh.textContent = "↪ চ্যাটে শেয়ার করুন";
-sh.onclick = () => openFwd({ text: "📖 " + v.ar + "\n\n" + v.bn + "\n— সূরা " + v.surEn + ", আয়াত " + v.no, _plain: true });
-box.append(ar, bn, ref, sh);
-}
-
-/* কুরআন */
-let isView = "main";
-function isShow(v) {
-isView = v;
-$("isMain").classList.toggle("hidden", v !== "main");
-$("isQList").classList.toggle("hidden", v !== "list");
-$("isSurah").classList.toggle("hidden", v !== "surah");
-$("islTitle").textContent = v === "main" ? "🕌 ইসলামিক" : "📖 কুরআন";
-$("islBody").scrollTop = 0;
-}
-async function openQuranList() {
-isShow("list");
-const box = $("isQListBox");
-let list = readJson("isSurahs", null);
-if (!list) {
-box.innerHTML = '<div class="empty">⏳ লোড হচ্ছে…</div>';
-try { const j = await (await fetch("https://api.alquran.cloud/v1/surah")).json(); list = j.data.map((x) => ({ n: x.number, ar: x.name, en: x.englishName, c: x.numberOfAyahs })); store.set("isSurahs", JSON.stringify(list)); }
-catch (e) { box.innerHTML = '<div class="empty">আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>'; return; }
-}
-box.innerHTML = "";
-list.forEach((x) => {
-const r = document.createElement("div");
-r.className = "srow";
-const nn = document.createElement("div"); nn.className = "sn"; nn.textContent = bnNum(x.n);
-const mid = document.createElement("div");
-const t = document.createElement("div"); t.style.fontWeight = "600"; t.textContent = x.en;
-const c = document.createElement("div"); c.style.cssText = "font-size:12px;opacity:.65"; c.textContent = bnNum(x.c) + " আয়াত";
-mid.append(t, c);
-const ar = document.createElement("div"); ar.className = "sa"; ar.textContent = x.ar;
-r.append(nn, mid, ar);
-r.onclick = () => openSurah(x);
-box.appendChild(r);
-});
-}
-async function openSurah(x) {
-isShow("surah");
-const box = $("isSurahBox");
-box.innerHTML = '<div class="empty">⏳ লোড হচ্ছে…</div>';
-try {
-const j = await (await fetch("https://api.alquran.cloud/v1/surah/" + x.n + "/editions/quran-uthmani,bn.bengali")).json();
-const A = j.data[0].ayahs, B = j.data[1].ayahs;
-box.innerHTML = "";
-const h = document.createElement("h4"); h.style.cssText = "text-align:center;font-size:18px"; h.textContent = "সূরা " + x.en + " · " + x.ar;
-box.appendChild(h);
-A.forEach((a, i) => {
-const w = document.createElement("div"); w.className = "ayr";
-const no = document.createElement("span"); no.className = "ayn"; no.textContent = bnNum(a.numberInSurah);
-const ar = document.createElement("div"); ar.className = "aar"; ar.textContent = a.text;
-const bn = document.createElement("div"); bn.className = "abn"; bn.textContent = B[i] ? B[i].text : "";
-w.append(no, ar, bn);
-box.appendChild(w);
-});
-} catch (e) { box.innerHTML = '<div class="empty">আনা যায়নি। ইন্টারনেট দেখে আবার খুলুন।</div>'; }
-}
-$("isQuran").onclick = openQuranList;
-function islamBack() {
-if (isView === "surah") { isShow("list"); return; }
-if (isView === "list") { isShow("main"); return; }
-$("islamPage").classList.add("hidden");
-}
-$("islBack").onclick = islamBack;
-function openIslam() {
-isShow("main");
-$("islamPage").classList.remove("hidden");
-renderIslam();
-loadIslam(false);
-loadVerse();
-qUpdate();
-}
-$("hmIslam").onclick = () => { closeHome(); openIslam(); };
-
-/* ---------- কল হিস্ট্রি ---------- */
-$("hmCalls").onclick = async () => {
-closeHome();
-const box = $("callsList");
-box.innerHTML = '<div class="empty">⏳ লোড হচ্ছে…</div>';
-$("callsSheet").classList.remove("hidden");
-const blocked = (usersMap[me.uid] && usersMap[me.uid].blocked) || [];
-const peers = Object.keys(usersMap).filter((uid) => uid !== me.uid && !blocked.includes(uid));
-const all = [];
-await Promise.all(peers.map(async (uid) => {
-const cid = [me.uid, uid].sort().join("_");
-try {
-const snap = await getDocs(query(collection(db, "chats", cid, "messages"), orderBy("time", "desc"), limit(40)));
-snap.forEach((d) => {
-const m = d.data(), cm = callMark(m);
-if (cm) all.push({ uid, cid, type: cm.type, st: cm.st, mine: m.senderId === me.uid, t: m.time && m.time.toMillis ? m.time.toMillis() : Date.now() });
-});
-} catch (e) {}
-}));
-all.sort((a, b) => b.t - a.t);
-box.innerHTML = "";
-if (!all.length) { box.innerHTML = '<div class="empty">কোনো কল হিস্ট্রি নেই</div>'; return; }
-all.slice(0, 60).forEach((c) => {
-const u = usersMap[c.uid] || {};
-const row = document.createElement("div");
-row.className = "row";
-const av = document.createElement("div");
-av.className = "avatar";
-setAvatar(av, u.name, u.photo);
-const info = document.createElement("div");
-info.className = "info";
-const n = document.createElement("div");
-n.className = "name";
-n.textContent = u.name || "নামহীন";
-const sub = document.createElement("div");
-sub.className = "mail";
-const missed = !c.mine && c.st === "missed";
-if (missed) sub.classList.add("miss");
-const kind = c.type === "video" ? "ভিডিও কল" : "ফোন কল";
-const dir = c.mine ? (c.st === "missed" ? "আউটগোয়িং, ধরেনি" : "আউটগোয়িং") : (c.st === "missed" ? "মিস কল" : "ইনকামিং");
-const dt = new Date(c.t);
-sub.textContent = (c.type === "video" ? "📹 " : "📞 ") + kind + " · " + dir + " · " + fmtTime(dt) + " " + (dt.toDateString() === new Date().toDateString() ? "" : tm(dt));
-info.append(n, sub);
-row.append(av, info);
-row.onclick = () => { $("callsSheet").classList.add("hidden"); openChat(c.cid, u.name || "নামহীন", false); };
-box.appendChild(row);
-});
-};
-
 /* ---------- ইমোজি, GIF, স্টিকার ---------- */
 const EMOJIS = ("😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😗 😋 😛 😜 🤪 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👻 💀 👽 🤖 💩 " +
 "👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐 👋 🤝 🙏 👏 🙌 💪 🤲 ✍️ 💅 " +
@@ -3685,7 +3124,7 @@ deferredInstall = null;
 $("shInstall").classList.add("hidden");
 };
 
-["groupSheet", "gifSheet", "gameSheet", "shareSheet", "backupSheet"].forEach((id) => {
+["groupSheet", "gifSheet", "gameSheet", "shareSheet", "backupSheet", "fwdSheet", "mediaSheet", "starSheet", "callsSheet"].forEach((id) => {
 $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).classList.add("hidden"); });
 });
 
@@ -3782,9 +3221,8 @@ const notifOk = () => notifOn && "Notification" in window && Notification.permis
 async function notifyMsg(id, m) {
 if (!me) return;
 if (((usersMap[me.uid] && usersMap[me.uid].blocked) || []).includes(m.senderId)) return;
-if (archivedIds().includes(id)) return;
-if (mutedIds().includes(id)) return;
-if (document.visibilityState === "visible") { if (chatId !== id) beep(); return; }
+if (archivedIds().includes(id) || mutedIds().includes(id)) return;
+if (document.visibilityState === "visible") { if (chatId !== id && !mutedIds().includes(id)) beep(); return; }
 if (!notifOk()) return;
 const g = groupsCache.find((x) => x.id === id);
 const title = g ? (g.name || "গ্রুপ") : nameOf(id.split("_").find((u) => u !== me.uid));
@@ -3849,7 +3287,7 @@ const snap = await getDocs(query(collection(db, "chats", id, "messages"), orderB
 const msgs = snap.docs.map((d) => {
 const m = d.data(), t = m.time && m.time.toDate ? m.time.toDate() : null;
 const o = { id: d.id, from: m.senderId, fromName: nameOf(m.senderId), time: t ? t.toISOString() : null };
-["text", "image", "video", "audio", "file", "fname", "gif", "game", "reply", "reactions"].forEach((k) => { if (m[k] !== undefined && m[k] !== "") o[k] = m[k]; });
+["text", "image", "video", "audio", "file", "fname", "gif", "game", "edited", "fwd", "reply", "reactions"].forEach((k) => { if (m[k] !== undefined && m[k] !== "") o[k] = m[k]; });
 return o;
 });
 chats.push({ id, name: chatLabel(id), isGroup: groupsCache.some((x) => x.id === id), messages: msgs });
@@ -3885,6 +3323,210 @@ $("backupSheet").classList.remove("hidden");
 };
 $("bkTxt").onclick = () => runBackup("txt");
 $("bkJson").onclick = () => runBackup("json");
+
+/* ---------- পিন, মিউট ---------- */
+function updMenuLabels() {
+if (!chatId) return;
+$("archiveLabel").textContent = archivedIds().includes(chatId) ? "📤 আর্কাইভ থেকে ফেরান" : "📦 আর্কাইভ করুন";
+$("pinLabel").textContent = pinnedIds().includes(chatId) ? "📌 পিন খুলুন" : "📌 পিন করুন";
+$("muteLabel").textContent = mutedIds().includes(chatId) ? "🔔 আনমিউট করুন" : "🔕 মিউট করুন";
+}
+async function toggleList(field, id) {
+const on = (((usersMap[me.uid] || {})[field]) || []).includes(id);
+try { await setDoc(doc(db, "users", me.uid), { [field]: on ? arrayRemove(id) : arrayUnion(id) }, { merge: true }); }
+catch (e) { alert("করা যায়নি: " + (e.code || e.message)); }
+}
+$("mPin").onclick = () => { $("chatMenu").classList.add("hidden"); toggleList("pinned", chatId); };
+$("mMute").onclick = () => { $("chatMenu").classList.add("hidden"); toggleList("muted", chatId); };
+
+/* ---------- মেসেজ অ্যাকশন: ফরওয়ার্ড, স্টার, এডিট, কপি ---------- */
+function pickerAction(act, pm) {
+const m = pm.m;
+if (!m) return;
+if (act === "copy") {
+const t = m.text || "";
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(() => {});
+} else if (act === "edit") startEdit(pm.id, m);
+else if (act === "star") toggleStar(pm.id, m);
+else if (act === "fwd") openForward(m);
+else if (act === "delall") delForAll(pm.id);
+else if (act === "delme") delForMe(pm.id);
+}
+const localHid = new Set();
+async function delForAll(id) {
+if (!(await askConfirm("এই মেসেজটি সবার জন্য মুছে ফেলবেন?", "সবার জন্য মুছুন", true))) return;
+try {
+await deleteDoc(doc(db, "chats", chatId, "messages", id));
+} catch (e) {
+alert("মোছা যায়নি: " + (e.code || e.message));
+}
+}
+async function delForMe(id) {
+const key = chatId + "|" + id;
+localHid.add(key);
+renderMsgs(false);
+try {
+await setDoc(doc(db, "users", me.uid), { hidMsgs: arrayUnion(key) }, { merge: true });
+} catch (e) {
+localHid.delete(key);
+renderMsgs(false);
+alert("মোছা যায়নি: " + (e.code || e.message));
+}
+}
+function startEdit(id, m) {
+clearReply();
+editing = { id, chat: chatId };
+$("rbName").textContent = "✏️ মেসেজ এডিট";
+$("rbText").textContent = m.text || "";
+$("replyBar").classList.remove("hidden");
+$("text").value = m.text || "";
+updateSendBtn();
+$("text").focus();
+}
+async function toggleStar(id, m) {
+const cur = starsList().find((x) => x.c === chatId && x.i === id);
+const ref = doc(db, "users", me.uid);
+try {
+if (cur) await setDoc(ref, { stars: arrayRemove(cur) }, { merge: true });
+else await setDoc(ref, { stars: arrayUnion({ c: chatId, i: id, t: previewText(m).slice(0, 120), s: m.senderId === me.uid ? "আপনি" : nameOf(m.senderId), ts: tsOf(m) }) }, { merge: true });
+} catch (e) { alert("স্টার দেওয়া যায়নি: " + (e.code || e.message)); }
+}
+const openAnyChat = (cid) => {
+const g = groupsCache.find((x) => x.id === cid);
+openChat(cid, chatLabel(cid), !!g);
+};
+function listRow(title, sub, cls, onclick) {
+const row = document.createElement("div");
+row.className = "item " + (cls || "");
+const sp = document.createElement("span");
+sp.style.minWidth = "0";
+const b = document.createElement("b");
+b.textContent = title;
+sp.appendChild(b);
+if (sub) { const br = document.createElement("br"); const sm = document.createElement("small"); sm.textContent = sub; sp.append(br, sm); }
+row.appendChild(sp);
+row.onclick = onclick;
+return row;
+}
+function openStars() {
+const box = $("starList");
+box.innerHTML = "";
+const arr = starsList().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+if (!arr.length) box.innerHTML = '<div class="empty">কোনো মেসেজে স্টার দেওয়া নেই। মেসেজ চাপলে "⭐ স্টার" বাটন পাবেন</div>';
+arr.forEach((x) => {
+box.appendChild(listRow(x.s + " · " + chatLabel(x.c), x.t || "", "", () => { $("starSheet").classList.add("hidden"); pendingJump = x.i; openAnyChat(x.c); }));
+});
+$("starSheet").classList.remove("hidden");
+}
+$("hmStar").onclick = () => { closeHome(); openStars(); };
+
+/* ---------- ফরওয়ার্ড ---------- */
+let fwdMsg = null;
+function openForward(m) {
+if (m.game || callMark(m)) { alert("এই ধরনের মেসেজ ফরওয়ার্ড করা যায় না"); return; }
+fwdMsg = m;
+const box = $("fwdList");
+box.innerHTML = "";
+groupsCache.forEach((g) => box.appendChild(listRow("👥 " + (g.name || "গ্রুপ"), "", "", () => doForward(g.id, null))));
+Object.keys(usersMap).filter((u) => u !== me.uid).forEach((u) => {
+const cid = [me.uid, u].sort().join("_");
+box.appendChild(listRow(nameOf(u), "", "", () => doForward(cid, u)));
+});
+$("fwdSheet").classList.remove("hidden");
+}
+async function doForward(cid, uid) {
+if (uid) {
+const mineB = (usersMap[me.uid] && usersMap[me.uid].blocked) || [];
+const peerB = (usersMap[uid] && usersMap[uid].blocked) || [];
+if (mineB.includes(uid)) { alert("আপনি এই ব্যবহারকারীকে ব্লক করেছেন"); return; }
+if (peerB.includes(me.uid)) { alert("মেসেজ পাঠানো যাচ্ছে না"); return; }
+}
+const o = { text: "", senderId: me.uid, time: serverTimestamp(), fwd: true };
+["text", "image", "video", "audio", "file", "fname", "gif"].forEach((k) => { if (fwdMsg[k]) o[k] = fwdMsg[k]; });
+$("fwdSheet").classList.add("hidden");
+try {
+await addDoc(collection(db, "chats", cid, "messages"), o);
+openAnyChat(cid);
+} catch (e) { alert("ফরওয়ার্ড হয়নি: " + (e.code || e.message)); }
+}
+
+/* ---------- মিডিয়া গ্যালারি ---------- */
+$("mMedia").onclick = () => {
+$("chatMenu").classList.add("hidden");
+const body = $("mediaBody");
+body.innerHTML = "";
+const items = lastDocs.map((d) => d.data());
+const pics = items.filter((m) => m.image || (m.gif && /^https:\/\/media\d*\.giphy\.com\//.test(m.gif)));
+const vids = items.filter((m) => m.video);
+const files = items.filter((m) => m.file);
+if (!pics.length && !vids.length && !files.length) body.innerHTML = '<div class="empty">এই চ্যাটে কোনো ছবি, ভিডিও বা ফাইল নেই</div>';
+if (pics.length || vids.length) {
+const grid = document.createElement("div");
+grid.className = "mgrid";
+pics.slice().reverse().forEach((m) => {
+const im = document.createElement("img");
+im.src = m.image || m.gif; im.loading = "lazy"; im.alt = "";
+im.onclick = () => { $("lbimg").src = m.image || m.gif; $("lightbox").classList.remove("hidden"); };
+grid.appendChild(im);
+});
+vids.slice().reverse().forEach((m) => {
+const v = document.createElement("video");
+v.src = m.video; v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
+grid.appendChild(v);
+});
+body.appendChild(grid);
+}
+if (files.length) {
+const h = document.createElement("div");
+h.className = "sec";
+h.textContent = "ফাইল";
+body.appendChild(h);
+files.slice().reverse().forEach((m) => {
+const a = document.createElement("a");
+a.className = "item";
+a.href = m.file; a.target = "_blank"; a.rel = "noopener";
+a.style.cssText = "color:inherit;text-decoration:none;word-break:break-all";
+a.textContent = "📄 " + (m.fname || "ফাইল");
+body.appendChild(a);
+});
+}
+$("mediaSheet").classList.remove("hidden");
+};
+
+/* ---------- কল হিস্ট্রি ---------- */
+let callTab = "all", callItems = [];
+function renderCalls() {
+$("ctAll").classList.toggle("on", callTab === "all");
+$("ctMiss").classList.toggle("on", callTab === "miss");
+const box = $("callList");
+box.innerHTML = "";
+const arr = callItems.filter((x) => callTab === "all" || x.cm.st === "missed");
+if (!arr.length) box.innerHTML = '<div class="empty">' + (callTab === "miss" ? "কোনো মিস কল নেই" : "এখনও কোনো কল নেই") + "</div>";
+arr.forEach((x) => {
+const out = x.senderId === me.uid;
+const d = x.time && x.time.toDate ? x.time.toDate() : null;
+const kind = x.cm.type === "video" ? "ভিডিও কল" : "ফোন কল";
+const dir = out ? "↗ আপনি করেছেন" : "↙ এসেছে";
+const st = x.cm.st === "missed" ? (out ? " · ধরেনি" : " · মিস") : "";
+const row = listRow((x.cm.type === "video" ? "📹 " : "📞 ") + chatLabel(x.cid), kind + " · " + dir + st + (d ? " · " + timeLabel(d) : ""), "crow" + (x.cm.st === "missed" && !out ? " miss" : ""), () => { $("callsSheet").classList.add("hidden"); openAnyChat(x.cid); });
+box.appendChild(row);
+});
+}
+async function openCalls() {
+callTab = "all";
+$("callList").innerHTML = '<div class="empty">⏳ লোড হচ্ছে...</div>';
+$("callsSheet").classList.remove("hidden");
+const ids = groupsCache.map((g) => g.id).concat(Object.keys(usersMap).filter((u) => u !== me.uid).map((u) => [me.uid, u].sort().join("_")));
+const marks = ["[[call:video:missed]]", "[[call:video:ended]]", "[[call:audio:missed]]", "[[call:audio:ended]]"];
+try {
+const res = await Promise.all(ids.map((cid) => getDocs(query(collection(db, "chats", cid, "messages"), where("text", "in", marks))).then((sn) => sn.docs.map((d) => ({ ...d.data(), cid }))).catch(() => [])));
+callItems = [].concat(...res).map((x) => ({ ...x, cm: callMark(x) })).filter((x) => x.cm).sort((a, b) => tsOf(b) - tsOf(a));
+renderCalls();
+} catch (e) { $("callList").innerHTML = '<div class="empty">লোড করা যায়নি</div>'; }
+}
+$("ctAll").onclick = () => { callTab = "all"; renderCalls(); };
+$("ctMiss").onclick = () => { callTab = "miss"; renderCalls(); };
+$("hmCalls").onclick = () => { closeHome(); openCalls(); };
 
 /* ---------- ভাষা (বাংলা / English) ---------- */
 const lang = store.get("lang") === "en" ? "en" : "bn";
@@ -3925,7 +3567,11 @@ const EN = {
 "নোটিফিকেশন (সিস্টেম)": "Notifications (system)", "এই চ্যাটের ব্যাকআপ": "Back up this chat", "সব চ্যাটের ব্যাকআপ": "Back up all chats",
 "চ্যাট ব্যাকআপ": "Chat backup", "পড়ার মতো টেক্সট ফাইল": "Readable text file", "পুরো ব্যাকআপ": "Full backup", "ছবিসহ": "with images",
 "ব্যাকআপ হয়নি": "Backup failed", "ব্যাকআপ করার মতো চ্যাট নেই": "No chats to back up", "আপনি আর এই গ্রুপে নেই": "You are no longer in this group",
-"লোড হচ্ছে": "Loading", "নতুন আপডেট এসেছে": "New update available", "আপডেট করুন": "Update"
+"লোড হচ্ছে": "Loading", "নতুন আপডেট এসেছে": "New update available", "আপডেট করুন": "Update", "পিন করুন": "Pin chat", "পিন খুলুন": "Unpin chat", "মিউট করুন": "Mute", "আনমিউট করুন": "Unmute",
+"ছবি, ভিডিও ও ফাইল": "Photos, videos & files", "কল হিস্ট্রি": "Call history", "মিস কল": "Missed calls", "তারকা চিহ্নিত মেসেজ": "Starred messages",
+"স্টার সরান": "Unstar", "স্টার": "Star", "ফরওয়ার্ড করা": "Forwarded", "ফরওয়ার্ড": "Forward", "এডিটেড": "edited", "এডিট": "Edit", "কপি": "Copy",
+"কার কাছে পাঠাবেন?": "Send to whom?", "মেসেজ এডিট": "Edit message", "এখনও কোনো কল নেই": "No calls yet", "কোনো মিস কল নেই": "No missed calls",
+"আপনি করেছেন": "You called", "এসেছে": "Incoming", "ধরেনি": "No answer"
 };
 Object.assign(EN, { "বাতিল": "Cancel", "মুছুন": "Delete", "ঠিক আছে": "OK", "ছাড়ুন": "Leave" });
 window.askConfirm = (msg, okLabel, danger) => new Promise((res) => {
