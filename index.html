@@ -1929,7 +1929,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-22-e";
+const APP_VERSION = "2026-12-22-f";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -3834,74 +3834,6 @@ makeRow = function (it) {
   const av = !it.isGroup && row.querySelector(".avatar");
   if (av) av.addEventListener("click", (e) => { e.stopPropagation(); showProfile(it.uid); });
   return row;
-};
-}
-
-/* ========== নতুন: স্টোরিতে রিঅ্যাকশন ও রিপ্লাই ========== */
-{
-const css = document.createElement("style");
-css.textContent = "#srBar{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.45)}" +
-  "#srBar .e{display:flex;justify-content:space-around}#srBar .e button{background:none;border:0;font-size:28px}" +
-  "#srBar .r{display:flex;gap:8px;margin-top:6px}#srBar input{flex:1;min-width:0;border:1px solid #888;border-radius:22px;padding:10px 14px;background:#111;color:#fff;font-size:16px}" +
-  "#srBar .r button{border:0;border-radius:22px;padding:0 16px;background:var(--accent);color:#fff;font-size:15px}" +
-  ".srFly{position:fixed;left:50%;bottom:120px;font-size:64px;z-index:70;pointer-events:none;transition:all 1s ease-out}";
-document.head.appendChild(css);
-
-const bar = document.createElement("div"); bar.id = "srBar"; bar.className = "hidden";
-const emos = document.createElement("div"); emos.className = "e";
-const row = document.createElement("div"); row.className = "r";
-const input = document.createElement("input"); input.placeholder = "রিপ্লাই লিখুন..."; input.maxLength = 500;
-const sendB = document.createElement("button"); sendB.type = "button"; sendB.textContent = "পাঠান";
-row.append(input, sendB); bar.append(emos, row); $("storyView").appendChild(bar);
-["click", "pointerdown", "pointerup", "touchstart", "touchend"].forEach((t) => bar.addEventListener(t, (e) => e.stopPropagation()));
-
-const current = () => sv && sv.list[sv.i];
-const sendTo = async (uid, text) => {
-  const blocked = ((usersMap[me.uid] && usersMap[me.uid].blocked) || []).includes(uid) || ((usersMap[uid] && usersMap[uid].blocked) || []).includes(me.uid);
-  if (blocked) { alert("পাঠানো যাবে না"); return false; }
-  try {
-    await addDoc(collection(db, "chats", [me.uid, uid].sort().join("_"), "messages"), { text, senderId: me.uid, time: serverTimestamp() });
-    return true;
-  } catch (e) { alert("পাঠানো যায়নি: " + (e.code || e.message)); return false; }
-};
-
-["❤️", "😂", "😮", "😢", "😡", "👍"].forEach((em) => {
-  const b = document.createElement("button"); b.type = "button"; b.textContent = em;
-  b.onclick = () => {
-    const s = current(); if (!s) return;
-    const f = document.createElement("div"); f.className = "srFly"; f.textContent = em; document.body.appendChild(f);
-    requestAnimationFrame(() => requestAnimationFrame(() => { f.style.bottom = "60%"; f.style.opacity = "0"; }));
-    setTimeout(() => f.remove(), 1100);
-    sendTo(s.uid, "স্টোরিতে রিঅ্যাকশন: " + em);
-  };
-  emos.appendChild(b);
-});
-
-/* লেখার সময় স্টোরি থেমে থাকবে */
-input.addEventListener("focus", () => {
-  clearStoryTimer();
-  const v = $("svBody").querySelector("video"); if (v) v.pause();
-  const fill = $("svBars").children[sv.i] && $("svBars").children[sv.i].firstChild;
-  if (fill) { const w = getComputedStyle(fill).width; fill.style.transition = "none"; fill.style.width = w; }
-});
-input.addEventListener("blur", () => { if (sv && !input.value.trim()) playStory(); });
-sendB.addEventListener("pointerdown", (e) => e.preventDefault());
-const reply = async () => {
-  const s = current(), text = input.value.trim();
-  if (!s || !text) return;
-  input.value = "";
-  const ok = await sendTo(s.uid, "স্টোরির রিপ্লাই: " + text);
-  if (!ok) input.value = text; else input.blur();
-};
-sendB.onclick = reply;
-input.addEventListener("keydown", (e) => { if (e.key === "Enter") reply(); });
-
-const oldPlay = playStory;
-playStory = function () {
-  oldPlay();
-  const s = current(); if (!s) return;
-  if (bar.dataset.sid !== s.id) { input.value = ""; bar.dataset.sid = s.id; }
-  bar.classList.toggle("hidden", s.uid === me.uid);
 };
 }
 </script>
