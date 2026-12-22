@@ -353,6 +353,20 @@ body.dark #picker .pkact button.pkdel { color: #ef5350; }
 <script>try { if (localStorage.getItem('lockOn') === '1' && localStorage.getItem('lockCred')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 
 <!-- লগইন -->
+<div id="bootBox" style="position:fixed;inset:0;z-index:5;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center">
+<div id="bootMsg">লোড হচ্ছে...</div>
+<button type="button" onclick="location.reload()" style="padding:10px 24px;font-size:16px">আবার চেষ্টা করুন</button>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("bootBox"), msg = document.getElementById("bootMsg"), errs = [];
+  function ready() { return ["auth", "list", "chat"].some(function (id) { var e = document.getElementById(id); return e && !e.classList.contains("hidden"); }); }
+  var t = setInterval(function () { if (ready()) { box.remove(); clearInterval(t); } }, 100);
+  addEventListener("error", function (e) { errs.push(e.message || ("লোড হয়নি: " + ((e.target && (e.target.src || e.target.href)) || "script"))); }, true);
+  addEventListener("unhandledrejection", function (e) { errs.push(String(e.reason)); });
+  setTimeout(function () { if (!ready()) msg.textContent = "অ্যাপ লোড হচ্ছে না। ইন্টারনেট দেখুন। " + errs.join(" | "); }, 8000);
+})();
+</script>
 <div id="auth" class="screen hidden">
 <h1>MyChat</h1>
 <p class="sub" id="authSub">আপনার অ্যাকাউন্টে লগইন করুন</p>
@@ -1929,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-22-f";
+const APP_VERSION = "2026-12-22-g";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
