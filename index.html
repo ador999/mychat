@@ -3114,20 +3114,39 @@ st.classList.remove("hidden");
 st.textContent = "🕌 " + hijriText() + " · " + np.name + " " + fmt12(np.at) + " (" + leftText(np.at - new Date()) + ")";
 }
 $("islStrip").onclick = () => openIslam();
+// মালয়েশিয়ার official (JAKIM) সময়
+async function jakimTimes(lat, lon) {
+const d = new Date();
+const r = await fetch("https://api.waktusolat.app/v2/solat/gps/" + lat + "/" + lon + "?year=" + d.getFullYear() + "&month=" + (d.getMonth() + 1));
+const j = await r.json();
+const t = j.prayers.find((x) => x.day === d.getDate());
+const hm = (sec) => { const x = new Date(sec * 1000); return x.getHours() + ":" + String(x.getMinutes()).padStart(2, "0"); };
+const h = String(t.hijri).split("-");
+return {
+timings: { Fajr: hm(t.fajr), Sunrise: hm(t.syuruk), Dhuhr: hm(t.dhuhr), Asr: hm(t.asr), Maghrib: hm(t.maghrib), Isha: hm(t.isha) },
+hijri: { day: h[2], month: { number: Number(h[1]) }, year: h[0] }
+};
+}
 async function loadIslam(force) {
 if (islLoading) return;
-const key = dayKey() + "|" + islLoc.lat + "," + islLoc.lon;
+const key = dayKey() + "|" + islLoc.lat + "," + islLoc.lon + "|v2";
 const cache = readJson("islCache", null);
 if (!force && cache && cache.key === key) { islData = cache; updateStrip(); return; }
 islLoading = true;
 try {
 const d = new Date();
 const ds = String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear();
-const r = await fetch("https://api.aladhan.com/v1/timings/" + ds + "?latitude=" + islLoc.lat + "&longitude=" + islLoc.lon + "&method=1&school=1");
+const inMY = islLoc.lat > 0.8 && islLoc.lat < 7.5 && islLoc.lon > 99.5 && islLoc.lon < 119.5;
+let my = null;
+if (inMY) { try { my = await jakimTimes(islLoc.lat, islLoc.lon); } catch (e) {} }
+if (my) { islData = { key, timings: my.timings, hijri: my.hijri }; store.set("islCache", JSON.stringify(islData)); }
+else {
+const r = await fetch("https://api.aladhan.com/v1/timings/" + ds + "?latitude=" + islLoc.lat + "&longitude=" + islLoc.lon + (inMY ? "&method=17&school=0" : "&method=1&school=1"));
 const j = await r.json();
 if (j && j.data && j.data.timings) {
-islData = { key, timings: j.data.timings, hijri: j.data.date && j.data.date.hijri };
+islData = { key: inMY ? "" : key, timings: j.data.timings, hijri: j.data.date && j.data.date.hijri };
 store.set("islCache", JSON.stringify(islData));
+}
 }
 } catch (e) {}
 islLoading = false;
