@@ -1943,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-23-a";
+const APP_VERSION = "2026-12-23-d";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -3889,12 +3889,13 @@ const PATH = [];
 const line = (x1, y1, x2, y2) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); for (let i = 0; i <= n; i++) PATH.push([x1 + Math.sign(x2 - x1) * i, y1 + Math.sign(y2 - y1) * i]); };
 line(1,6,5,6); line(6,5,6,0); line(7,0,7,0); line(8,0,8,5); line(9,6,14,6); line(14,7,14,7); line(14,8,9,8); line(8,9,8,14); line(7,14,7,14); line(6,14,6,9); line(5,8,0,8); line(0,7,0,6);
 const SAFE = [0, 8, 13, 21, 26, 34, 39, 47], OFF = [0, 26], COL = ["#d32f2f", "#f9a825"];
-const YARD = [[[2,2],[4,2],[2,4],[4,4]], [[11,11],[13,11],[11,13],[13,13]]];
+const YARD = [[[2,11],[4,11],[2,13],[4,13]], [[11,2],[13,2],[11,4],[13,4]]];   /* 0 = আমি (নীল), 1 = বন্ধু (সবুজ) */
 const pos = (pl, i, p) => {
-  if (p < 0) return YARD[pl][i];
-  if (p <= 50) { const c = PATH[(p + OFF[pl]) % 52]; return [c[0] + .5, c[1] + .5]; }
-  if (p <= 55) return [pl ? 14.5 - (p - 50) : .5 + (p - 50), 7.5];
-  return [pl ? 8.1 : 6.9, 6.6 + i * .6];
+  const seat = pl === Math.max(myNo(), 0) ? 0 : 1;
+  if (p < 0) return YARD[seat][i];
+  if (p <= 50) { const c = PATH[(p + [39, 13][seat]) % 52]; return [c[0] + .5, c[1] + .5]; }
+  if (p <= 55) return [7.5, seat ? .5 + (p - 50) : 14.5 - (p - 50)];
+  return [6.9 + i * .4, seat ? 6.6 : 8.4];
 };
 const R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#555" stroke-width=".03"/>`;
 let h = R(0,0,15,15,"#fdf6e3");
@@ -3974,9 +3975,9 @@ function draw() {
     toks[pl][i].classList.toggle("can", can);
     if (can) svg.appendChild(toks[pl][i]);
   }));
-  const color = mine === 0 ? "🔴" : "🟡";
+  const color = "🔵";
   msg.textContent = S.win >= 0 ? (S.win === mine ? "🏆 আপনি জিতেছেন!" : "😢 আপনি হেরেছেন") :
-    color + (S.turn !== mine ? " বন্ধুর চাল..." : S.rolled ? " ঘুঁটিতে চাপ দিন" : " আপনার চাল, ছক্কায় চাপ দিন");
+    (S.turn !== mine ? "🟢 বন্ধুর চাল..." : color + (S.rolled ? " ঘুঁটিতে চাপ দিন" : " আপনার চাল, ছক্কায় চাপ দিন"));
 }
 
 async function apply(s) {
@@ -3993,7 +3994,7 @@ async function apply(s) {
     if (ev.cut.length) { snd.cut(); if (navigator.vibrate) navigator.vibrate(150); await wait(350); }
     if (s.win >= 0) snd.win(); else if (ev.to === 56) snd.home();
   }
-  busy = false; draw();
+  ui.dataset.seat = Math.max(myNo(), 0); busy = false; draw();
 }
 
 const stop = () => { if (unsub) unsub(); unsub = null; ui.classList.add("hidden"); };
@@ -4023,6 +4024,139 @@ item.innerHTML = "<span>🎲 লুডু খেলুন</span>";
 item.onclick = () => { $("chatMenu").classList.add("hidden"); if (chatId && canSend()) open(); };
 $("mFile").after(item);
 onAuthStateChanged(auth, (u) => { if (!u) stop(); });
+}
+
+/* ========== নতুন: লুডুর সুন্দর ডিজাইন ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#ludo{background:repeating-conic-gradient(#1b4fa8 0 25%,#17459a 0 50%) 0 0/48px 48px;justify-content:center}" +
+  "#ludo svg{border:7px solid #ffc83d;border-radius:14px;box-shadow:0 0 0 3px #a96b00,0 14px 30px #0009}#ludo .top button{background:#0b2a66;border:2px solid #ffc83d}" +
+  "#luMsg{background:#0b2a66;border-radius:20px;padding:8px 18px;font-weight:bold}" +
+  ".luP{display:flex;gap:8px;width:100%;max-width:440px}.luC{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:#0b2a66;border:3px solid #ffffff33}" +
+  ".luC.on{border-color:#4dff6a;box-shadow:0 0 16px #4dff6a;animation:luG .8s infinite alternate}@keyframes luG{to{box-shadow:0 0 4px #4dff6a}}" +
+  ".luC .avatar{width:44px;height:44px;flex:none}.luC b{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}" +
+  "#luDW{background:#0b2a66;border:3px solid #ffc83d;border-radius:20px;padding:18px 28px}" +
+  "#ludo .luT.can circle:first-of-type{animation:luR .6s infinite alternate}@keyframes luR{from{r:.38}to{r:.62}}";
+document.head.appendChild(css);
+
+const ui = $("ludo"), svg = ui.querySelector("svg"), msg = $("luMsg");
+const NS = "http://www.w3.org/2000/svg";
+
+/* বোর্ডে উজ্জ্বল রং ও চকচকে ভাব */
+const bright = { "#d32f2f": "#ff3b3b", "#2e7d32": "#12b357", "#f9a825": "#ffcc00", "#1565c0": "#1e9bff" };
+svg.querySelectorAll("rect,polygon,circle").forEach((e) => { if (!e.closest(".luT") && bright[e.getAttribute("fill")]) e.setAttribute("fill", bright[e.getAttribute("fill")]); });
+
+/* 3D ঘুঁটি */
+const defs = document.createElementNS(NS, "defs");
+defs.innerHTML = [["luR0", "#ff8a80", "#b00020"], ["luR1", "#fff59d", "#e08e00"]].map(([id, a, b]) =>
+  `<radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join("");
+svg.prepend(defs);
+ui.querySelectorAll(".luT").forEach((g, k) => {
+  const f = `url(#luR${k < 4 ? 0 : 1})`, s = 'stroke="#222" stroke-width=".06"';
+  g.innerHTML = '<circle r=".38" cy=".2" fill="#fff" opacity=".75"/><ellipse cy=".3" rx=".4" ry=".15" fill="#0005"/>' +
+    `<path d="M-.36 .26 Q-.34 .1 -.13 0 L-.13 -.22 L.13 -.22 L.13 0 Q.34 .1 .36 .26 Q0 .46 -.36 .26Z" fill="${f}" ${s}/>` +
+    `<circle cy="-.38" r=".27" fill="${f}" ${s}/><circle cx="-.09" cy="-.47" r=".07" fill="#fff"/>`;
+});
+
+/* খেলোয়াড়ের কার্ড */
+const cards = [0, 1].map(() => {
+  const c = document.createElement("div"); c.className = "luC";
+  const av = document.createElement("div"); av.className = "avatar";
+  const name = document.createElement("b"); c.append(av, name);
+  return { c, av, name };
+});
+const slots = cards.map((x, i) => {
+  const row = document.createElement("div"); row.className = "luP";
+  const slot = document.createElement("div"); slot.className = "luSlot";
+  x.c.style.borderLeft = "10px solid " + (i ? "#12b357" : "#1e9bff");
+  row.append(...(i ? [x.c, slot] : [slot, x.c]));
+  if (i) svg.before(row); else svg.after(row);
+  return slot;
+});
+slots[0].appendChild($("luDW"));
+css.textContent += ".luSlot{width:104px;height:100px;flex:none;border-radius:20px;border:3px dashed #ffffff44;display:flex;align-items:center;justify-content:center}#luDW{padding:15px 17px}";
+const paint = (id, a, b) => { const st = defs.querySelectorAll("#" + id + " stop"); st[0].setAttribute("stop-color", a); st[1].setAttribute("stop-color", b); };
+
+let forChat = null;
+const lastSeat = () => Number(ui.dataset.seat || 0);
+const update = () => {
+  if (!me || !chatId || ui.classList.contains("hidden")) return;
+  const other = chatId.split("_").find((u) => u !== me.uid);
+  if (forChat !== chatId) {
+    forChat = chatId;
+    [me.uid, other].forEach((uid, i) => { const u = usersMap[uid] || {}; setAvatar(cards[i].av, u.name || "?", u.photo || null); });
+  }
+  const t = msg.textContent;
+  const k = t.startsWith("🟢") ? 1 : 0;
+  if (t.startsWith("🔵") || k) {
+    const seat = lastSeat(); paint("luR" + seat, "#9fd4ff", "#0057c2"); paint("luR" + (1 - seat), "#a8f5c0", "#00793a");
+    slots[k].appendChild($("luDW"));
+  }
+  [me.uid, other].forEach((uid, i) => {
+    const dot = i ? "🟢 " : "🔵 ";
+    const text = dot + (i === 0 ? "আপনি" : (usersMap[uid] && usersMap[uid].name) || "বন্ধু");
+    if (cards[i].name.textContent !== text) cards[i].name.textContent = text;
+  });
+  const playing = t.startsWith("🔵") || t.startsWith("🟢");
+  if (playing) { const friend = t.includes("বন্ধুর"); cards[0].c.classList.toggle("on", !friend); cards[1].c.classList.toggle("on", friend); }
+  else if (t.startsWith("🏆") || t.startsWith("😢")) cards.forEach((x) => x.c.classList.remove("on"));
+};
+new MutationObserver(update).observe(msg, { childList: true, characterData: true, subtree: true });
+}
+
+/* ========== নতুন: লুডুতে ইমোজি ও শব্দ ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#luE{display:flex;gap:10px;justify-content:center}#ludo svg{flex:none}#ludo #luE button{font-size:28px;padding:6px 12px;background:#0b2a66;border:2px solid #ffc83d}" +
+  ".luF{position:fixed;left:50%;z-index:30;font-size:90px;pointer-events:none;animation:luF 1.6s ease-out forwards}" +
+  "@keyframes luF{0%{transform:translate(-50%,0) scale(.3)}25%{transform:translate(-50%,-20px) scale(1.3) rotate(-12deg)}45%{transform:translate(-50%,-30px) scale(1) rotate(12deg)}100%{transform:translate(-50%,-90px);opacity:0}}";
+document.head.appendChild(css);
+const ui = $("ludo");
+const box = document.createElement("div"); box.id = "luE"; ui.appendChild(box);
+
+let ac = null, unsub = null, last = 0;
+const audio = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); return ac; };
+const note = (f, to, at, dur, type, vol) => {
+  if ($("luS").textContent === "🔇") return;
+  const c = audio(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+};
+const SOUND = {
+  "😡": () => [0, .18, .36].forEach((a) => note(160, 70, a, .16, "sawtooth", .25)),
+  "😆": () => [0, 1, 2, 3, 4, 5].forEach((i) => note(620 - i * 40, 420 - i * 30, i * .12, .09, "triangle", .3)),
+  "😲": () => note(250, 1100, 0, .55, "sine", .35),
+  "👍": () => { note(660, 660, 0, .12, "triangle", .3); note(990, 990, .13, .3, "triangle", .3); }
+};
+const show = (em, mine) => {
+  const f = document.createElement("div"); f.className = "luF"; f.textContent = em;
+  f.style.top = mine ? "62%" : "18%"; ui.appendChild(f);
+  setTimeout(() => f.remove(), 1700);
+  if (SOUND[em]) SOUND[em]();
+};
+Object.keys(SOUND).forEach((em) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = em;
+  b.onclick = () => {
+    if (Date.now() - last < 1500 || !me || !chatId) return;
+    last = Date.now(); audio();
+    updateDoc(doc(db, "ludo", chatId), { emo: { e: em, by: me.uid, id: last } }).catch((e) => alert("পাঠানো যায়নি: " + (e.code || e.message)));
+  };
+  box.appendChild(b);
+});
+
+const listen = () => {
+  const open = !ui.classList.contains("hidden");
+  if (!open) { if (unsub) unsub(); unsub = null; return; }
+  if (unsub || !chatId) return;
+  const seen = new Set(); let first = true;
+  unsub = onSnapshot(doc(db, "ludo", chatId), (snap) => {
+    const x = snap.exists() && snap.data().emo;
+    if (x && !seen.has(x.id)) { seen.add(x.id); if (!first) show(x.e, x.by === me.uid); }
+    first = false;
+  }, () => {});
+};
+new MutationObserver(listen).observe(ui, { attributes: true, attributeFilter: ["class"] });
 }
 </script>
 </body>
