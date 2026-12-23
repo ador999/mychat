@@ -1943,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-22-g";
+const APP_VERSION = "2026-12-23-a";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -3849,6 +3849,180 @@ makeRow = function (it) {
   if (av) av.addEventListener("click", (e) => { e.stopPropagation(); showProfile(it.uid); });
   return row;
 };
+}
+
+/* ========== নতুন: ২ জনের লুডু ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#ludo{position:fixed;inset:0;z-index:25;background:radial-gradient(#245c3f,#0d2418);color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 8px 16px}" +
+  "#ludo.hidden{display:none}#ludo .top{display:flex;width:100%;max-width:440px;justify-content:space-between}#ludo button{border:0;border-radius:18px;padding:8px 14px;background:rgba(255,255,255,.18);color:#fff;font-size:15px}" +
+  "#ludo svg{width:100%;max-width:440px;border:8px solid #8a5a2b;border-radius:12px;box-shadow:0 10px 24px #0008}#luMsg{font-size:17px;text-align:center;min-height:24px}" +
+  ".luT{transition:transform .17s ease-out;cursor:pointer}.luT.can circle:first-of-type{animation:luP .7s infinite alternate}@keyframes luP{to{r:.75;fill:#fff}}" +
+  "#luDW{perspective:400px;padding:14px;cursor:pointer}#luD{width:64px;height:64px;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.3,1.2)}" +
+  "#luD div{position:absolute;inset:0;background:linear-gradient(135deg,#fff,#ddd);border-radius:12px;border:1px solid #bbb;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-sizing:border-box}#luD i{width:11px;height:11px;border-radius:50%;background:#222;place-self:center}";
+document.head.appendChild(css);
+
+const ui = document.createElement("div"); ui.id = "ludo"; ui.className = "hidden";
+ui.innerHTML = '<div class="top"><button type="button" id="luX">← চ্যাট</button><button type="button" id="luS">🔊</button><button type="button" id="luN">নতুন খেলা</button></div><div id="luMsg"></div><svg viewBox="0 0 15 15"></svg><div id="luDW"><div id="luD"></div></div>';
+document.body.appendChild(ui);
+const svg = ui.querySelector("svg"), die = $("luD"), msg = $("luMsg");
+
+/* ---- শব্দ ---- */
+let ac = null, mute = false;
+const tone = (f, at, dur, type = "triangle", vol = .25, to) => {
+  if (!ac || mute) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+};
+const snd = {
+  roll: () => { for (let i = 0; i < 11; i++) tone(180 + Math.random() * 500, i * .07 + Math.random() * .03, .045, "square", .12, 90); },
+  hop: () => tone(520, 0, .09, "sine", .35, 300),
+  cut: () => tone(700, 0, .5, "sawtooth", .2, 80),
+  home: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .2)),
+  win: () => [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * .14, .25, "triangle", .3))
+};
+
+/* ---- বোর্ড ---- */
+const PATH = [];
+const line = (x1, y1, x2, y2) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)); for (let i = 0; i <= n; i++) PATH.push([x1 + Math.sign(x2 - x1) * i, y1 + Math.sign(y2 - y1) * i]); };
+line(1,6,5,6); line(6,5,6,0); line(7,0,7,0); line(8,0,8,5); line(9,6,14,6); line(14,7,14,7); line(14,8,9,8); line(8,9,8,14); line(7,14,7,14); line(6,14,6,9); line(5,8,0,8); line(0,7,0,6);
+const SAFE = [0, 8, 13, 21, 26, 34, 39, 47], OFF = [0, 26], COL = ["#d32f2f", "#f9a825"];
+const YARD = [[[2,2],[4,2],[2,4],[4,4]], [[11,11],[13,11],[11,13],[13,13]]];
+const pos = (pl, i, p) => {
+  if (p < 0) return YARD[pl][i];
+  if (p <= 50) { const c = PATH[(p + OFF[pl]) % 52]; return [c[0] + .5, c[1] + .5]; }
+  if (p <= 55) return [pl ? 14.5 - (p - 50) : .5 + (p - 50), 7.5];
+  return [pl ? 8.1 : 6.9, 6.6 + i * .6];
+};
+const R = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#555" stroke-width=".03"/>`;
+let h = R(0,0,15,15,"#fdf6e3");
+[[0,0,"#d32f2f"],[9,0,"#2e7d32"],[9,9,"#f9a825"],[0,9,"#1565c0"]].forEach(([x, y, c]) => {
+  h += R(x,y,6,6,c) + R(x+1,y+1,4,4,"#fff");
+  [[2,2],[4,2],[2,4],[4,4]].forEach(([a, b]) => h += `<circle cx="${x+a}" cy="${y+b}" r=".65" fill="${c}"/>`);
+});
+PATH.forEach(([x, y], i) => {
+  h += R(x, y, 1, 1, i === 0 ? COL[0] : i === 26 ? COL[1] : i === 13 ? "#2e7d32" : i === 39 ? "#1565c0" : "#fff");
+  if (SAFE.includes(i)) h += `<text x="${x+.5}" y="${y+.8}" font-size=".85" text-anchor="middle" fill="#777">★</text>`;
+});
+for (let i = 1; i <= 5; i++) h += R(i,7,1,1,COL[0]) + R(14-i,7,1,1,COL[1]) + R(7,i,1,1,"#2e7d32") + R(7,14-i,1,1,"#1565c0");
+[["6,6 7.5,7.5 6,9",COL[0]],["6,6 9,6 7.5,7.5","#2e7d32"],["9,6 9,9 7.5,7.5",COL[1]],["6,9 9,9 7.5,7.5","#1565c0"]].forEach(([p, c]) => h += `<polygon points="${p}" fill="${c}"/>`);
+svg.innerHTML = h;
+const toks = [0, 1].map((pl) => [0, 1, 2, 3].map((i) => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "luT");
+  g.innerHTML = `<circle r=".48" fill="#222" opacity=".35" cy=".1"/><circle r=".42" fill="${COL[pl]}" stroke="#fff" stroke-width=".09"/><circle r=".22" fill="${COL[pl]}" stroke="#0006" stroke-width=".06"/><circle r=".08" cx="-.1" cy="-.12" fill="#fff" opacity=".8"/>`;
+  g.onclick = () => move(pl, i);
+  svg.appendChild(g); return g;
+}));
+const put = (pl, i, p) => { const [x, y] = pos(pl, i, p); toks[pl][i].style.transform = `translate(${x}px,${y}px)`; };
+
+/* ---- ছক্কা ---- */
+const PIPS = [[4], [0,8], [0,4,8], [0,2,6,8], [0,2,4,6,8], [0,2,3,5,6,8]];
+const FACE = ["rotateY(0deg)", "rotateY(90deg)", "rotateX(90deg)", "rotateX(-90deg)", "rotateY(-90deg)", "rotateY(180deg)"];
+const SHOW = [[0,0], [0,-90], [-90,0], [90,0], [0,90], [0,180]];
+FACE.forEach((r, f) => {
+  const d = document.createElement("div"); d.style.transform = r + " translateZ(32px)";
+  for (let c = 0; c < 9; c++) { const e = document.createElement(PIPS[f].includes(c) ? "i" : "span"); d.appendChild(e); }
+  die.appendChild(d);
+});
+let spins = 0;
+const showDie = (n, spin) => { if (spin) spins += 2; const [x, y] = SHOW[n - 1]; die.style.transform = `rotateX(${x + spins * 360}deg) rotateY(${y + spins * 360}deg)`; };
+
+/* ---- খেলার নিয়ম ---- */
+let S = null, gid = null, unsub = null, seen = null, busy = false, chain = Promise.resolve();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const T = (s, pl) => s["t" + pl];
+const movable = (s, pl, d) => [0,1,2,3].filter((i) => { const p = T(s, pl)[i]; return p < 0 ? d === 6 : p + d <= 56; });
+const myNo = () => S ? S.p.indexOf(me.uid) : -1;
+const ref = () => doc(db, "ludo", gid);
+const write = async (data) => {
+  busy = true;
+  try { await setDoc(ref(), data); }
+  catch (e) { busy = false; msg.textContent = "চাল যায়নি। Firebase rules দেখুন (" + (e.code || e.message) + ")"; }
+};
+const fresh = (other) => ({ p: [me.uid, other], t0: [-1,-1,-1,-1], t1: [-1,-1,-1,-1], turn: 0, dice: 0, rolled: false, sixes: 0, win: -1, seq: Date.now(), ev: { type: "new" } });
+
+const roll = () => {
+  if (busy || !S || S.win >= 0 || S.rolled || S.turn !== myNo()) return;
+  const pl = S.turn, d = 1 + Math.floor(Math.random() * 6), sixes = d === 6 ? S.sixes + 1 : 0;
+  const can = sixes < 3 && movable(S, pl, d).length > 0;
+  write({ ...S, dice: d, sixes: can ? sixes : 0, rolled: can, turn: can ? pl : 1 - pl, seq: S.seq + 1, ev: { type: "roll", by: pl, skip: !can } });
+};
+const move = (pl, i) => {
+  if (busy || !S || S.win >= 0 || !S.rolled || pl !== S.turn || pl !== myNo() || !movable(S, pl, S.dice).includes(i)) return;
+  const n = { ...S, t0: [...S.t0], t1: [...S.t1], rolled: false, seq: S.seq + 1 };
+  const from = T(n, pl)[i], to = from < 0 ? 0 : from + S.dice, cut = [];
+  T(n, pl)[i] = to;
+  if (to <= 50) {
+    const cell = (to + OFF[pl]) % 52;
+    if (!SAFE.includes(cell)) T(n, 1 - pl).forEach((p, k) => { if (p >= 0 && p <= 50 && (p + OFF[1 - pl]) % 52 === cell) { T(n, 1 - pl)[k] = -1; cut.push(k); } });
+  }
+  if (T(n, pl).every((p) => p === 56)) n.win = pl;
+  const again = S.dice === 6 || cut.length > 0 || to === 56;
+  n.turn = again ? pl : 1 - pl; if (!again) n.sixes = 0;
+  n.ev = { type: "move", by: pl, i, from, to, cut };
+  write(n);
+};
+$("luDW").onclick = roll;
+
+function draw() {
+  const mine = myNo();
+  [0,1].forEach((pl) => [0,1,2,3].forEach((i) => {
+    put(pl, i, T(S, pl)[i]);
+    const can = S.rolled && S.win < 0 && pl === mine && pl === S.turn && movable(S, pl, S.dice).includes(i);
+    toks[pl][i].classList.toggle("can", can);
+    if (can) svg.appendChild(toks[pl][i]);
+  }));
+  const color = mine === 0 ? "🔴" : "🟡";
+  msg.textContent = S.win >= 0 ? (S.win === mine ? "🏆 আপনি জিতেছেন!" : "😢 আপনি হেরেছেন") :
+    color + (S.turn !== mine ? " বন্ধুর চাল..." : S.rolled ? " ঘুঁটিতে চাপ দিন" : " আপনার চাল, ছক্কায় চাপ দিন");
+}
+
+async function apply(s) {
+  const ev = s.ev, live = seen !== null && s.seq !== seen;
+  if (seen === s.seq) return;
+  seen = s.seq; S = s; busy = true;
+  if (live && ev.type === "roll") {
+    showDie(s.dice, true); snd.roll(); await wait(950);
+    if (ev.skip) { msg.textContent = s.dice + " পড়েছে, কোনো চাল নেই"; await wait(900); }
+  } else if (s.dice) showDie(s.dice, false);
+  if (live && ev.type === "move") {
+    svg.appendChild(toks[ev.by][ev.i]);
+    for (let p = ev.from < 0 ? 0 : ev.from + 1; p <= ev.to; p++) { put(ev.by, ev.i, p); snd.hop(); await wait(190); }
+    if (ev.cut.length) { snd.cut(); if (navigator.vibrate) navigator.vibrate(150); await wait(350); }
+    if (s.win >= 0) snd.win(); else if (ev.to === 56) snd.home();
+  }
+  busy = false; draw();
+}
+
+const stop = () => { if (unsub) unsub(); unsub = null; ui.classList.add("hidden"); };
+const open = () => {
+  if (!chatId || !chatId.includes("_")) return alert("লুডু শুধু দুজনের চ্যাটে খেলা যায়");
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  stop(); gid = chatId; S = null; seen = null; busy = false;
+  const other = gid.split("_").find((u) => u !== me.uid);
+  ui.classList.remove("hidden"); msg.textContent = "লোড হচ্ছে...";
+  [0,1].forEach((pl) => [0,1,2,3].forEach((i) => put(pl, i, -1)));
+  unsub = onSnapshot(ref(), (snap) => {
+    if (!snap.exists()) {
+      write(fresh(other));
+      addDoc(collection(db, "chats", gid, "messages"), { text: "🎲 লুডু খেলতে আসুন! ⋮ → লুডু খেলুন", senderId: me.uid, time: serverTimestamp() }).catch(() => {});
+      return;
+    }
+    const data = snap.data();
+    chain = chain.then(() => apply(data));
+  }, (e) => { msg.textContent = "লুডু খুলছে না। Firebase rules যোগ করুন (" + e.code + ")"; });
+};
+$("luX").onclick = stop;
+$("luS").onclick = () => { mute = !mute; $("luS").textContent = mute ? "🔇" : "🔊"; };
+$("luN").onclick = () => { if (S && confirm("এই খেলা বাদ দিয়ে নতুন খেলা শুরু করবেন?")) write(fresh(S.p.find((u) => u !== me.uid))); };
+
+const item = document.createElement("div"); item.className = "item";
+item.innerHTML = "<span>🎲 লুডু খেলুন</span>";
+item.onclick = () => { $("chatMenu").classList.add("hidden"); if (chatId && canSend()) open(); };
+$("mFile").after(item);
+onAuthStateChanged(auth, (u) => { if (!u) stop(); });
 }
 </script>
 </body>
