@@ -364,6 +364,19 @@ body.dark .bubble.me { background: linear-gradient(135deg, var(--accent), var(--
 body.dark .bubble.me .t { color: #fff; }
 body.dark .sring.new { border-color: #9b7bff; }
 body.dark .bar input[type=text], body.dark #searchbar input, body.dark #listSearch { background: rgba(255,255,255,.12); }
+
+/* ---------- নতুন কল স্ক্রিন (2026-12-25-b) ---------- */
+#callUI, #incoming { background: linear-gradient(rgba(12,11,23,.45), rgba(12,11,23,.8)), url("bg.jpg") center / cover #0c0b17; }
+.callbtns button svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto; }
+#callUI .callbtns button { background: rgba(255,255,255,.18); }
+#callUI .callbtns button.off { background: #6d3cf0; }
+#callUI .callbtns #hangBtn, #incoming #inDecline { background: linear-gradient(145deg, #ff5a5f, #d3202f); }
+#incoming #inAccept { background: linear-gradient(145deg, #34d17a, #12914c); }
+#incoming .card { height: 100%; max-height: 100%; border-radius: 0; background: transparent; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 18vh 20px 48px; }
+#incoming h3 { color: #fff; font-size: 22px; }
+#incoming .callbtns { margin-top: auto; gap: 100px; }
+.cavatar { overflow: hidden; background: linear-gradient(145deg, #8a63ff, #5522d6); box-shadow: 0 0 0 16px rgba(155,123,255,.18), 0 0 0 34px rgba(155,123,255,.08); margin-bottom: 44px; }
+.cavatar img { width: 100%; height: 100%; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -557,12 +570,13 @@ try {
 <button id="minBtn" class="ctop">⤡</button>
 <button id="callMenuBtn" class="ctop">⋮</button>
 <div id="callMenu" class="hidden"><div id="cmMirror">🪞 আমার ভিডিও মিরর</div><div id="cmFull">⛶ ফুলস্ক্রিন</div></div>
-<div class="callbtns"><button id="camBtn">🎥</button><button id="muteBtn">🎤</button><button id="flipBtn">🔄</button><button id="hangBtn">📵</button></div>
+<div class="callbtns"><button id="camBtn" aria-label="ক্যামেরা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg></button><button id="muteBtn" aria-label="মিউট"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="volBtn" aria-label="ভলিউম"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/></svg></button><button id="flipBtn" aria-label="ক্যামেরা ঘোরান"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></button><button id="hangBtn" aria-label="কল কাটুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c5-6 13-6 18 0l-3 3-3-2v-3H9v3l-3 2z"/></svg></button></div>
 </div>
 <div id="incoming" class="overlay hidden" style="z-index:35">
 <div class="card" style="text-align:center">
+<div class="cavatar" id="inAv"></div>
 <h3 id="inWho"></h3>
-<div class="callbtns"><button id="inDecline">❌</button><button id="inAccept">✅</button></div>
+<div class="callbtns"><button id="inDecline" aria-label="কাটুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c5-6 13-6 18 0l-3 3-3-2v-3H9v3l-3 2z"/></svg></button><button id="inAccept" aria-label="ধরুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button></div>
 </div>
 </div>
 <div id="storyAdd" class="overlay hidden"><div class="card">
@@ -1880,8 +1894,8 @@ if (pc.connectionState === "failed") hangup();
 };
 $("lv").srcObject = localStream;
 $("lv").classList.toggle("hidden", type !== "video");
-$("muteBtn").textContent = "🎤"; $("muteBtn").classList.remove("off");
-$("camBtn").textContent = "🎥"; $("camBtn").classList.remove("off");
+$("muteBtn").innerHTML = CI.mic; $("muteBtn").classList.remove("off");
+$("camBtn").innerHTML = CI.cam; $("camBtn").classList.remove("off");
 $("camBtn").classList.toggle("hidden", type !== "video");
 $("flipBtn").classList.toggle("hidden", type !== "video");
 facing = "user"; applyMirror();
@@ -1952,17 +1966,29 @@ alert("কল করা যায়নি: " + (e.name || e.code || e.message))
 }
 $("callA").onclick = () => startCall("audio");
 $("callV").onclick = () => startCall("video");
+const CI = {mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', micoff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/></svg>', cam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4"/></svg>', camoff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 11l6-4v10l-6-4M4 3l16 18"/></svg>', vol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/></svg>', low: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg>'};
+/* ভলিউম: পুরো ↔ কম (শুধু কলের আওয়াজ) */
+let volLow = false;
+function applyVol() {
+document.querySelectorAll("#callUI video:not(#lv)").forEach((v) => { v.volume = volLow ? 0.3 : 1; });
+$("volBtn").innerHTML = volLow ? CI.low : CI.vol;
+$("volBtn").classList.toggle("off", volLow);
+}
+$("volBtn").onclick = () => { volLow = !volLow; applyVol(); };
+$("callUI").addEventListener("play", applyVol, true);
+new MutationObserver(() => { if ($("callUI").classList.contains("hidden") && volLow) { volLow = false; applyVol(); } }).observe($("callUI"), { attributes: true, attributeFilter: ["class"] });
 $("hangBtn").onclick = hangup;
 $("muteBtn").onclick = () => {
 if (!localStream) return;
 const a = localStream.getAudioTracks()[0];
 if (!a) return;
 a.enabled = !a.enabled;
-$("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
+$("muteBtn").innerHTML = a.enabled ? CI.mic : CI.micoff;
+$("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-a";
+const APP_VERSION = "2026-12-25-b";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -2046,7 +2072,7 @@ $("camBtn").onclick = () => {
 const t = localStream && localStream.getVideoTracks()[0];
 if (!t) return;
 t.enabled = !t.enabled;
-$("camBtn").textContent = t.enabled ? "🎥" : "🚫";
+$("camBtn").innerHTML = t.enabled ? CI.cam : CI.camoff;
 $("camBtn").classList.toggle("off", !t.enabled);
 };
 $("flipBtn").onclick = async () => {
@@ -2178,8 +2204,8 @@ $("gcGrid").classList.remove("hidden");
 $("lv").srcObject = localStream;
 $("lv").classList.toggle("hidden", type !== "video");
 $("callStatus").textContent = gName(gid) + " · সংযোগ হচ্ছে…";
-$("muteBtn").textContent = "🎤"; $("muteBtn").classList.remove("off");
-$("camBtn").textContent = "🎥"; $("camBtn").classList.remove("off");
+$("muteBtn").innerHTML = CI.mic; $("muteBtn").classList.remove("off");
+$("camBtn").innerHTML = CI.cam; $("camBtn").classList.remove("off");
 $("camBtn").classList.toggle("hidden", type !== "video");
 $("flipBtn").classList.toggle("hidden", type !== "video");
 facing = "user"; applyMirror();
@@ -2253,6 +2279,7 @@ gLive[id] = s.exists() ? s.data() : null;
 const d = gLive[id];
 if (isLive(id) && !was && !gc && !pc && !incoming && Date.now() - (d.beat || 0) < 30000) {
 incoming = { id, d, group: true };
+setAvatar($("inAv"), gName(id), "");
 $("inWho").textContent = gName(id) + "-এ " + nameOf(d.startedBy) + (d.type === "video" ? " ভিডিও কল শুরু করেছেন" : " ভয়েস কল শুরু করেছেন");
 $("incoming").classList.remove("hidden");
 startRing("in");
@@ -2305,6 +2332,7 @@ const d = c.doc.data();
 const t = d.time && d.time.toMillis ? d.time.toMillis() : Date.now();
 if (Date.now() - t > 60000 || pc || gc || ((usersMap[me.uid] && usersMap[me.uid].blocked) || []).includes(d.from)) return;
 incoming = { id: c.doc.id, d };
+setAvatar($("inAv"), nameOf(d.from), (usersMap[d.from] || {}).photo);
 $("inWho").textContent = nameOf(d.from) + (d.type === "video" ? " ভিডিও কল করছেন" : " ফোন করছেন");
 $("incoming").classList.remove("hidden");
 startRing("in");
@@ -4794,19 +4822,32 @@ box.querySelectorAll("button").forEach((b) => b.style.cssText += ";display:block
 /* লগইন পেজে */
 $("authLang").after(button("📄 Privacy Policy", policy));
 
-/* অন্যের প্রোফাইলে রিপোর্ট */
+/* সেটিংস থেকে রিপোর্ট */
 let target = null;
-const rep = button("🚩 রিপোর্ট করুন", async () => {
+const sendReport = async () => {
   const why = ((await appPrompt("কেন রিপোর্ট করছেন?")) || "").trim().slice(0, 500);
   if (!why) return;
   try {
     await addDoc(collection(db, "reports"), { from: me.uid, about: target, why, time: serverTimestamp() });
     alert("রিপোর্ট পাঠানো হয়েছে");
   } catch (e) { fail(e); }
-}, "color:#e53935");
-$("profSheet").firstElementChild.appendChild(rep);
-const oldShow = showProfile;
-showProfile = function (uid) { oldShow(uid); target = uid; rep.classList.toggle("hidden", uid === me.uid); };
+};
+const pickReport = () => {
+const o = mk("div"); o.className = "overlay"; o.style.zIndex = "60";
+const c = mk("div"); c.className = "card";
+c.appendChild(mk("h3", "কাকে রিপোর্ট করবেন?"));
+const ids = Object.keys(usersMap).filter((id) => id !== me.uid);
+ids.forEach((id) => {
+const it = mk("div", nameOf(id)); it.className = "item";
+it.onclick = () => { o.remove(); target = id; sendReport(); };
+c.appendChild(it);
+});
+if (!ids.length) c.appendChild(mk("h3", "কাউকে পাওয়া যায়নি"));
+o.onclick = (ev) => { if (ev.target === o) o.remove(); };
+o.appendChild(c); document.body.appendChild(o);
+};
+const rep = button("🚩 রিপোর্ট করুন", pickReport, "color:#e53935;display:block;width:100%;text-align:left;padding:14px 20px;border:0;background:none;font-size:16px;font-family:inherit");
+$("acBox").appendChild(rep);
 }
 
 /* ========== নতুন: "থিম" চাপলে রং দেখাবে ========== */
