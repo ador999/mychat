@@ -1943,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-23-s";
+const APP_VERSION = "2026-12-23-t";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4680,6 +4680,34 @@ b.onclick = async () => {
   }
   b.disabled = false;
 };
+}
+
+/* ========== নতুন: পাসওয়ার্ড দেখার চোখ বাটন ========== */
+{
+const pass = $("pass");
+const wrap = document.createElement("div");
+wrap.style.cssText = "position:relative;width:100%";
+pass.before(wrap); wrap.appendChild(pass);
+pass.style.paddingRight = "52px"; pass.style.width = "100%"; pass.style.boxSizing = "border-box";
+const eye = document.createElement("button");
+eye.type = "button";
+eye.style.cssText = "position:absolute;right:6px;top:0;bottom:0;margin:auto;width:42px;height:42px;border:0;background:none;color:#667781;cursor:pointer;display:flex;align-items:center;justify-content:center";
+const ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+const paint = () => {
+  const shown = pass.type === "text";
+  eye.innerHTML = ICON + (shown ? '<path d="M4 4l16 16"/>' : "") + "</svg>";
+  eye.setAttribute("aria-label", shown ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান");
+};
+eye.addEventListener("pointerdown", (e) => e.preventDefault());
+eye.onclick = () => { pass.type = pass.type === "password" ? "text" : "password"; paint(); };
+wrap.appendChild(eye); paint();
+onAuthStateChanged(auth, () => { pass.type = "password"; paint(); });
+
+/* "ভুলে গেছেন" লেখাটা অ্যাপের ভাষা অনুযায়ী */
+const link = Array.from($("auth").querySelectorAll("button.link")).find((x) => x.textContent.includes("🔑"));
+const lang = () => { const t = /[A-Za-z]/.test($("authBtn").textContent) ? "🔑 Forgot password?" : "🔑 পাসওয়ার্ড ভুলে গেছেন?"; if (link && link.textContent !== t) link.textContent = t; };
+new MutationObserver(lang).observe($("authBtn"), { childList: true, characterData: true, subtree: true });
+lang();
 }
 </script>
 </body>
