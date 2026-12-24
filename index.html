@@ -1943,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-23-t";
+const APP_VERSION = "2026-12-23-w";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -3631,9 +3631,17 @@ window.showMsg = (m) => {
   row.append(ok); box.append(p, row); ov.append(box); document.body.appendChild(ov);
   msgBox = { ov, box, row };
 };
+/* নতুন: যেগুলোর অনুবাদ বাকি ছিল */
+Object.assign(EN, { "আমার প্রোফাইল ও বায়ো": "My profile & bio", "প্রোফাইল": "profile", "নিজের পছন্দের রং": "Custom color", "থিম": "Theme",
+  "পাসওয়ার্ড বদলান": "Change password", "অ্যাকাউন্ট ডিলিট করুন": "Delete account", "আবার কল করুন": "Call again", "ফোন কল": "Voice call", "ভিডিও কল": "Video call",
+  "ঘণ্টা আগে সক্রিয় ছিলেন": "hr ago", "মিনিট আগে সক্রিয় ছিলেন": "min ago" });
+Object.assign(EN, {"আবার চেষ্টা করুন": "Try again", "লোড হয়নি:": "Failed to load:", "অ্যাপ লোড হচ্ছে না। ইন্টারনেট দেখুন।": "The app is not loading. Check your internet.", "গ্রুপ কল চলছে — যোগ দিতে চাপুন": "Group call in progress — tap to join", "ছবি পাঠান": "Send photo", "ভিডিও পাঠান": "Send video", "ইমেইলটি সঠিক নয়": "Invalid email", "পাসওয়ার্ড লিখুন": "Enter password", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে": "Password must be at least 6 characters", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে": "An account already exists with this email", "এই ইমেইলে অ্যাকাউন্ট নেই": "No account with this email", "পাসওয়ার্ড ভুল": "Wrong password", "সমস্যা হয়েছে:": "Something went wrong:", "আপনার নাম লিখুন": "Enter your name", "🎮 গেম": "🎮 Game", "✨ স্টিকার": "✨ Sticker", "কিছু পাওয়া যায়নি।": "Nothing found.", "এখনও কোনো চ্যাট নেই।": "No chats yet.", "নিচের তালিকা থেকে কাউকে বেছে কথা শুরু করুন, বা": "Pick someone below to start chatting, or tap", "চেপে গ্রুপ বানান।": "to create a group.", "ছবি দেওয়া যায়নি:": "Could not set photo:", "ছবি সরানো যায়নি:": "Could not remove photo:", "গ্রুপ বানাতে আরও কয়েকজনের অ্যাকাউন্ট লাগবে।": "More accounts are needed to make a group.", "গ্রুপের নাম লিখুন": "Enter a group name", "কমপক্ষে একজন সদস্য বেছে নিন": "Select at least one member", "ছবিটি সেভ করা যায়নি, ছোট ছবি চেষ্টা করুন": "Could not save, try a smaller photo", "ছবি নেওয়া যায়নি:": "Could not get photo:", "আর্কাইভ করা যায়নি:": "Could not archive:", "মিস ভিডিও কল": "Missed video call", "রিঅ্যাকশন যায়নি:": "Reaction failed:", "এডিট করা যায়নি:": "Could not edit:", "আগে একটা চ্যাট খুলুন": "Open a chat first", "ছবি পাঠানো যায়নি:": "Could not send photo:", "আগে কোডের ওপরের দিকে": "First set, near the top of the code,", "বসাতে হবে": "must be set", "ভিডিও ৬০ MB-র বেশি বড়": "Video is larger than 60 MB", "ভিডিও পাঠানো যায়নি:": "Could not send video:", "কল করা যায়নি:": "Call failed:", "বের হতে আবার ব্যাক চাপুন": "Press back again to exit", "ক্যামেরা ঘোরানো যায়নি": "Could not flip camera", "সংযোগ হচ্ছে…": "Connecting…", "সংযোগ হয়নি। Wi-Fi/ডেটা বদলে আবার কল করুন": "Not connected. Switch Wi-Fi/data and call again", "কলে যোগ দেওয়া যায়নি:": "Could not join the call:", "কলে সর্বোচ্চ ৪ জন থাকতে পারবে": "A call can have at most 4 people", "মাইক/ক্যামেরার অনুমতি দিন": "Allow microphone/camera", "অন্যদের জন্য অপেক্ষা…": "Waiting for others…", "গ্রুপ কল শুরু করা যায়নি:": "Could not start group call:", "ভিডিও কল শুরু করেছেন": "started a video call", "ভয়েস কল শুরু করেছেন": "started a voice call", "কল ধরা যায়নি:": "Could not answer:", "টাইপ করছে…": "typing…", "করা যায়নি:": "Failed:", "আপডেট হচ্ছে...": "Updating...", "এই ফোনে ভয়েস মেসেজ চলবে না": "Voice messages do not work on this phone", "ভয়েস পাঠানো যায়নি:": "Could not send voice:", "মাইক চালু করা যায়নি:": "Could not start mic:", "বায়ো যোগ করুন": "Add bio", "বায়ো বদলান": "Edit bio", "সেভ হয়নি:": "Not saved:", "ফাইল ১০ MB-র বেশি বড়": "File is larger than 10 MB", "স্টোরি দেওয়া যায়নি:": "Could not post story:", "সেট করা নেই": "is not set up", "এখনও কেউ দেখেনি": "No views yet", "এই স্টোরিটি মুছে ফেলবেন?": "Delete this story?", "মোছা যায়নি:": "Could not delete:", "-কে গ্রুপ থেকে বাদ দেবেন?": " - remove from group?", "গ্রুপ ছাড়বেন?": "Leave the group?", "যোগ করার মতো আর কেউ নেই": "No one else to add", "কিছু পাওয়া যায়নি": "Nothing found", "আনা যায়নি": "Could not load", "২৪ ঘণ্টা": "24 hours", "৭ দিন": "7 days", "চালু করা যায়নি:": "Could not turn on:", "গেমের চাল যায়নি:": "Move failed:", "এই গেমে দুজন খেলছে": "Two players are already in this game", "বেছেছেন। অন্যজনের জন্য অপেক্ষা…": "chosen. Waiting for the other player…", "বেছে ফেলেছে, এবার আপনার পালা": "has chosen, your turn", "গেম পাঠানো যায়নি:": "Could not send game:", "লিংকটি কপি করুন:": "Copy this link:", "এই ফোন/ব্রাউজারে লক চলবে না। ফোনে ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক সেট আছে কিনা দেখুন": "Lock is not supported here. Check that fingerprint or screen lock is set on your phone", "লক বদলানো যায়নি": "Could not change lock", "লগআউট করে লক বন্ধ করবেন?": "Log out and turn lock off?", "নোটিফিকেশন চালু হয়েছে": "Notifications turned on", "নোটিফিকেশনের অনুমতি পাওয়া যায়নি। ব্রাউজারের সাইট সেটিংসে অনুমতি দিন": "Notification permission denied. Allow it in the browser site settings", "এই মেসেজটি সবার জন্য মুছে ফেলবেন?": "Delete this message for everyone?", "সবার জন্য মুছুন": "Delete for everyone", "স্টার দেওয়া যায়নি:": "Could not star:", "কোনো মেসেজে স্টার দেওয়া নেই। মেসেজ চাপলে": "No starred messages. Tap a message to find the", "বাটন পাবেন": "button", "এই ধরনের মেসেজ ফরওয়ার্ড করা যায় না": "This message cannot be forwarded", "ফরওয়ার্ড হয়নি:": "Forward failed:", "এই চ্যাটে কোনো ছবি, ভিডিও বা ফাইল নেই": "No photos, videos or files in this chat", "লোড করা যায়নি": "Could not load", "লোকেশন পাঠান": "Send location", "এই ফোনে লোকেশন পাওয়া যাচ্ছে না": "Location is not available", "লোকেশন চালু করে অনুমতি দিন": "Turn on location and allow it", "পোল বানান": "Create poll", "প্রতি লাইনে একটা অপশন": "One option per line", "প্রশ্ন আর অন্তত ২টা অপশন দিন": "Enter a question and at least 2 options", "ম্যাপে দেখুন": "Open map", "শিডিউল মেসেজ": "Schedule message", "সেট করুন": "Set", "মেসেজ আর সামনের একটা সময় দিন": "Enter a message and a future time", "নতুন খেলা শুরু করবেন?": "Start a new game?", "এই খেলা বাদ দিয়ে নতুন খেলা শুরু করবেন?": "Quit this game and start a new one?", "চাল যায়নি। Firebase rules দেখুন": "Move failed. Check Firebase rules", "লুডু খুলছে না। Firebase rules যোগ করুন": "Ludo cannot open. Add the Firebase rules", "লুডু (একা খেলুন)": "Ludo (single player)", "লুডু (এক ফোনে ২-৪ জন)": "Ludo (2-4 on one phone)", "লুডু খেলুন": "Play Ludo", "আপনি জিতেছেন!": "You won!", "আপনি হেরেছেন": "You lost", "বন্ধু জিতেছে!": "Friend won!", "বন্ধুর চাল...": "Friend's turn...", "ঘুঁটিতে চাপ দিন": "Tap a token", "আপনার চাল, ছক্কায় চাপ দিন": "Your turn, tap the dice", "পড়েছে, কোনো চাল নেই": "rolled, no move", "লুডু শুধু দুজনের চ্যাটে খেলা যায়": "Ludo works only in a one-to-one chat", "লোড হচ্ছে...": "Loading...", "কম্পিউটার": "Computer", ": গুটিতে চাপ দিন": ": tap a token", ": ছক্কা মারুন": ": roll the dice", "লাল: ": "Red: ", "সবুজ: ": "Green: ", "হলুদ: ": "Yellow: ", "নীল: ": "Blue: ", "জিতেছে!": "wins!", "২ জন": "2 players", "৩ জন": "3 players", "৪ জন": "4 players", "স্কোর চ্যাটে পাঠান": "Send score to chat", "পাঠানো হয়েছে": "Sent", "পাঠানো যায়নি:": "Could not send:", "ছবি ১০ MB-র বেশি বড়": "Photo is larger than 10 MB", "আপলোড হয়নি": "Upload failed", "এই হাইলাইট সরাবেন?": "Remove this highlight?", "স্ট্যাটাস (যেমন 😎 ব্যস্ত)": "Status (e.g. 😎 busy)", "সেভ করুন": "Save", "হাইলাইটের নাম (যেমন: পরিবার)": "Highlight name (e.g. Family)", "এর জন্য ছবি বাছুন": "— choose photos", "জন্মদিন:": "Birthday:", "তথ্য ও স্ট্যাটাস": "Info & status", "যে ইমেইল দিয়ে অ্যাকাউন্ট খুলেছেন সেটা লিখুন": "Enter the email you signed up with", "এই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে।": "If an account exists for this email, a reset link has been sent.", "ফোল্ডার দেখুন।": "folder.", "ইমেইলটা ঠিক করে লিখুন": "Check the email address", "বর্তমান পাসওয়ার্ড ভুল": "Current password is wrong", "বর্তমান পাসওয়ার্ড লিখুন": "Enter current password", "নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)": "New password (at least 6 characters)", "কমপক্ষে ৬ অক্ষর দিন": "Use at least 6 characters", "নতুন পাসওয়ার্ড আবার লিখুন": "Repeat new password", "দুটো মেলেনি, আবার চেষ্টা করুন": "They do not match, try again", "পাসওয়ার্ড বদলানো হয়েছে": "Password changed", "অ্যাকাউন্ট ডিলিট করবেন?": "Delete your account?", "প্রোফাইল আর লগইন মুছে যাবে, ফেরত আনা যাবে না। আগে পাঠানো মেসেজ অন্যদের কাছে থেকে যাবে।": "Your profile and login will be erased for good. Sent messages stay with others.", "নিশ্চিত করতে পাসওয়ার্ড লিখুন": "Enter password to confirm", "অ্যাকাউন্ট ডিলিট হয়েছে": "Account deleted", "ফিরে যান": "Back", "কী তথ্য রাখা হয়": "What we keep", "নাম, ইমেইল, প্রোফাইলের তথ্য, আপনার মেসেজ, ছবি, ভিডিও, ভয়েস আর অনলাইন থাকার সময়।": "Name, email, profile info, your messages, photos, videos, voice and online times.", "কোথায় থাকে": "Where it is kept", "মেসেজ ও অ্যাকাউন্ট Google Firebase-এ। আপলোড করা ছবি ও ভিডিও Cloudinary-তে।": "Messages and accounts in Google Firebase. Uploaded photos and videos in Cloudinary.", "কে দেখতে পারে": "Who can see it", "আপনার প্রোফাইল অন্য ব্যবহারকারীরা দেখতে পারেন। মেসেজ end-to-end encrypted না, তাই অ্যাপের পরিচালক চাইলে ডেটাবেসে দেখতে পারেন।": "Other users can see your profile. Messages are not end-to-end encrypted, so the app operator can view them in the database.", "মুছে ফেলা": "Deletion", "অ্যাকাউন্ট ডিলিট করলে প্রোফাইল ও লগইন মুছে যায়। পাঠানো মেসেজ ও আপলোড করা ফাইল থেকে যেতে পারে। সেগুলো মুছতে অ্যাপের পরিচালককে জানান।": "Deleting your account erases your profile and login. Sent messages and uploaded files may remain. Ask the app operator to erase them.", "রিপোর্ট করুন": "Report", "কেন রিপোর্ট করছেন?": "Why are you reporting?", "রিপোর্ট পাঠানো হয়েছে": "Report sent"});
 const keys = Object.keys(EN).sort((a, b) => b.length - a.length);
 const BN = /[\u0980-\u09FF]/;
-const tr = (str) => { let o = str; for (const k of keys) if (o.includes(k)) o = o.split(k).join(EN[k]); return o; };
+const X = {"রবি": "Sun", "সোম": "Mon", "মঙ্গল": "Tue", "বুধ": "Wed", "বৃহস্পতি": "Thu", "শুক্র": "Fri", "শনি": "Sat", "আজ": "Today", "কল": "Call", "কেউ": "Someone", "নিজেকে": "Yourself", "রিপ্লাই": "Reply", "· মিস": "· Missed", "প্রশ্ন": "Question", "পাঠান": "Send", "নতুন": "New", "শহর": "City", "জন্মদিন": "Birthday", "পছন্দ": "Likes", "🗑 সরান": "🗑 Remove", "📍 শহর:": "📍 City:", "❤️ পছন্দ:": "❤️ Likes:", "লাল": "Red", "সবুজ": "Green", "হলুদ": "Yellow", "নীল": "Blue", "বন্ধু": "Friend", "লাল  🏆": "Red 🏆"};   /* ছোট শব্দ: পুরো লেখা মিললেই শুধু অনুবাদ */
+const tr = (str) => { const w = str.trim(); if (X[w]) return str.replace(w, X[w]);
+let o = str.replace(/^(রবি|সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র|শনি|আজ)(?= \d)/, (m) => X[m]).replace(/^(লাল|সবুজ|হলুদ|নীল)(?=\s+🏆)/, (m) => X[m]).replace(/^(শহর|পছন্দ)(?=: )/, (m) => X[m]);
+for (const k of keys) if (o.includes(k)) o = o.split(k).join(EN[k]); return o; };
 const trNode = (n) => {
 if (n.nodeType === 3) { if (BN.test(n.nodeValue)) { const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } }
 else if (n.nodeType === 1) {
@@ -4141,7 +4149,7 @@ const update = () => {
     if (cards[i].name.textContent !== text) cards[i].name.textContent = text;
   });
   const playing = t.startsWith("🔵") || t.startsWith("🟢");
-  if (playing) { const friend = t.includes("বন্ধুর"); cards[0].c.classList.toggle("on", !friend); cards[1].c.classList.toggle("on", friend); }
+  if (playing) { const friend = (t.includes("বন্ধুর") || t.includes("Friend")); cards[0].c.classList.toggle("on", !friend); cards[1].c.classList.toggle("on", friend); }
   else if (t.startsWith("🏆") || t.startsWith("😢")) cards.forEach((x) => x.c.classList.remove("on"));
 };
 new MutationObserver(update).observe(msg, { childList: true, characterData: true, subtree: true });
@@ -4244,7 +4252,7 @@ const movable = () => toks.filter((g) => g.classList.contains("can"));
 const act = () => {
   if (ui.classList.contains("hidden") || !msg.textContent.startsWith("🔵")) return;
   const m = movable();
-  if (msg.textContent.includes("ঘুঁটিতে")) { if (m.length) m[Math.floor(Math.random() * m.length)].onclick(); }
+  if (/ঘুঁটিতে|Tap a token/.test(msg.textContent)) { if (m.length) m[Math.floor(Math.random() * m.length)].onclick(); }
   else $("luDW").onclick();
 };
 const restart = () => {
@@ -4260,7 +4268,7 @@ const restart = () => {
     if (left <= 0) { clearInterval(timer); if (mine) act(); }
   }, 1000);
   /* একটাই চাল থাকলে (বা সব ঘুঁটি একই ঘরে) নিজে চলবে */
-  if (mine && t.includes("ঘুঁটিতে")) {
+  if (mine && /ঘুঁটিতে|Tap a token/.test(t)) {
     const m = movable();
     if (m.length && new Set(m.map((g) => g.style.transform)).size === 1) auto = setTimeout(act, 700);
   }
@@ -4708,6 +4716,90 @@ const link = Array.from($("auth").querySelectorAll("button.link")).find((x) => x
 const lang = () => { const t = /[A-Za-z]/.test($("authBtn").textContent) ? "🔑 Forgot password?" : "🔑 পাসওয়ার্ড ভুলে গেছেন?"; if (link && link.textContent !== t) link.textContent = t; };
 new MutationObserver(lang).observe($("authBtn"), { childList: true, characterData: true, subtree: true });
 lang();
+}
+
+/* ========== নতুন: পাসওয়ার্ড বদল, অ্যাকাউন্ট ডিলিট, রিপোর্ট, Privacy Policy ========== */
+{
+const AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const button = (text, fn, extra) => { const b = mk("button", text, "link"); b.type = "button"; if (extra) b.style.cssText = extra; b.onclick = fn; return b; };
+const secret = (label) => { const p = appPrompt(label); setTimeout(() => { const i = document.querySelector("#dlgWrap input"); if (i) i.type = "password"; }, 0); return p; };
+const fail = (e) => alert(["auth/wrong-password", "auth/invalid-credential"].includes(e.code) ? "বর্তমান পাসওয়ার্ড ভুল" : "করা যায়নি: " + (e.code || e.message));
+const reauth = async (title) => {
+  const pw = await secret(title);
+  if (!pw) return null;
+  const A = await import(AUTH_URL);
+  await A.reauthenticateWithCredential(auth.currentUser, A.EmailAuthProvider.credential(auth.currentUser.email, pw));
+  return A;
+};
+
+const changePass = async () => {
+  try {
+    const A = await reauth("বর্তমান পাসওয়ার্ড লিখুন"); if (!A) return;
+    const one = await secret("নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"); if (!one) return;
+    if (one.length < 6) return alert("কমপক্ষে ৬ অক্ষর দিন");
+    if (one !== await secret("নতুন পাসওয়ার্ড আবার লিখুন")) return alert("দুটো মেলেনি, আবার চেষ্টা করুন");
+    await A.updatePassword(auth.currentUser, one);
+    alert("✅ পাসওয়ার্ড বদলানো হয়েছে");
+  } catch (e) { fail(e); }
+};
+const removeAccount = async () => {
+  if (!await appConfirm("অ্যাকাউন্ট ডিলিট করবেন?\nপ্রোফাইল আর লগইন মুছে যাবে, ফেরত আনা যাবে না। আগে পাঠানো মেসেজ অন্যদের কাছে থেকে যাবে।")) return;
+  try {
+    const A = await reauth("নিশ্চিত করতে পাসওয়ার্ড লিখুন"); if (!A) return;
+    await deleteDoc(doc(db, "users", auth.currentUser.uid));
+    await A.deleteUser(auth.currentUser);
+    store.del("listCache");
+    alert("অ্যাকাউন্ট ডিলিট হয়েছে");
+  } catch (e) { fail(e); }
+};
+const policy = () => {
+  const o = mk("div"), t = mk("div");
+  o.id = "ppView";
+  o.style.cssText = "position:fixed;inset:0;z-index:90;overflow-y:auto;background:#fff;color:#111;padding:calc(16px + env(safe-area-inset-top,0px)) 18px 30px;line-height:1.6";
+  o.appendChild(button("← ফিরে যান", () => o.remove()));
+  t.appendChild(mk("h2", "Privacy Policy"));
+  [["কী তথ্য রাখা হয়", "নাম, ইমেইল, প্রোফাইলের তথ্য, আপনার মেসেজ, ছবি, ভিডিও, ভয়েস আর অনলাইন থাকার সময়।"],
+   ["কোথায় থাকে", "মেসেজ ও অ্যাকাউন্ট Google Firebase-এ। আপলোড করা ছবি ও ভিডিও Cloudinary-তে।"],
+   ["কে দেখতে পারে", "আপনার প্রোফাইল অন্য ব্যবহারকারীরা দেখতে পারেন। মেসেজ end-to-end encrypted না, তাই অ্যাপের পরিচালক চাইলে ডেটাবেসে দেখতে পারেন।"],
+   ["মুছে ফেলা", "অ্যাকাউন্ট ডিলিট করলে প্রোফাইল ও লগইন মুছে যায়। পাঠানো মেসেজ ও আপলোড করা ফাইল থেকে যেতে পারে। সেগুলো মুছতে অ্যাপের পরিচালককে জানান।"]
+  ].forEach(([h, p]) => t.append(mk("h4", h), mk("p", p)));
+  o.appendChild(t); document.body.appendChild(o);
+};
+
+/* সেটিংসে */
+const box = mk("div"); box.id = "acBox";
+box.append(button("🔒 পাসওয়ার্ড বদলান", changePass), button("📄 Privacy Policy", policy), button("🗑 অ্যাকাউন্ট ডিলিট করুন", removeAccount, "color:#e53935"));
+$("photoRemove").parentElement.appendChild(box);
+box.querySelectorAll("button").forEach((b) => b.style.cssText += ";display:block;width:100%;box-sizing:border-box;text-align:left;padding:14px 20px;border:0;background:none;font-size:16px;font-family:inherit;" + (b.style.color ? "" : "color:inherit"));
+/* লগইন পেজে */
+$("authLang").after(button("📄 Privacy Policy", policy));
+
+/* অন্যের প্রোফাইলে রিপোর্ট */
+let target = null;
+const rep = button("🚩 রিপোর্ট করুন", async () => {
+  const why = ((await appPrompt("কেন রিপোর্ট করছেন?")) || "").trim().slice(0, 500);
+  if (!why) return;
+  try {
+    await addDoc(collection(db, "reports"), { from: me.uid, about: target, why, time: serverTimestamp() });
+    alert("রিপোর্ট পাঠানো হয়েছে");
+  } catch (e) { fail(e); }
+}, "color:#e53935");
+$("profSheet").firstElementChild.appendChild(rep);
+const oldShow = showProfile;
+showProfile = function (uid) { oldShow(uid); target = uid; rep.classList.toggle("hidden", uid === me.uid); };
+}
+
+/* ========== নতুন: "থিম" চাপলে রং দেখাবে ========== */
+{
+const list = $("themes"), head = list.previousElementSibling, custom = $("customColor").closest("label");
+const row = document.createElement("div"); row.className = "item";
+const a = document.createElement("span"), b = document.createElement("span"); a.textContent = "🎨 থিম"; b.textContent = "▾";
+row.append(a, b); head.before(row);
+const parts = [head, list, custom];
+const set = (open) => { parts.forEach((e) => e.classList.toggle("hidden", !open)); b.textContent = open ? "▴" : "▾"; if (open) custom.scrollIntoView({ block: "nearest" }); };
+row.onclick = () => set(list.classList.contains("hidden"));
+set(false);
 }
 </script>
 </body>
