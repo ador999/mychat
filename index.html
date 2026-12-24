@@ -1943,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-23-r";
+const APP_VERSION = "2026-12-23-s";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4637,13 +4637,13 @@ css.textContent = "#dlgWrap{position:fixed;inset:0;z-index:200;background:#0009;
   "#dlgWrap .b{display:flex;justify-content:flex-end;gap:10px}#dlgWrap button{border:0;border-radius:18px;padding:10px 20px;font-size:15px;background:#8883;color:inherit}#dlgWrap button.ok{background:var(--accent);color:#fff}";
 document.head.appendChild(css);
 let queue = Promise.resolve();
-const dialog = (type, text) => {
+const dialog = (type, text, preset) => {
   const run = () => new Promise((done) => {
     const w = document.createElement("div"); w.id = "dlgWrap";
     const d = document.createElement("div"); d.className = "d";
     const p = document.createElement("p"); p.textContent = String(text); d.appendChild(p);
     let input = null;
-    if (type === "prompt") { input = document.createElement("input"); d.appendChild(input); }
+    if (type === "prompt") { input = document.createElement("input"); input.value = preset || ""; d.appendChild(input); }
     const b = document.createElement("div"); b.className = "b";
     const btn = (label, value, cls) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; x.className = cls; x.onclick = () => { w.remove(); done(value()); }; b.appendChild(x); };
     if (type !== "alert") btn("বাতিল", () => (type === "prompt" ? null : false), "");
@@ -4655,7 +4655,31 @@ const dialog = (type, text) => {
 };
 window.alert = (m) => { dialog("alert", m); };
 window.appConfirm = (m) => dialog("confirm", m);
-window.appPrompt = (m) => dialog("prompt", m);
+window.appPrompt = (m, v) => dialog("prompt", m, v);
+}
+
+/* ========== নতুন: পাসওয়ার্ড ভুলে গেলে ========== */
+{
+const b = document.createElement("button");
+b.type = "button"; b.className = "link"; b.textContent = "🔑 পাসওয়ার্ড ভুলে গেছেন?";
+$("authBtn").after(b);
+/* শুধু লগইন অবস্থায় দেখাবে, নতুন অ্যাকাউন্ট খোলার সময় না */
+const sync = () => b.classList.toggle("hidden", !$("name").classList.contains("hidden"));
+new MutationObserver(sync).observe($("name"), { attributes: true, attributeFilter: ["class"] });
+sync();
+b.onclick = async () => {
+  const email = (await appPrompt("যে ইমেইল দিয়ে অ্যাকাউন্ট খুলেছেন সেটা লিখুন", $("email").value.trim()) || "").trim();
+  if (!email) return;
+  b.disabled = true;
+  try {
+    const { sendPasswordResetEmail } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    await sendPasswordResetEmail(auth, email);
+    alert("এই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে।\nInbox আর Spam ফোল্ডার দেখুন।");
+  } catch (e) {
+    alert(e.code === "auth/invalid-email" ? "ইমেইলটা ঠিক করে লিখুন" : "পাঠানো যায়নি: " + (e.code || e.message));
+  }
+  b.disabled = false;
+};
 }
 </script>
 </body>
