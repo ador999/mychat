@@ -1943,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-23-q";
+const APP_VERSION = "2026-12-23-r";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4059,7 +4059,7 @@ const open = () => {
 };
 $("luX").onclick = stop;
 $("luS").onclick = () => { mute = !mute; $("luS").textContent = mute ? "🔇" : "🔊"; };
-$("luN").onclick = () => { if (S && confirm("এই খেলা বাদ দিয়ে নতুন খেলা শুরু করবেন?")) write(fresh(S.p.find((u) => u !== me.uid))); };
+$("luN").onclick = async () => { if (S && await appConfirm("এই খেলা বাদ দিয়ে নতুন খেলা শুরু করবেন?")) write(fresh(S.p.find((u) => u !== me.uid))); };
 
 const item = document.createElement("div"); item.className = "item";
 item.innerHTML = "<span>🎲 লুডু খেলুন</span>";
@@ -4515,7 +4515,7 @@ async function move(c, i) {
   S.busy = false; draw();
 }
 ui.querySelector("[data-x]").onclick = () => ui.classList.add("hidden");
-ui.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => { if (!S || S.over || confirm("নতুন খেলা শুরু করবেন?")) start(Number(b.dataset.n)); });
+ui.querySelectorAll("[data-n]").forEach((b) => b.onclick = async () => { if (!S || S.over || await appConfirm("নতুন খেলা শুরু করবেন?")) start(Number(b.dataset.n)); });
 const item = document.createElement("div"); item.className = "item"; item.innerHTML = "<span>👥 লুডু (এক ফোনে ২-৪ জন)</span>";
 item.onclick = () => { $("chatMenu").classList.add("hidden"); ui.classList.remove("hidden"); if (!S) { const g = read("lu4game", null); if (g && g.t && !g.over) { S = g; face(S.dice || 1); draw(); } else start(4); } };
 const send = document.createElement("button"); send.type = "button"; send.textContent = "📤 স্কোর চ্যাটে পাঠান";
@@ -4584,7 +4584,7 @@ const view = (uid, idx) => {
     const add = el("button", "+ ছবি"); add.style.left = "14px";
     add.onclick = () => pick(h.t, h.p, (urls) => { v.remove(); save(uid, { highlights: all.map((o, k) => k === idx ? { t: o.t, p: [...o.p, ...urls].slice(-20) } : o) }); });
     const del = el("button", "🗑 সরান"); del.style.left = "100px";
-    del.onclick = () => { if (confirm("এই হাইলাইট সরাবেন?")) { v.remove(); save(uid, { highlights: all.filter((o, k) => k !== idx) }); } };
+    del.onclick = async () => { if (await appConfirm("এই হাইলাইট সরাবেন?")) { v.remove(); save(uid, { highlights: all.filter((o, k) => k !== idx) }); } };
     v.append(add, del);
   }
   document.body.appendChild(v);
@@ -4611,9 +4611,9 @@ showProfile = function (uid) {
   if (pf.status) box.appendChild(el("div", pf.status, "pfSt"));
   const row = el("div", "", "pfHl"), hs = u.highlights || [];
   const circle = (label, url, fn) => { const d = el("div"), i = el("i", url ? "" : "+"); if (url) i.style.backgroundImage = 'url("' + encodeURI(url) + '")'; d.append(i, el("span", label)); d.onclick = fn; row.appendChild(d); };
-  if (self && hs.length < 10) circle("নতুন", "", () => {
-    const t = (prompt("হাইলাইটের নাম (যেমন: পরিবার)") || "").trim().slice(0, 20);
-    if (t) pick(t, [], (urls) => save(uid, { highlights: [...hs, { t, p: urls }] }));
+  if (self && hs.length < 10) circle("নতুন", "", async () => {
+    const t = ((await appPrompt("হাইলাইটের নাম (যেমন: পরিবার)")) || "").trim().slice(0, 20);
+    if (t && await appConfirm("এবার \"" + t + "\" এর জন্য ছবি বাছুন")) pick(t, [], (urls) => save(uid, { highlights: [...hs, { t, p: urls }] }));
   });
   hs.forEach((h, i) => circle(h.t, h.p[0], () => view(uid, i)));
   if (row.children.length) box.appendChild(row);
@@ -4626,6 +4626,36 @@ showProfile = function (uid) {
     box.appendChild(dots);
   }
 };
+}
+
+/* ========== নতুন: ব্রাউজারের পপ-আপের বদলে অ্যাপের নিজস্ব বক্স ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#dlgWrap{position:fixed;inset:0;z-index:200;background:#0009;display:flex;align-items:center;justify-content:center;padding:24px}" +
+  "#dlgWrap .d{width:100%;max-width:340px;background:#fff;color:#111;border-radius:20px;padding:20px;box-shadow:0 12px 40px #0008}body.dark #dlgWrap .d{background:#1f2c34;color:#eee}" +
+  "#dlgWrap p{margin:0 0 14px;font-size:17px;white-space:pre-wrap;word-break:break-word}#dlgWrap input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin-bottom:14px;border:1px solid #999;border-radius:10px;background:transparent;color:inherit}" +
+  "#dlgWrap .b{display:flex;justify-content:flex-end;gap:10px}#dlgWrap button{border:0;border-radius:18px;padding:10px 20px;font-size:15px;background:#8883;color:inherit}#dlgWrap button.ok{background:var(--accent);color:#fff}";
+document.head.appendChild(css);
+let queue = Promise.resolve();
+const dialog = (type, text) => {
+  const run = () => new Promise((done) => {
+    const w = document.createElement("div"); w.id = "dlgWrap";
+    const d = document.createElement("div"); d.className = "d";
+    const p = document.createElement("p"); p.textContent = String(text); d.appendChild(p);
+    let input = null;
+    if (type === "prompt") { input = document.createElement("input"); d.appendChild(input); }
+    const b = document.createElement("div"); b.className = "b";
+    const btn = (label, value, cls) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; x.className = cls; x.onclick = () => { w.remove(); done(value()); }; b.appendChild(x); };
+    if (type !== "alert") btn("বাতিল", () => (type === "prompt" ? null : false), "");
+    btn("ঠিক আছে", () => (input ? input.value : true), "ok");
+    d.appendChild(b); w.appendChild(d); document.body.appendChild(w);
+    if (input) input.focus();
+  });
+  return (queue = queue.then(run));
+};
+window.alert = (m) => { dialog("alert", m); };
+window.appConfirm = (m) => dialog("confirm", m);
+window.appPrompt = (m) => dialog("prompt", m);
 }
 </script>
 </body>
