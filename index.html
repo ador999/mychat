@@ -347,6 +347,23 @@ body.dark #picker .pkact button.pkdel { color: #ef5350; }
 .tabs button.on { background: var(--accent); color: #fff; }
 .crow small { opacity: .7; }
 .crow.miss b { color: #c62828; }
+
+/* ---------- নতুন লুক (2026-12-25-a): ডার্ক মোডে ছবির ব্যাকগ্রাউন্ড ও কাচের স্টাইল ---------- */
+html:has(body.dark) { background: #0c0b17; }
+body.dark { background: linear-gradient(rgba(12,11,23,.40), rgba(12,11,23,.68)), url("bg.jpg") center / cover no-repeat fixed; }
+body.dark.purple { --accent: #7c4dff; --mine-dark: #5b2be0; }
+body.dark .screen, body.dark #auth, body.dark #msgs, body.dark #typingRow { background: transparent; }
+body.dark header, body.dark #chat header, body.dark .bar, body.dark #searchbar, body.dark .searchwrap, body.dark #replyBar { background: rgba(14,12,28,.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+body.dark .sec { background: rgba(14,12,28,.6); color: #c3adff; }
+body.dark .storybar, body.dark .row, body.dark .pick { border-color: rgba(255,255,255,.08); }
+body.dark .row { background: rgba(14,12,28,.45); margin: 6px 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; }
+body.dark .row .mail, body.dark .row .time, body.dark .empty, body.dark .tl { color: #cfd2e3; }
+body.dark .bubble { border-radius: 22px; }
+body.dark .bubble.them { background: rgba(34,31,56,.9); }
+body.dark .bubble.me { background: linear-gradient(135deg, var(--accent), var(--mine-dark)); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+body.dark .bubble.me .t { color: #fff; }
+body.dark .sring.new { border-color: #9b7bff; }
+body.dark .bar input[type=text], body.dark #searchbar input, body.dark #listSearch { background: rgba(255,255,255,.12); }
 </style>
 </head>
 <body>
@@ -708,6 +725,7 @@ del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
 let darkOn = store.get("dark") === "1";
 let soundOn = store.get("sound") !== "0";
+if (!store.get("look2")) { darkOn = true; store.set("dark", "1"); store.set("look2", "1"); } // নতুন লুক একবার চালু হবে
 function applyDark() { document.body.classList.toggle("dark", darkOn); }
 applyDark();
 
@@ -733,6 +751,7 @@ const r = document.documentElement.style;
 r.setProperty("--accent", t.a);
 r.setProperty("--mine", t.m);
 r.setProperty("--mine-dark", t.d);
+document.body.classList.toggle("purple", t === themes[0]);
 const mt = document.querySelector('meta[name="theme-color"]');
 if (mt) mt.setAttribute("content", t.a);
 }
@@ -1943,7 +1962,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-23-w";
+const APP_VERSION = "2026-12-25-a";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
