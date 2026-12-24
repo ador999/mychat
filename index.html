@@ -1943,7 +1943,7 @@ $("muteBtn").textContent = a.enabled ? "🎤" : "🔇";
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-23-o";
+const APP_VERSION = "2026-12-23-q";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4452,6 +4452,13 @@ const tone = (f, at, dur, type, vol, to) => {
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let S = null;
+/* নতুন: খেলা সেভ ও স্কোর (শুধু এই ফোনে থাকে) */
+const read = (k, d) => { try { return JSON.parse(store.get(k)) || d; } catch (e) { return d; } };
+const score = () => read("lu4score", [0,0,0,0]);
+const keep = () => {
+  if (S.over) store.del("lu4game"); else store.set("lu4game", JSON.stringify({ ...S, busy: false }));
+  slots.forEach((d, c) => d.querySelector("span").textContent = NAME[c] + "  🏆" + score()[c]);
+};
 const can = (c, d) => [0,1,2,3].filter((i) => { const p = S.t[c][i]; return p < 0 ? d === 6 : p + d <= 56; });
 const draw = (text) => {
   S.t.forEach((a, c) => a.forEach((p, i) => {
@@ -4462,6 +4469,7 @@ const draw = (text) => {
   }));
   slots.forEach((d, c) => { d.classList.toggle("on", c === S.turn); d.style.visibility = S.who.includes(c) ? "" : "hidden"; });
   slots[S.turn].appendChild(die);
+  keep();
   $("l4m").textContent = text || NAME[S.turn] + (S.dice ? ": গুটিতে চাপ দিন" : ": ছক্কা মারুন");
 };
 const next = () => { S.turn = S.who[(S.who.indexOf(S.turn) + 1) % S.who.length]; S.sixes = 0; };
@@ -4500,6 +4508,7 @@ async function move(c, i) {
   else { tone(430, 0, .11, "sine", .65, 170); tone(620, .11, .14, "triangle", .4, 310); }   /* সাধারণ ঘরে থামার শব্দ */
   if (S.t[c].every((p) => p === 56)) {
     S.over = true; S.busy = false; [523,523,523,659,784,659,784,1047].forEach((f, k) => tone(f, k * .14, .25, "triangle", .3));
+    const w = score(); w[c]++; store.set("lu4score", JSON.stringify(w));
     return draw("🏆 " + NAME[c] + " জিতেছে!");
   }
   if (!(d === 6 || cut || to === 56)) next();
@@ -4508,9 +4517,115 @@ async function move(c, i) {
 ui.querySelector("[data-x]").onclick = () => ui.classList.add("hidden");
 ui.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => { if (!S || S.over || confirm("নতুন খেলা শুরু করবেন?")) start(Number(b.dataset.n)); });
 const item = document.createElement("div"); item.className = "item"; item.innerHTML = "<span>👥 লুডু (এক ফোনে ২-৪ জন)</span>";
-item.onclick = () => { $("chatMenu").classList.add("hidden"); ui.classList.remove("hidden"); if (!S) start(4); };
+item.onclick = () => { $("chatMenu").classList.add("hidden"); ui.classList.remove("hidden"); if (!S) { const g = read("lu4game", null); if (g && g.t && !g.over) { S = g; face(S.dice || 1); draw(); } else start(4); } };
+const send = document.createElement("button"); send.type = "button"; send.textContent = "📤 স্কোর চ্যাটে পাঠান";
+send.onclick = async () => {
+  if (!me || !chatId || !canSend()) return;
+  const w = score();
+  try {
+    await addDoc(collection(db, "chats", chatId, "messages"), { text: "🎲 লুডু স্কোর: " + NAME.map((n, c) => n + " " + w[c]).join(", "), senderId: me.uid, time: serverTimestamp() });
+    send.textContent = "✅ পাঠানো হয়েছে"; setTimeout(() => send.textContent = "📤 স্কোর চ্যাটে পাঠান", 2000);
+  } catch (e) { alert("পাঠানো যায়নি: " + (e.code || e.message)); }
+};
+ui.appendChild(send);
 $("mFile").after(item);
-onAuthStateChanged(auth, (u) => { if (!u) { ui.classList.add("hidden"); S = null; } });
+let in4 = false;
+onAuthStateChanged(auth, (u) => { if (u) { in4 = true; return; } if (in4) { ui.classList.add("hidden"); S = null; store.del("lu4game"); store.del("lu4score"); } });
+}
+
+/* ========== নতুন: স্টাইলিশ প্রোফাইল ও হাইলাইট ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#pfRing{width:fit-content;margin:-64px auto 0;padding:4px;border-radius:50%;position:relative;background:conic-gradient(#ff3d77,#ffb347,#4dff9a,#3db8ff,#b56bff,#ff3d77)}#pfRing #profAv{margin:0 auto!important}" +
+  ".pfHl{display:flex;gap:12px;overflow-x:auto;padding:8px 16px}.pfHl div{flex:none;width:66px;text-align:center;font-size:12px;cursor:pointer;overflow:hidden;white-space:nowrap}" +
+  ".pfHl i{display:flex;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;border:3px solid var(--accent);background:center/cover;align-items:center;justify-content:center;font-style:normal;font-size:26px}" +
+  ".pfInfo{margin:6px 16px;padding:4px 14px;border-radius:16px;border:1px solid #8884;text-align:left}.pfInfo p{margin:8px 0}.pfSt{text-align:center;margin:4px}" +
+  ".pfDots{display:flex;gap:12px;justify-content:center;padding:8px}.pfDots button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px #000}" +
+  "#pfView{position:fixed;inset:0;z-index:65;background:#000;display:flex;align-items:center;justify-content:center}#pfView img{max-width:100%;max-height:100%}#pfView button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));border:0;border-radius:18px;padding:8px 14px;background:#fff3;color:#fff;font-size:15px}";
+document.head.appendChild(css);
+const THEMES = ["#f107a3", "#0064d6", "#008a42", "#d99a00", "#333333"];
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const ring = el("div"); ring.id = "pfRing"; $("profAv").before(ring); ring.appendChild($("profAv"));
+const card = $("profSheet").firstElementChild;
+const box = el("div"); $("profMail").after(box);
+const save = async (uid, data) => {
+  try { await setDoc(doc(db, "users", me.uid), data, { merge: true }); setTimeout(() => showProfile(uid), 300); }
+  catch (e) { alert("সেভ হয়নি: " + (e.code || e.message)); }
+};
+const upload = async (file) => {
+  if (file.size > 10 * 1024 * 1024) throw new Error("ছবি ১০ MB-র বেশি বড়");
+  const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
+  const j = await (await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd })).json();
+  if (!j.secure_url) throw new Error("আপলোড হয়নি");
+  return j.secure_url;
+};
+const pick = (title, list, done) => {
+  const inp = el("input"); inp.type = "file"; inp.accept = "image/*"; inp.multiple = true;
+  inp.onchange = async () => {
+    try {
+      const urls = [];
+      for (const f of Array.from(inp.files).slice(0, 10)) urls.push(await upload(f));
+      if (urls.length) done(urls);
+    } catch (e) { alert(e.message); }
+  };
+  inp.click();
+};
+/* হাইলাইট দেখা: চাপ দিলে পরের ছবি */
+const view = (uid, idx) => {
+  const all = (usersMap[uid] && usersMap[uid].highlights) || [], h = all[idx];
+  if (!h) return;
+  let i = 0;
+  const v = el("div"); v.id = "pfView";
+  const img = el("img"); img.src = h.p[0];
+  img.onclick = () => { if (++i >= h.p.length) return v.remove(); img.src = h.p[i]; };
+  const x = el("button", "✕"); x.style.right = "14px"; x.onclick = () => v.remove();
+  v.append(img, x);
+  if (uid === me.uid) {
+    const add = el("button", "+ ছবি"); add.style.left = "14px";
+    add.onclick = () => pick(h.t, h.p, (urls) => { v.remove(); save(uid, { highlights: all.map((o, k) => k === idx ? { t: o.t, p: [...o.p, ...urls].slice(-20) } : o) }); });
+    const del = el("button", "🗑 সরান"); del.style.left = "100px";
+    del.onclick = () => { if (confirm("এই হাইলাইট সরাবেন?")) { v.remove(); save(uid, { highlights: all.filter((o, k) => k !== idx) }); } };
+    v.append(add, del);
+  }
+  document.body.appendChild(v);
+};
+const edit = () => {
+  const cur = (usersMap[me.uid] && usersMap[me.uid].pf) || {};
+  const o = el("div", "", "overlay"), c = el("div", "", "card"); c.style.padding = "16px";
+  const fields = [["status", "স্ট্যাটাস (যেমন 😎 ব্যস্ত)"], ["city", "শহর"], ["bday", "জন্মদিন"], ["likes", "পছন্দ"]].map(([k, ph]) => {
+    const i = el("input"); i.placeholder = ph; i.value = cur[k] || ""; i.maxLength = 60;
+    i.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;font-size:16px"; c.appendChild(i); return [k, i];
+  });
+  const ok = el("button", "সেভ করুন"); ok.style.cssText = "width:100%;padding:12px;font-size:16px";
+  ok.onclick = () => { o.remove(); save(me.uid, { pf: Object.fromEntries(fields.map(([k, i]) => [k, i.value.trim()])) }); };
+  c.appendChild(ok); o.appendChild(c); o.onclick = (e) => { if (e.target === o) o.remove(); }; document.body.appendChild(o);
+};
+const oldShow = showProfile;
+showProfile = function (uid) {
+  oldShow(uid);
+  const u = usersMap[uid] || {}, pf = u.pf || {}, self = uid === me.uid, color = THEMES[u.pfTheme] || "";
+  if (color) card.style.setProperty("--accent", color); else card.style.removeProperty("--accent");
+  const cover = $("pfCover");
+  if (!u.cover) cover.style.backgroundImage = "linear-gradient(135deg,#7b2ff7," + (color || "#f107a3") + " 60%,#ffb347)";
+  box.textContent = "";
+  if (pf.status) box.appendChild(el("div", pf.status, "pfSt"));
+  const row = el("div", "", "pfHl"), hs = u.highlights || [];
+  const circle = (label, url, fn) => { const d = el("div"), i = el("i", url ? "" : "+"); if (url) i.style.backgroundImage = 'url("' + encodeURI(url) + '")'; d.append(i, el("span", label)); d.onclick = fn; row.appendChild(d); };
+  if (self && hs.length < 10) circle("নতুন", "", () => {
+    const t = (prompt("হাইলাইটের নাম (যেমন: পরিবার)") || "").trim().slice(0, 20);
+    if (t) pick(t, [], (urls) => save(uid, { highlights: [...hs, { t, p: urls }] }));
+  });
+  hs.forEach((h, i) => circle(h.t, h.p[0], () => view(uid, i)));
+  if (row.children.length) box.appendChild(row);
+  const info = [["📍 শহর: ", pf.city], ["🎂 জন্মদিন: ", pf.bday], ["❤️ পছন্দ: ", pf.likes]].filter(([, v]) => v);
+  if (info.length) { const c = el("div", "", "pfInfo"); info.forEach(([a, v]) => c.appendChild(el("p", a + v))); box.appendChild(c); }
+  if (self) {
+    const r = el("div", "", "pfRow"), b = el("button", "✏️ তথ্য ও স্ট্যাটাস"); b.type = "button"; b.onclick = edit; r.appendChild(b); box.appendChild(r);
+    const dots = el("div", "", "pfDots");
+    THEMES.forEach((t, i) => { const d = el("button"); d.type = "button"; d.style.background = t; d.setAttribute("aria-label", "থিম " + (i + 1)); d.onclick = () => save(uid, { pfTheme: i }); dots.appendChild(d); });
+    box.appendChild(dots);
+  }
+};
 }
 </script>
 </body>
