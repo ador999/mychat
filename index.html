@@ -1862,9 +1862,9 @@ if (p.iceGatheringState === "complete") { clearTimeout(t); res(); }
 });
 }
 let callTimer = null, callT0 = 0, callKind = "video";
-function setWho(name, type) {
+function setWho(name, type, photo) {
 callKind = type;
-$("cAv").textContent = (name || "?").trim().charAt(0).toUpperCase();
+setAvatar($("cAv"), name, photo);
 $("cName").textContent = name || "";
 $("cTimer").textContent = "";
 $("callWho").classList.remove("hidden");
@@ -1882,7 +1882,8 @@ if (callKind === "video" && pc) $("callStatus").textContent = "কথা চল�
 }
 async function setupCall(id, type) {
 callId = id;
-setWho(nameOf(id.split("_").find((u) => u !== me.uid)), type);
+const peer = id.split("_").find((u) => u !== me.uid);
+setWho(nameOf(peer), type, (usersMap[peer] || {}).photo);
 localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === "video" });
 pc = new RTCPeerConnection(ICE);
 localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
@@ -1988,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-b";
+const APP_VERSION = "2026-12-25-c";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
