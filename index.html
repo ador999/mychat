@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-v";
+const APP_VERSION = "2026-12-25-y";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -4849,6 +4849,64 @@ css.textContent = "#profSheet #pvOn,#profSheet #profSub,#profSheet .card>.pfRow{
 "#list #pfNav button:last-child{color:#ddd}#list #pfNav button:first-child{color:#ffd54a}";
 document.head.appendChild(css);
 $("list").appendChild($("pfNav"));
+}
+
+/* ========== নতুন: প্রোফাইলে অ্যাপ রিফ্রেশ বাটন (2026-12-25-w) ========== */
+{
+const b = document.createElement("button");
+b.id = "pfRef"; b.type = "button"; b.textContent = "🔄"; b.title = "Refresh"; b.setAttribute("aria-label", "Refresh");
+b.style.cssText = "position:absolute;right:12px;top:8px;width:38px;height:38px;padding:0;border:1px solid #fff4;border-radius:50%;background:#0009;font-size:18px";
+b.onclick = async () => { b.disabled = true; b.textContent = "⏳"; await forceUpdate(); };
+$("pfTop").style.position = "relative";
+$("pfTop").appendChild(b);
+}
+
+/* ========== নতুন: প্রোফাইল নিচে টানলে রিফ্রেশ (2026-12-25-x) ========== */
+{
+const card = $("profSheet").firstElementChild;
+const css = document.createElement("style");
+css.textContent = "#profSheet #pfRef{display:none!important}#profSheet .card{overscroll-behavior-y:contain}" +
+"#pfPull{position:fixed;left:50%;top:-50px;transform:translateX(-50%);z-index:60;width:40px;height:40px;border-radius:50%;background:#000d;border:1px solid #fff4;display:flex;align-items:center;justify-content:center;font-size:19px}";
+document.head.appendChild(css);
+const dot = document.createElement("div"); dot.id = "pfPull"; dot.textContent = "🔄"; card.appendChild(dot);
+let y = null, x = 0, pull = 0, busy = false;
+const reset = () => { y = null; pull = 0; dot.style.top = "-50px"; };
+card.addEventListener("touchstart", (e) => { if (!busy && e.touches.length === 1 && card.scrollTop <= 0) { y = e.touches[0].clientY; x = e.touches[0].clientX; pull = 0; } else reset(); }, { passive: true });
+card.addEventListener("touchmove", (e) => {
+  if (y === null) return;
+  const dy = e.touches[0].clientY - y;
+  if (card.scrollTop > 0 || e.touches.length > 1 || Math.abs(e.touches[0].clientX - x) > Math.max(30, dy)) return reset();
+  pull = dy;
+  dot.style.top = Math.min(Math.max(dy / 2 - 40, -50), 70) + "px";
+  dot.style.opacity = dy > 110 ? "1" : ".5";
+}, { passive: true });
+card.addEventListener("touchend", async () => {
+  if (y === null || pull <= 110) return reset();
+  busy = true; y = null; dot.textContent = "⏳";
+  await forceUpdate();
+});
+card.addEventListener("touchcancel", reset);
+}
+
+/* ========== নতুন: Visitors/About ও মেনুর Settings সরানো (2026-12-25-y) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const css = document.createElement("style");
+css.textContent = "#profSheet #pfTabs button[data-k=v],#profSheet #pfTabs button[data-k=i],#profSheet #pvBox,#hmSet{display:none!important}";
+document.head.appendChild(css);
+const mine = () => $("profSheet").dataset.uid === me.uid;
+/* বায়ো বা শহরের লেখায় চাপ দিলে বদলানো যাবে */
+[$("profBio"), $("pfSay")].forEach((e) => { e.onclick = () => { if (mine()) $("profEdit").click(); }; });
+$("pfCity").onclick = () => { const b = $("pfBox").querySelector(".pfRow button"); if (mine() && b) b.click(); };
+const oldShow = showProfile;
+showProfile = function (uid) {
+  oldShow(uid);
+  if (uid !== me.uid) return;
+  if (!(usersMap[uid] || {}).bio) { $("profBio").style.display = ""; $("profBio").textContent = T("+ বায়ো লিখুন", "+ Add bio"); }
+  if (!$("pfCity").textContent) $("pfCity").textContent = T("📍 + তথ্য যোগ করুন", "📍 + Add info");
+  const tab = $("profSheet").firstElementChild.dataset.tab;
+  if (tab !== "p" && tab !== "h") $("pfTabs").querySelector("button[data-k=p]").click();
+};
 }
 </script>
 </body>
