@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-u";
+const APP_VERSION = "2026-12-25-v";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -4836,6 +4836,19 @@ showProfile = function (uid) {
 
 const oldBack = handleBack;
 handleBack = function () { if (gs) { closeGs(); return true; } return oldBack(); };
+}
+
+/* ========== নতুন: বার মূল পেজে, প্রোফাইল পরিষ্কার (2026-12-25-v) ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#profSheet #pvOn,#profSheet #profSub,#profSheet .card>.pfRow{display:none!important}" + /* অনলাইন লেখা, মেসেজ/কল/ভিডিও/স্টোরি বাটন */
+"#profSheet .card{padding-bottom:20px!important}" +
+"#profSheet #pfCover button:nth-of-type(3){right:52px!important}" + /* ক্যামেরা ও মুছুন বাটন যেন একটার ওপর আরেকটা না থাকে */
+"#list{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}" +
+"#aiFab{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}" +
+"#list #pfNav button:last-child{color:#ddd}#list #pfNav button:first-child{color:#ffd54a}";
+document.head.appendChild(css);
+$("list").appendChild($("pfNav"));
 }
 </script>
 </body>
