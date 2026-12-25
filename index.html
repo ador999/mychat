@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-j";
+const APP_VERSION = "2026-12-25-k";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4304,6 +4304,8 @@ if (held) held = false; else toggle(row.dataset.cid);
 /* ========== নতুন: গোপন মেসেজ (2026-12-25-j) ========== */
 {
 const HIDE = "🔒 গোপন মেসেজ";
+const MARK = "\u2063\u2062\u2063"; /* অদৃশ্য চিহ্ন: ডেটাবেসে বাড়তি ফিল্ড লাগে না */
+const isSecret = (m) => !!m.secret || (m.text || "").startsWith(MARK);
 let secretOn = false;
 const css = document.createElement("style");
 css.textContent = "#secBtn{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(128,128,128,.25);font-size:18px;padding:0}#secBtn.on{background:#6d3cf0}.bubble.secret{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.bubble.secret .stx{filter:blur(7px)}.bubble.secret.peek .stx{filter:none}.bubble .slbl{display:block;font-size:11px;opacity:.8;margin-top:4px}";
@@ -4320,7 +4322,7 @@ const cid = chatId;
 $("text").value = ""; $("text").dispatchEvent(new Event("input"));
 setOn(false);
 try {
-await addDoc(collection(db, "chats", cid, "messages"), withReply({ text, secret: true, senderId: me.uid, time: serverTimestamp() }, cid));
+await addDoc(collection(db, "chats", cid, "messages"), withReply({ text: MARK + text, senderId: me.uid, time: serverTimestamp() }, cid));
 } catch (e) { alert("মেসেজ যায়নি: " + (e.code || e.message)); }
 };
 const take = () => secretOn && !editing && !!$("text").value.trim();
@@ -4329,14 +4331,14 @@ document.addEventListener("click", (e) => { if (e.target.closest && e.target.clo
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === $("text") && take()) stopAll(e); }, true);
 /* আগের ফাংশন অক্ষত, ওপরে একটা স্তর */
 const oldPreview = previewOf;
-previewOf = function (m, isGroup) { return oldPreview(m.secret ? Object.assign({}, m, { text: HIDE }) : m, isGroup); };
+previewOf = function (m, isGroup) { return oldPreview(isSecret(m) ? Object.assign({}, m, { text: HIDE }) : m, isGroup); };
 const oldReply = setReply;
-setReply = function (id, m) { return oldReply(id, m.secret ? Object.assign({}, m, { text: HIDE }) : m); };
+setReply = function (id, m) { return oldReply(id, isSecret(m) ? Object.assign({}, m, { text: HIDE }) : m); };
 const oldMsgs = renderMsgs;
 renderMsgs = function (scroll) {
 oldMsgs(scroll);
 lastDocs.forEach((d) => {
-if (!d.data().secret) return;
+if (!isSecret(d.data())) return;
 const b = $("msgs").querySelector('.bubble[data-mid="' + d.id + '"]');
 if (!b) return;
 const sp = b.querySelector(":scope > span:not(.t):not(.who)");
