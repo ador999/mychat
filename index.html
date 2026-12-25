@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-e";
+const APP_VERSION = "2026-12-25-f";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4231,6 +4231,75 @@ $("lv").style.filter = ""; $("rv").style.filter = "";
 };
 const ob = new MutationObserver(sync);
 ["callUI", "lv", "rv"].forEach((id) => ob.observe($(id), { attributes: true, attributeFilter: ["class"] }));
+}
+/* ========== নতুন: চ্যাট মার্ক করে ডিলিট (2026-12-25-f) ========== */
+{
+const sel = new Set();
+const cutMap = () => (me && usersMap[me.uid] && usersMap[me.uid].cleared) || {};
+const gone = (id) => !!cutMap()[id] && (!lastMsg[id] || tsOf(lastMsg[id]) <= cutMap()[id]);
+const css = document.createElement("style");
+css.textContent = "#list .row[data-cid]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#list .row.picked{background:rgba(124,77,255,.45);outline:2px solid #9b7bff;outline-offset:-2px}#selBar{position:fixed;top:0;left:0;right:0;max-width:600px;margin:0 auto;z-index:15;display:flex;gap:12px;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;background:#1d1a33;color:#fff}#selBar.hidden{display:none}#selBar span{flex:1;font-weight:700}#selBar button{border:0;border-radius:18px;padding:9px 16px;font:inherit;color:#fff;background:rgba(255,255,255,.15)}#selBar .del{background:#d3202f}";
+document.head.appendChild(css);
+const bar = document.createElement("div"); bar.id = "selBar"; bar.className = "hidden";
+const count = document.createElement("span");
+const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "🗑 ডিলিট";
+const no = document.createElement("button"); no.type = "button"; no.textContent = "✕"; no.setAttribute("aria-label", "বাতিল");
+bar.append(count, del, no);
+$("list").appendChild(bar);
+const refresh = () => {
+$("list").querySelectorAll(".row[data-cid]").forEach((r) => r.classList.toggle("picked", sel.has(r.dataset.cid)));
+bar.classList.toggle("hidden", !sel.size);
+count.textContent = sel.size + "টি নির্বাচিত";
+};
+const toggle = (id) => { if (sel.has(id)) sel.delete(id); else sel.add(id); refresh(); };
+no.onclick = () => { sel.clear(); refresh(); };
+del.onclick = async () => {
+const ids = [...sel];
+if (!ids.length || !(await window.appConfirm(ids.length + "টি চ্যাট ডিলিট করবেন? শুধু আপনার কাছ থেকে মুছবে।"))) return;
+const cut = {};
+ids.forEach((id) => { cut[id] = lastMsg[id] ? tsOf(lastMsg[id]) : Date.now(); });
+try {
+await setDoc(doc(db, "users", me.uid), { cleared: cut }, { merge: true });
+if (usersMap[me.uid]) usersMap[me.uid].cleared = Object.assign({}, cutMap(), cut);
+sel.clear(); refresh(); renderLists();
+} catch (e) { alert("ডিলিট করা যায়নি: " + (e.code || e.message)); }
+};
+/* আগের ফাংশন অক্ষত রেখে ওপরে একটা স্তর */
+const oldRow = makeRow;
+makeRow = function (it) {
+const row = oldRow(it);
+row.dataset.cid = it.id;
+if (gone(it.id) && !listFilter) row.style.display = "none";
+if (sel.has(it.id)) row.classList.add("picked");
+return row;
+};
+const oldUnread = unreadOf;
+unreadOf = function (id) { return gone(id) ? 0 : oldUnread(id); };
+const oldMsgs = renderMsgs;
+renderMsgs = function (scroll) {
+const cut = cutMap()[chatId];
+if (cut) lastDocs = lastDocs.filter((d) => tsOf(d.data()) > cut);
+return oldMsgs(scroll);
+};
+/* চেপে ধরলে মার্ক */
+let timer = null, held = false, x = 0, y = 0;
+const stopHold = () => { clearTimeout(timer); timer = null; };
+$("list").addEventListener("pointerdown", (e) => {
+const row = e.target.closest(".row[data-cid]");
+held = false; stopHold();
+if (!row) return;
+x = e.clientX; y = e.clientY;
+timer = setTimeout(() => { held = true; toggle(row.dataset.cid); }, 500);
+}, true);
+$("list").addEventListener("pointermove", (e) => { if (Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 12) stopHold(); }, true);
+["pointerup", "pointercancel"].forEach((n) => $("list").addEventListener(n, stopHold, true));
+$("list").addEventListener("contextmenu", (e) => { if (e.target.closest(".row[data-cid]")) e.preventDefault(); }, true);
+$("list").addEventListener("click", (e) => {
+const row = e.target.closest(".row[data-cid]");
+if (!row || !(held || sel.size)) return;
+e.preventDefault(); e.stopPropagation();
+if (held) held = false; else toggle(row.dataset.cid);
+}, true);
 }
 </script>
 </body>
