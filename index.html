@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-g";
+const APP_VERSION = "2026-12-26-h";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -2216,7 +2216,7 @@ try {
 const ps = await getDocs(collection(base, "participants"));
 others = ps.docs.filter((d) => d.id !== me.uid && Date.now() - ((d.data().ts) || 0) < GFRESH).map((d) => d.id);
 } catch (e) { alert("কলে যোগ দেওয়া যায়নি: " + (e.code || e.message)); return; }
-if (others.length >= GMAX - 1) { alert("কলে সর্বোচ্চ ৪ জন থাকতে পারবে"); return; }
+if (others.length >= GMAX) { alert("কলে সর্বোচ্চ ৪ জন থাকতে পারবে"); return; }
 
 const g = { gid, type, peers: {}, early: {}, unsubs: [], timer: null };
 try {
@@ -5181,6 +5181,191 @@ updateSub = function () {
   oldSub();
   if (v) { const u = usersMap[me.uid] || {}; setAvatar($("chatAv"), u.name || "?", u.photo); }
 };
+}
+/* ========== নতুন: গ্রুপ কল - সদস্য বাছাই, ৪ ভাগ স্ক্রিন, সদস্য যোগ (2026-12-26-h) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const el = (tag, id, text) => { const x = document.createElement(tag); if (id) x.id = id; if (text) x.textContent = text; if (tag === "button") x.type = "button"; return x; };
+const css = el("style");
+css.textContent = "#gpBox{position:fixed;inset:0;max-width:600px;margin:0 auto;z-index:45;background:#0008;display:flex;align-items:flex-end}#gpBox .card{width:100%;max-height:75%;overflow-y:auto;background:#1b1930;color:#fff;border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px))}#gpBox h3{font-size:19px;margin:12px 0}" +
+  "#gpBox .gpRow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff14}#gpBox .gpRow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gpBox .gpRow small{opacity:.7}#gpBox .gpRow button{border:0;border-radius:20px;padding:8px 18px;background:#7c4dff55;color:#fff;font-size:16px}" +
+  "#gpBox .gpRow input{width:24px;height:24px;accent-color:#7c4dff}#gpGo{width:100%;margin-top:16px;padding:15px;border:0;border-radius:16px;background:#7c4dff;color:#fff;font-size:17px;font-weight:700}#gpGo:disabled{opacity:.4}" +
+  "#gcAdd{right:64px}#gcTime{position:absolute;top:calc(46px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font-size:13px;z-index:3;pointer-events:none;text-shadow:0 1px 4px #000}#callUI:not(.gcall) :is(#gcAdd,#gcTime,#gcMe),#callUI.mini :is(#gcTime,#gcMe){display:none!important}" +
+  "#callUI.gcall #callStatus{font-size:16px;padding:0 112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+  ".gtile s{position:absolute;right:10px;bottom:8px;text-decoration:none;font-size:15px;z-index:1}.gtile span{z-index:1}.gtile .gav{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:76px;height:76px;font-size:32px}" +
+  /* ভিডিও কল: ক্যামেরার ছবি না থাকলে পেছনের অবতার ঢাকা পড়বে */
+  "#callUI.gcall .gtile video{position:relative}#callUI.gcall.voice .gtile video{opacity:0}#callUI.gcall:not(.voice) .gtile .gav{display:none}" +
+  /* ২-৩ জন: ওপর-নিচে বড়, নিজেরটা কোণায় */
+  "#callUI.gcall:not(.mini) #lv{top:auto!important;bottom:calc(110px + env(safe-area-inset-bottom,0px));border:2px solid #fff8}" +
+  "#callUI.gcall.four:not(.mini) #lv{left:calc(50% + 1px);right:0;top:calc(50% + 1px)!important;bottom:0;width:calc(50% - 1px);height:calc(50% - 1px);border:0;border-radius:0;z-index:1}" +
+  "#callUI.gcall.four:not(.mini) #gcGrid{grid-template-rows:1fr 1fr}#callUI.gcall.four:not(.mini) .gtile:nth-child(3) :is(span,s),#callUI.gcall.four:not(.mini) #gcMe{bottom:calc(108px + env(safe-area-inset-bottom,0px))}" +
+  "#gcMe{position:absolute;left:calc(50% + 9px);bottom:calc(8px + env(safe-area-inset-bottom,0px));color:#fff;font-size:14px;z-index:2;text-shadow:0 1px 4px #000;pointer-events:none}#callUI.gcall:not(.four) #gcMe{display:none}";
+document.head.appendChild(css);
+
+const addBtn = el("button", "gcAdd", "👤+"); addBtn.className = "ctop"; addBtn.setAttribute("aria-label", T("সদস্য যোগ", "Add member"));
+const time = el("div", "gcTime"), meName = el("div", "gcMe", T("আপনি", "You"));
+$("callUI").append(addBtn, time, meName);
+
+const membersOf = (gid) => (((groupsCache.find((g) => g.id === gid) || {}).members) || []).filter((u) => u !== me.uid);
+const base = (gid) => doc(db, "groupCalls", gid);
+let inCall = new Set(), muted = {}, sheet = null, live = null;
+
+const closeSheet = () => { if (sheet) { sheet.box.remove(); sheet = null; } };
+const openSheet = (title, draw) => {
+  closeSheet();
+  const box = el("div", "gpBox"), card = el("div"); card.className = "card"; box.appendChild(card);
+  box.onclick = (e) => { if (e.target === box) closeSheet(); };
+  document.body.appendChild(box);
+  sheet = { box, paint: () => { card.innerHTML = ""; card.appendChild(el("h3", "", title)); draw(card); } };
+  sheet.paint();
+};
+const person = (uid, right) => {
+  const u = usersMap[uid] || {}, r = el("label"); r.className = "gpRow";
+  const av = el("div"); av.className = "avatar"; setAvatar(av, u.name || "?", u.photo);
+  r.append(av, el("b", "", nameOf(uid)), right);
+  return r;
+};
+
+/* ১) কল শুরুর আগে সদস্য বাছাই */
+const pickThenCall = (gid, type) => {
+  const all = membersOf(gid), chosen = new Set(all.length <= GMAX - 1 ? all : []);
+  openSheet(T("সদস্য বাছাই করুন (সর্বোচ্চ ৩ জন)", "Choose members (up to 3)"), (card) => {
+    const go = el("button", "gpGo");
+    const label = () => { go.textContent = (type === "video" ? "🎥 " : "📞 ") + T(chosen.size + " জনকে কল করুন", "Call " + chosen.size + " selected"); go.disabled = !chosen.size; };
+    all.forEach((uid) => {
+      const c = el("input"); c.type = "checkbox"; c.checked = chosen.has(uid);
+      c.onchange = () => {
+        if (c.checked && chosen.size >= GMAX - 1) { c.checked = false; return; }
+        if (c.checked) chosen.add(uid); else chosen.delete(uid);
+        label();
+      };
+      card.appendChild(person(uid, c));
+    });
+    go.onclick = async () => {
+      closeSheet();
+      const pick = {}; chosen.forEach((u) => { pick[u] = Date.now(); });
+      try { if (!isLive(gid)) await setDoc(base(gid), { pick }); } catch (e) {}
+      joinGroupCall(gid, type);
+    };
+    label(); card.appendChild(go);
+  });
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("#callA,#callV");
+  if (!b || !me || !chatIsGroup || !chatId || gc || pc || isLive(chatId) || !membersOf(chatId).length) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  pickThenCall(chatId, b.id === "callV" ? "video" : "audio");
+}, true);
+
+/* বাছাই করা না হলে ফোন বাজবে না */
+const oldRing = startRing;
+startRing = function (kind) {
+  if (incoming && incoming.group && incoming.d.pick && !incoming.d.pick[me.uid]) { hideIncoming(); return; }
+  return oldRing(kind);
+};
+
+/* ২) কল চলাকালীন "সদস্য যোগ" */
+addBtn.onclick = () => {
+  if (!gc) return;
+  const gid = gc.gid;
+  openSheet(T("সদস্য যোগ করুন", "Add members"), (card) => {
+    membersOf(gid).forEach((uid) => {
+      const rung = live && live.pick && live.pick[uid];
+      let right;
+      if (inCall.has(uid)) right = el("small", "", T("কলে আছেন", "In call"));
+      else if (rung && Date.now() - rung < 45000) right = el("small", "", T("রিং হচ্ছে…", "Ringing…"));
+      else {
+        right = el("button", "", "📞");
+        right.onclick = async (e) => {
+          e.preventDefault();
+          if (inCall.size >= GMAX) { alert(T("কলে সর্বোচ্চ ৪ জন থাকতে পারবে", "A call can have up to 4 people")); return; }
+          try { await setDoc(base(gid), { pick: { [uid]: Date.now() } }, { merge: true }); }
+          catch (er) { alert(T("কল করা যায়নি: ", "Could not call: ") + (er.code || er.message)); }
+        };
+      }
+      card.appendChild(person(uid, right));
+    });
+  });
+};
+
+/* কল চলার মাঝে কাউকে ডাকলে তার ফোন বাজবে */
+const rungSeen = {}, pickSubs = {};
+const oldWatch = watchGroupCalls;
+watchGroupCalls = function () {
+  oldWatch();
+  const ids = groupsCache.map((g) => g.id);
+  Object.keys(pickSubs).forEach((id) => { if (!ids.includes(id)) { pickSubs[id](); delete pickSubs[id]; } });
+  ids.forEach((id) => {
+    if (pickSubs[id]) return;
+    pickSubs[id] = onSnapshot(base(id), (s) => {
+      const d = s.exists() ? s.data() : null, t = d && d.pick && me && d.pick[me.uid];
+      if (!t || rungSeen[id] === t) return;
+      rungSeen[id] = t;
+      if (!d.active || Math.abs(Date.now() - t) > 45000 || gc || pc || incoming) return;
+      incoming = { id, d, group: true };
+      setAvatar($("inAv"), gName(id), "");
+      $("inWho").textContent = gName(id) + T(d.type === "video" ? "-এ ভিডিও কলে ডাকছে" : "-এ ভয়েস কলে ডাকছে", " is calling you");
+      $("incoming").classList.remove("hidden");
+      oldRing("in");
+    }, () => {});
+  });
+};
+
+/* ৩) স্ক্রিন সাজানো */
+const decorate = () => {
+  const tiles = [...$("gcGrid").children];
+  const four = tiles.length >= 3;
+  $("callUI").classList.toggle("four", four);
+  if (!$("callUI").classList.contains("mini")) $("gcGrid").style.gridTemplateColumns = four ? "1fr 1fr" : "1fr";
+  tiles.forEach((w) => {
+    const uid = w.id.slice(4);
+    if (!w.querySelector(".gav")) {
+      const u = usersMap[uid] || {}, av = el("div"); av.className = "avatar gav"; setAvatar(av, u.name || "?", u.photo);
+      w.prepend(av); w.appendChild(el("s"));
+    }
+    w.querySelector("s").textContent = muted[uid] ? "🔇" : "🎤";
+  });
+};
+const oldLayout = gLayout;
+gLayout = function () { oldLayout(); decorate(); };
+
+let subs = [], tick = null, current = null;
+const stop = () => {
+  subs.forEach((u) => u()); subs = []; clearInterval(tick); current = null; inCall = new Set(); muted = {}; live = null;
+  closeSheet(); $("callUI").classList.remove("gcall", "four", "voice"); time.textContent = "";
+};
+const start = (g) => {
+  stop(); current = g;
+  $("callUI").classList.add("gcall"); $("callUI").classList.toggle("voice", g.type !== "video");
+  const t0 = Date.now();
+  const clock = () => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    time.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    if (sheet) sheet.paint();
+  };
+  clock(); tick = setInterval(clock, 1000);
+  subs.push(onSnapshot(collection(base(g.gid), "participants"), (snap) => {
+    inCall = new Set(); muted = {};
+    snap.docs.forEach((d) => { if (Date.now() - ((d.data().ts) || 0) < GFRESH) { inCall.add(d.id); muted[d.id] = !!d.data().muted; } });
+    decorate(); if (sheet) sheet.paint();
+  }, () => {}));
+  subs.push(onSnapshot(base(g.gid), (s) => { live = s.exists() ? s.data() : null; if (sheet) sheet.paint(); }, () => {}));
+  decorate();
+};
+const oldJoin = joinGroupCall;
+joinGroupCall = async function (gid, type) {
+  await oldJoin(gid, type);
+  if (gc && gc.gid === gid && current !== gc) start(gc);
+};
+const oldLeave = leaveGroupCall;
+leaveGroupCall = async function () { stop(); return oldLeave(); };
+$("muteBtn").addEventListener("click", () => {
+  if (!gc) return;
+  const off = $("muteBtn").classList.contains("off");
+  setDoc(doc(base(gc.gid), "participants", me.uid), { muted: off }, { merge: true }).catch(() => {});
+});
+const oldBack = handleBack;
+handleBack = function () { if (sheet) { closeSheet(); return true; } return oldBack(); };
 }
 </script>
 </body>
