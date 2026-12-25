@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-k";
+const APP_VERSION = "2026-12-25-l";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4154,14 +4154,14 @@ const sendReport = async () => {
 const pickReport = () => {
 const o = mk("div"); o.className = "overlay"; o.style.zIndex = "60";
 const c = mk("div"); c.className = "card";
-c.appendChild(mk("h3", "কাকে রিপোর্ট করবেন?"));
+c.appendChild(mk("h3", (store.get("lang") === "en" ? "Who do you want to report?" : "কাকে রিপোর্ট করবেন?")));
 const ids = Object.keys(usersMap).filter((id) => id !== me.uid);
 ids.forEach((id) => {
 const it = mk("div", nameOf(id)); it.className = "item";
 it.onclick = () => { o.remove(); target = id; sendReport(); };
 c.appendChild(it);
 });
-if (!ids.length) c.appendChild(mk("h3", "কাউকে পাওয়া যায়নি"));
+if (!ids.length) c.appendChild(mk("h3", (store.get("lang") === "en" ? "No one found" : "কাউকে পাওয়া যায়নি")));
 o.onclick = (ev) => { if (ev.target === o) o.remove(); };
 o.appendChild(c); document.body.appendChild(o);
 };
@@ -4197,7 +4197,7 @@ const mark = () => bar.querySelectorAll("button").forEach((b) => b.classList.tog
 const send = () => { if (callId) updateDoc(doc(db, "calls", callId), { ["vf_" + me.uid]: mine }).catch(() => {}); };
 Object.keys(VF).forEach((k) => {
 const b = document.createElement("button");
-b.type = "button"; b.dataset.k = k; b.textContent = VF[k][0];
+b.type = "button"; b.dataset.k = k; b.textContent = k === "none" && store.get("lang") === "en" ? "Normal" : VF[k][0];
 b.onclick = () => {
 mine = k; $("lv").style.filter = VF[k][1]; mark(); bar.classList.add("hidden");
 if ($("rv").srcObject) send();
@@ -4242,27 +4242,27 @@ css.textContent = "#list .row[data-cid]{user-select:none;-webkit-user-select:non
 document.head.appendChild(css);
 const bar = document.createElement("div"); bar.id = "selBar"; bar.className = "hidden";
 const count = document.createElement("span");
-const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "🗑 ডিলিট";
+const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = (store.get("lang") === "en" ? "🗑 Delete" : "🗑 ডিলিট");
 const no = document.createElement("button"); no.type = "button"; no.textContent = "✕"; no.setAttribute("aria-label", "বাতিল");
 bar.append(count, del, no);
 $("list").appendChild(bar);
 const refresh = () => {
 $("list").querySelectorAll(".row[data-cid]").forEach((r) => r.classList.toggle("picked", sel.has(r.dataset.cid)));
 bar.classList.toggle("hidden", !sel.size);
-count.textContent = sel.size + "টি নির্বাচিত";
+count.textContent = sel.size + (store.get("lang") === "en" ? " selected" : "টি নির্বাচিত");
 };
 const toggle = (id) => { if (sel.has(id)) sel.delete(id); else sel.add(id); refresh(); };
 no.onclick = () => { sel.clear(); refresh(); };
 del.onclick = async () => {
 const ids = [...sel];
-if (!ids.length || !(await window.appConfirm(ids.length + "টি চ্যাট ডিলিট করবেন? শুধু আপনার কাছ থেকে মুছবে।"))) return;
+if (!ids.length || !(await window.appConfirm(store.get("lang") === "en" ? "Delete " + ids.length + " chat(s)? Only for you." : ids.length + "টি চ্যাট ডিলিট করবেন? শুধু আপনার কাছ থেকে মুছবে।"))) return;
 const cut = {};
 ids.forEach((id) => { cut[id] = lastMsg[id] ? tsOf(lastMsg[id]) : Date.now(); });
 try {
 await setDoc(doc(db, "users", me.uid), { cleared: cut }, { merge: true });
 if (usersMap[me.uid]) usersMap[me.uid].cleared = Object.assign({}, cutMap(), cut);
 sel.clear(); refresh(); renderLists();
-} catch (e) { alert("ডিলিট করা যায়নি: " + (e.code || e.message)); }
+} catch (e) { alert((store.get("lang") === "en" ? "Could not delete: " : "ডিলিট করা যায়নি: ") + (e.code || e.message)); }
 };
 /* আগের ফাংশন অক্ষত রেখে ওপরে একটা স্তর */
 const oldRow = makeRow;
@@ -4303,7 +4303,7 @@ if (held) held = false; else toggle(row.dataset.cid);
 }
 /* ========== নতুন: গোপন মেসেজ (2026-12-25-j) ========== */
 {
-const HIDE = "🔒 গোপন মেসেজ";
+const HIDE = (store.get("lang") === "en" ? "🔒 Secret message" : "🔒 গোপন মেসেজ");
 const MARK = "\u2063\u2062\u2063"; /* অদৃশ্য চিহ্ন: ডেটাবেসে বাড়তি ফিল্ড লাগে না */
 const isSecret = (m) => !!m.secret || (m.text || "").startsWith(MARK);
 let secretOn = false;
@@ -4311,7 +4311,7 @@ const css = document.createElement("style");
 css.textContent = "#secBtn{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(128,128,128,.25);font-size:18px;padding:0}#secBtn.on{background:#6d3cf0}.bubble.secret{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.bubble.secret .stx{filter:blur(7px)}.bubble.secret.peek .stx{filter:none}.bubble .slbl{display:block;font-size:11px;opacity:.8;margin-top:4px}";
 document.head.appendChild(css);
 const lock = document.createElement("button");
-lock.type = "button"; lock.id = "secBtn"; lock.textContent = "🔒"; lock.setAttribute("aria-label", "গোপন মেসেজ");
+lock.type = "button"; lock.id = "secBtn"; lock.textContent = "🔒"; lock.setAttribute("aria-label", (store.get("lang") === "en" ? "Secret message" : "গোপন মেসেজ"));
 $("send").parentNode.insertBefore(lock, $("send"));
 const setOn = (v) => { secretOn = v; lock.classList.toggle("on", v); };
 lock.onclick = () => setOn(!secretOn);
@@ -4344,7 +4344,7 @@ if (!b) return;
 const sp = b.querySelector(":scope > span:not(.t):not(.who)");
 if (!sp) return;
 b.classList.add("secret"); sp.classList.add("stx");
-const l = document.createElement("span"); l.className = "slbl"; l.textContent = HIDE + " · চেপে ধরুন";
+const l = document.createElement("span"); l.className = "slbl"; l.textContent = HIDE + (store.get("lang") === "en" ? " · Hold to read" : " · চেপে ধরুন");
 sp.after(l);
 let timer = null, held = false;
 const end = () => { clearTimeout(timer); b.classList.remove("peek"); };
