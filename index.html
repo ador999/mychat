@@ -1989,8 +1989,27 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-m";
+const APP_VERSION = "2026-12-25-o";
 let updateShown = false;
+async function forceUpdate() {
+try {
+const res = await fetch(location.pathname, { cache: "reload" });
+if (res.ok && window.caches) {
+for (const name of await caches.keys()) {
+const c = await caches.open(name);
+for (const req of await c.keys()) {
+const p = new URL(req.url).pathname;
+if (p === location.pathname || p === location.pathname + "index.html") await c.put(req, res.clone());
+}
+}
+}
+const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+if (reg) await reg.update();
+} catch (e) {}
+const u = new URL(location.href);
+u.searchParams.set("v", Date.now());
+location.replace(u.href);
+}
 function showUpdateBar() {
 if (updateShown) return;
 updateShown = true;
@@ -2004,8 +2023,7 @@ bt.textContent = "আপডেট করুন";
 bt.style.cssText = "background:#fff;color:#1e88e5;border:none;border-radius:16px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;";
 bt.onclick = async () => {
 bt.textContent = "...";
-try { await fetch(location.pathname, { cache: "reload" }); } catch (e) {}
-location.reload();
+await forceUpdate();
 };
 bar.append(tx, bt);
 document.body.appendChild(bar);
@@ -2489,8 +2507,7 @@ $("hmBlock").onclick = () => { closeHome(); openBlocked(); };
 $("hmVer").textContent = APP_VERSION;
 $("hmUpd").onclick = async () => {
 $("hmUpdTxt").textContent = "⏳ আপডেট হচ্ছে...";
-try { await fetch(location.pathname, { cache: "reload" }); } catch (e) {}
-location.reload();
+await forceUpdate();
 };
 $("hmArch").onclick = () => { closeHome(); showArch = true; renderLists(); $("archHead").scrollIntoView(); };
 
@@ -4407,6 +4424,157 @@ const oldBack = handleBack;
 handleBack = function () {
 if (!box.classList.contains("hidden")) { box.classList.add("hidden"); return true; }
 return oldBack();
+};
+}
+
+/* ========== নতুন: গ্রুপ প্রোফাইল (2026-12-25-o) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const css = el("style");
+css.textContent = "#groupSheet .card{max-height:90vh;overflow-y:auto;position:relative}#gpHead{text-align:center;padding:8px 16px}" +
+"#gpIcon{width:104px;height:104px;margin:0 auto 8px;border-radius:50%;background:#8883 center/cover;display:flex;align-items:center;justify-content:center;font-size:48px;cursor:pointer}" +
+"#gpName{font-size:22px;font-weight:700;word-break:break-word}#gpCount{opacity:.65;font-size:14px;margin:2px}#gpDesc{white-space:pre-wrap;word-break:break-word;margin:8px;font-size:14px}" +
+"#gpActs{display:flex;justify-content:center;gap:10px}#gpActs button{flex:1;max-width:90px;border:1px solid #8884;border-radius:14px;background:none;color:inherit;padding:8px 2px;font-size:12px}" +
+"#gpActs i{display:block;font-style:normal;font-size:22px}#gpMore{position:absolute;right:8px;top:8px;border:0;background:none;color:inherit;font-size:24px;padding:6px 14px}" +
+"#gpFind{display:block;box-sizing:border-box;width:calc(100% - 32px);margin:8px 16px;padding:10px;border-radius:20px;border:1px solid #8886;background:none;color:inherit}" +
+".gpIn{box-sizing:border-box;width:100%;padding:10px;font-size:16px}";
+document.head.appendChild(css);
+const card = $("groupSheet").firstElementChild;
+const cur = () => groupsCache.find((x) => x.id === chatId);
+const isAdm = (g) => adminsOf(g).includes(me.uid);
+const closeInfo = () => $("groupSheet").classList.add("hidden");
+
+/* নিচ থেকে ওঠা ছোট মেনু */
+let pop = null;
+const closePop = () => { if (pop) { pop.remove(); pop = null; } };
+const sheet = (title, items) => {
+  closePop();
+  pop = el("div", "", "overlay");
+  const c = el("div", "", "card"); c.appendChild(el("h3", title));
+  items.forEach(([label, fn]) => { const d = el("div", label, "item"); d.onclick = () => { closePop(); fn(); }; c.appendChild(d); });
+  pop.appendChild(c);
+  pop.onclick = (e) => { if (e.target === pop) closePop(); };
+  document.body.appendChild(pop);
+};
+/* লেখা নেওয়ার বক্স */
+const ask = (title, value, max, done) => {
+  closePop();
+  pop = el("div", "", "dlgov");
+  const b = el("div", "", "dlg"), inp = el("textarea", "", "gpIn"), row = el("div", "", "dlgrow");
+  inp.value = value; inp.maxLength = max; inp.rows = max > 60 ? 4 : 1;
+  const no = el("button", T("বাতিল", "Cancel")), ok = el("button", T("সেভ", "Save"));
+  no.onclick = closePop;
+  ok.onclick = () => { const v = inp.value.trim(); closePop(); done(v); };
+  row.append(no, ok); b.append(el("p", title), inp, row); pop.appendChild(b); document.body.appendChild(pop);
+  inp.focus();
+};
+
+/* গ্রুপের আইকন */
+const pickImage = (g, camera) => {
+  const inp = el("input"); inp.type = "file"; inp.accept = "image/*"; if (camera) inp.capture = "environment";
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { alert(T("ছবি ১০ MB-র বেশি বড়", "Image is larger than 10 MB")); return; }
+    $("gpIcon").textContent = "⏳";
+    try {
+      const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", UPLOAD_PRESET);
+      const j = await (await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload", { method: "POST", body: fd })).json();
+      if (!j.secure_url) throw new Error("upload");
+      await gUpdate(g, { photo: j.secure_url, emoji: "" });
+    } catch (e) { alert(T("আপলোড হয়নি", "Upload failed")); }
+    renderGroupInfo();
+  };
+  inp.click();
+};
+const iconMenu = () => {
+  const g = cur(); if (!g) return;
+  if (!isAdm(g)) { if (g.photo) { $("lbimg").src = g.photo; $("lightbox").classList.remove("hidden"); } return; }
+  sheet(T("গ্রুপ আইকন", "Group icon"), [
+    ["📷 " + T("ক্যামেরা", "Camera"), () => pickImage(g, true)],
+    ["🖼 " + T("গ্যালারি", "Gallery"), () => pickImage(g, false)],
+    ["😀 " + T("ইমোজি", "Emoji"), () => sheet(T("ইমোজি বেছে নিন", "Choose an emoji"),
+      ["👨‍👩‍👧‍👦 👫 🎉 ❤️ 🔥", "⚽ 🏏 🎮 🎵 📚", "✈️ 🏖 🍔 💼 🌙"].join(" ").split(" ").map((x) => [x, () => gUpdate(g, { emoji: x, photo: "" })]))],
+    ["🗑 " + T("আইকন সরান", "Remove icon"), () => gUpdate(g, { emoji: "", photo: "" })]
+  ]);
+};
+
+const similar = (g) => {
+  closeInfo(); $("newGroupBtn").click();
+  $("gname").value = (g.name || "") + " 2";
+  document.querySelectorAll("#pickList input").forEach((c) => { c.checked = (g.members || []).includes(c.value); });
+};
+const more = () => {
+  const g = cur(); if (!g) return;
+  const items = [];
+  if (isAdm(g)) items.push(
+    ["➕ " + T("সদস্য যোগ করুন", "Add members"), () => $("gsAddHead").scrollIntoView()],
+    ["✏️ " + T("নাম বদলান", "Edit name"), () => ask(T("গ্রুপের নাম", "Group name"), g.name || "", 50, (v) => { if (v) gUpdate(g, { name: v }).then((ok) => { if (ok) { chatTitle = v; $("chatName").textContent = v; } }); })],
+    ["📝 " + T("বিবরণ বদলান", "Edit description"), () => editDesc(g)]);
+  items.push(
+    ["👥 " + T("একই রকম গ্রুপ বানান", "Create a similar group"), () => similar(g)],
+    ["📤 " + T("চ্যাট এক্সপোর্ট", "Export chat"), () => { backupScope = "chat"; runBackup("txt"); }],
+    ["🏷 " + T("আমার ট্যাগ", "My member tag"), () => ask(T("আমার ট্যাগ", "My member tag"), (g.tags || {})[me.uid] || "", 30, (v) => gUpdate(g, { ["tags." + me.uid]: v }))]);
+  sheet(g.name || T("গ্রুপ", "Group"), items);
+};
+const editDesc = (g) => ask(T("গ্রুপের বিবরণ", "Group description"), g.desc || "", 300, (v) => gUpdate(g, { desc: v }));
+
+const head = el("div"); head.id = "gpHead";
+const icon = el("div"); icon.id = "gpIcon"; icon.onclick = iconMenu;
+const nm = el("div"); nm.id = "gpName";
+const cnt = el("div"); cnt.id = "gpCount";
+const desc = el("div"); desc.id = "gpDesc"; desc.onclick = () => { const g = cur(); if (g && isAdm(g)) editDesc(g); };
+const acts = el("div"); acts.id = "gpActs";
+const actLabels = [];
+[["📞", "অডিও", "Audio", () => $("callA").click()], ["🎥", "ভিডিও", "Video", () => $("callV").click()], ["🔍", "খুঁজুন", "Search", () => $("mSearch").click()]].forEach(([ic, bn, en, fn]) => {
+  const b = el("button"), s = el("span"); b.append(el("i", ic), s); actLabels.push([s, bn, en]);
+  b.onclick = () => { closeInfo(); fn(); }; acts.appendChild(b);
+});
+head.append(icon, nm, cnt, desc, acts);
+const dots = el("button", "⋮"); dots.id = "gpMore"; dots.onclick = more;
+const find = el("input"); find.id = "gpFind";
+const filter = () => { const q = find.value.trim().toLowerCase(); Array.from($("gsMembers").children).forEach((r) => { r.style.display = r.textContent.toLowerCase().includes(q) ? "" : "none"; }); };
+find.oninput = filter;
+card.prepend(dots, head);
+$("gsMembers").before(find);
+$("gsTitle").style.display = "none";
+
+const oldRender = renderGroupInfo;
+let shownId = null;
+renderGroupInfo = function () {
+  oldRender();
+  const g = cur(); if (!g) return;
+  if (shownId !== g.id) { shownId = g.id; find.value = ""; }
+  icon.style.backgroundImage = g.photo ? 'url("' + encodeURI(g.photo) + '")' : "";
+  icon.textContent = g.photo ? "" : (g.emoji || "👥");
+  nm.textContent = g.name || T("গ্রুপ", "Group");
+  cnt.textContent = (g.members || []).length + T(" জন সদস্য", " members");
+  desc.textContent = g.desc || (isAdm(g) ? T("+ গ্রুপের বিবরণ যোগ করুন", "+ Add group description") : "");
+  actLabels.forEach(([s, bn, en]) => { s.textContent = T(bn, en); });
+  find.placeholder = T("সদস্য খুঁজুন", "Search members");
+  (g.members || []).forEach((uid, i) => {
+    const tag = (g.tags || {})[uid], row = $("gsMembers").children[i];
+    if (tag && row) row.firstElementChild.appendChild(el("small", " 🏷 " + tag));
+  });
+  filter();
+};
+
+/* চ্যাট লিস্টে গ্রুপের আইকন */
+const oldRow = makeRow;
+makeRow = function (it) {
+  const row = oldRow(it);
+  const g = it.isGroup && groupsCache.find((x) => x.id === it.id);
+  const av = g && row.querySelector(".avatar");
+  if (av && g.photo) { av.textContent = ""; av.style.background = 'url("' + encodeURI(g.photo) + '") center/cover'; }
+  else if (av && g.emoji) av.textContent = g.emoji;
+  return row;
+};
+
+const oldBack = handleBack;
+handleBack = function () {
+  if (pop) { closePop(); return true; }
+  return oldBack();
 };
 }
 </script>
