@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-l";
+const APP_VERSION = "2026-12-25-m";
 let updateShown = false;
 function showUpdateBar() {
 if (updateShown) return;
@@ -4355,6 +4355,58 @@ b.addEventListener("click", (e) => { if (held) { held = false; e.preventDefault(
 const open = b.onclick;
 b.onclick = (ev) => { if (held) { held = false; ev.stopPropagation(); return; } open.call(b, ev); };
 });
+};
+}
+/* ========== নতুন: MyChat AI (2026-12-25-m) ========== */
+{
+/* Firebase কনসোল থেকে পাওয়া reCAPTCHA Enterprise সাইট কী এখানে বসবে */
+const APP_CHECK_KEY = "6LcfiFAuAAAAAEeb9yyWFCBoEULDbAm1HC088KxT";
+const SDK = "https://www.gstatic.com/firebasejs/13.5.0/";
+const css = document.createElement("style");
+css.textContent = "#aiFab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:12;width:62px;height:62px;border-radius:50%;background:#100e22;color:#fff;border:3px solid #35f0ff;box-shadow:0 0 18px #35f0ff,inset 0 0 14px #35f0ff;font-weight:800;font-size:20px;font-family:inherit;padding:0}#aiBox{position:fixed;inset:0;max-width:600px;margin:0 auto;z-index:30;display:flex;flex-direction:column;background:#100e22;color:#fff}#aiBox.hidden{display:none}#aiHead{display:flex;gap:12px;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 12px;background:#1d1a33;font-weight:700;font-size:18px}#aiHead button{border:0;background:none;color:#fff;font-size:22px}#aiLog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}#aiLog div{max-width:85%;padding:10px 14px;border-radius:18px;background:#26223f;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}#aiLog div.me{align-self:flex-end;background:#6d3cf0}#aiBar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}#aiIn{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;font:inherit;background:#26223f;color:#fff}#aiGo{border:0;border-radius:50%;width:46px;height:46px;background:#6d3cf0;color:#fff}";
+document.head.appendChild(css);
+const el = (tag, id, text) => { const x = document.createElement(tag); if (id) x.id = id; if (text) x.textContent = text; if (tag === "button") x.type = "button"; return x; };
+const fab = el("button", "aiFab", "AI"); fab.setAttribute("aria-label", "MyChat AI");
+$("list").appendChild(fab);
+const box = el("div", "aiBox"); box.className = "hidden";
+const head = el("div", "aiHead"), back = el("button", "", "←"); back.setAttribute("aria-label", (store.get("lang") === "en" ? "Back" : "ফিরে যান"));
+head.append(back, el("span", "", "MyChat AI"));
+const log = el("div", "aiLog"), bar = el("div", "aiBar"), inp = el("input", "aiIn"), go = el("button", "aiGo", "➤");
+inp.placeholder = (store.get("lang") === "en" ? "Ask something" : "প্রশ্ন লিখুন"); inp.autocomplete = "off";
+bar.append(inp, go); box.append(head, log, bar); document.body.appendChild(box);
+const say = (text, mine) => { const d = el("div", "", text); if (mine) d.className = "me"; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+say((store.get("lang") === "en" ? "Hi! What would you like to know? Your question is sent to Google Gemini." : "হাই! কী জানতে চান? আপনার প্রশ্ন Google-এর Gemini-তে যাবে।"));
+let chat = null, busy = false;
+const start = async () => {
+const [A, AI, C] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-ai.js"), import(SDK + "firebase-app-check.js")]);
+const aiApp = A.getApps().find((a) => a.name === "mychat-ai") || A.initializeApp(firebaseConfig, "mychat-ai");
+if (!start.checked) { C.initializeAppCheck(aiApp, { provider: new C.ReCaptchaEnterpriseProvider(APP_CHECK_KEY), isTokenAutoRefreshEnabled: true }); start.checked = true; }
+const ai = AI.getAI(aiApp, { backend: new AI.GoogleAIBackend() });
+return AI.getGenerativeModel(ai, { model: "gemini-3.5-flash-lite", systemInstruction: "You are MyChat AI, a helpful assistant. Reply in the user's language; use Bangla script for Bangla or Banglish." }).startChat();
+};
+const ask = async () => {
+const q = inp.value.trim();
+if (!q || busy) return;
+inp.value = ""; say(q, true);
+if (!APP_CHECK_KEY) { say((store.get("lang") === "en" ? "AI is not set up yet." : "AI এখনো চালু হয়নি। Firebase-এ সেটিং শেষ করে সাইট কী বসাতে হবে।")); return; }
+busy = true;
+const wait = say((store.get("lang") === "en" ? "Writing…" : "লিখছে…"));
+try {
+if (!chat) chat = await start();
+wait.textContent = (await chat.sendMessage(q)).response.text() || (store.get("lang") === "en" ? "No answer." : "উত্তর পাওয়া যায়নি।");
+} catch (e) {
+wait.textContent = (store.get("lang") === "en" ? "No reply: " : "উত্তর আসেনি: ") + (e.message || e.code || e);
+}
+busy = false; log.scrollTop = log.scrollHeight;
+};
+go.onclick = ask;
+inp.addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+fab.onclick = () => { box.classList.remove("hidden"); };
+back.onclick = () => box.classList.add("hidden");
+const oldBack = handleBack;
+handleBack = function () {
+if (!box.classList.contains("hidden")) { box.classList.add("hidden"); return true; }
+return oldBack();
 };
 }
 </script>
