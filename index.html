@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-c";
+const APP_VERSION = "2026-12-26-d";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5006,6 +5006,14 @@ document.head.appendChild(css);
 const i = document.createElement("img"); i.src = icon; i.alt = "";
 $("aiFab").textContent = ""; $("aiFab").appendChild(i);
 document.querySelectorAll("#aiHead img, #aiHello>img").forEach((e) => { e.src = icon; });
+}
+/* ========== নতুন: AI বাটন ছোট, WhatsApp-এর মাপে (2026-12-26-d) ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#aiFab{width:42px!important;height:42px!important;border-radius:12px!important;right:22px!important;box-shadow:0 2px 6px #0005!important}#aiFab img{width:26px!important;height:26px!important}";
+document.head.appendChild(css);
+const i = $("aiFab").querySelector("img");
+i.src = i.src.replace("stroke-width%3D'12'", "stroke-width%3D'10'");
 }
 </script>
 </body>
