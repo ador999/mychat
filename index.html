@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-d";
+const APP_VERSION = "2026-12-26-g";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5014,6 +5014,173 @@ css.textContent = "#aiFab{width:42px!important;height:42px!important;border-radi
 document.head.appendChild(css);
 const i = $("aiFab").querySelector("img");
 i.src = i.src.replace("stroke-width%3D'12'", "stroke-width%3D'10'");
+}
+/* ========== নতুন: লক করা চ্যাট (2026-12-26-e) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const ids = () => (me && usersMap[me.uid] && usersMap[me.uid].locked) || [];
+/* নিজের ভল্ট: নিজের সাথে চ্যাট, সবসময় লকের ভেতরে (2026-12-26-g) */
+const vaultId = () => me ? me.uid + "_" + me.uid : "";
+const isLocked = (id) => id === vaultId() || ids().includes(id);
+const items = {};
+let open = false, back = false, busy = false, awayAt = 0;
+const css = document.createElement("style");
+css.textContent = "#lcBox{position:fixed;inset:0;max-width:600px;margin:0 auto;z-index:19;background:#0f0d1d;color:#eee;overflow-y:auto}#lcBox header{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:#1d1b33;color:#fff;font-size:19px;font-weight:700}" +
+  "#lcBox header button{border:0;background:none;color:#fff;font-size:22px;padding:0}#lcBox .lcRow{display:flex;align-items:center}#lcBox .lcRow>.row{flex:1;min-width:0}#lcBox .lcOff{flex:none;margin-right:10px;border:0;border-radius:12px;padding:10px;background:#ffffff1f;font-size:17px}" +
+  "#lcBox p{text-align:center;opacity:.7;padding:24px;font-size:14px}#lcHead{display:flex;align-items:center;gap:14px;padding:14px 20px;font-weight:700;cursor:pointer}";
+document.head.appendChild(css);
+
+/* ফোনের ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক দিয়ে যাচাই */
+const check = async () => {
+  if (busy) return false;
+  busy = true;
+  try {
+    if (!window.PublicKeyCredential) throw new Error("unsupported");
+    const id = store.get("lcCred");
+    if (id) return !!(await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: b64d(id), transports: ["internal"] }], userVerification: "required", timeout: 60000 } }));
+    if (!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) throw new Error("unsupported");
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: "MyChat", id: location.hostname },
+      user: { id: rnd(16), name: (me && me.email) || "mychat", displayName: T("লক করা চ্যাট", "Locked chats") },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" }, timeout: 60000, attestation: "none" } });
+    store.set("lcCred", b64e(c.rawId));
+    return true;
+  } catch (e) {
+    alert(e.message === "unsupported" ? T("এই ফোনে লক চলবে না। ফোনে স্ক্রিন লক বা ফিঙ্গারপ্রিন্ট চালু করুন", "Set up a screen lock or fingerprint on this phone first") : T("আনলক হয়নি", "Not unlocked"));
+    return false;
+  } finally { busy = false; }
+};
+
+const box = document.createElement("div"); box.id = "lcBox"; box.className = "hidden"; document.body.appendChild(box);
+const shut = () => { open = false; back = false; box.classList.add("hidden"); };
+const save = async (list, on) => {
+  try {
+    await setDoc(doc(db, "users", me.uid), { locked: on ? arrayUnion(...list) : arrayRemove(...list) }, { merge: true });
+    const u = usersMap[me.uid];
+    if (u) u.locked = on ? [...new Set([...ids(), ...list])] : ids().filter((x) => !list.includes(x));
+    renderLists();
+    return true;
+  } catch (e) { alert(T("করা যায়নি: ", "Failed: ") + (e.code || e.message)); return false; }
+};
+
+const oldRow = makeRow;
+makeRow = function (it) {
+  items[it.id] = it;
+  const row = oldRow(it);
+  if (isLocked(it.id)) row.style.display = "none";
+  return row;
+};
+
+const draw = () => {
+  box.innerHTML = "";
+  const head = document.createElement("header"), b = document.createElement("button");
+  b.type = "button"; b.textContent = "←"; b.onclick = shut;
+  head.append(b, T("🔒 লক করা চ্যাট", "🔒 Locked chats"));
+  box.appendChild(head);
+  const v = { id: vaultId(), isGroup: false, name: T("📝 আমার ভল্ট (আপনি)", "📝 My vault (You)"), photo: (usersMap[me.uid] || {}).photo || null, sub: T("নোট, ছবি, ভিডিও ও ফাইল রাখুন", "Keep notes, photos, videos and files"), time: "", unread: 0 };
+  const vw = document.createElement("div"); vw.className = "lcRow";
+  const vr = oldRow(v);
+  vr.onclick = () => { box.classList.add("hidden"); back = true; openChat(v.id, v.name, false); };
+  vw.appendChild(vr); box.appendChild(vw);
+  ids().forEach((id) => {
+    const it = items[id];
+    if (!it) return;
+    const wrap = document.createElement("div"); wrap.className = "lcRow";
+    const row = oldRow(it);
+    row.style.display = "";
+    row.onclick = () => { box.classList.add("hidden"); back = true; openChat(it.id, it.name, it.isGroup); };
+    const off = document.createElement("button"); off.type = "button"; off.className = "lcOff"; off.textContent = "🔓"; off.setAttribute("aria-label", T("লক খুলুন", "Unlock chat"));
+    off.onclick = async () => { if (await window.appConfirm(T("এই চ্যাটের লক সরাবেন?", "Remove the lock from this chat?")) && await save([id], false)) draw(); };
+    wrap.append(row, off); box.appendChild(wrap);
+  });
+  if (!ids().length) { const p = document.createElement("p"); p.textContent = T("কোনো লক করা চ্যাট নেই। চ্যাট চেপে ধরে 🔒 চাপুন।", "No locked chats. Hold a chat, then tap 🔒."); box.appendChild(p); }
+};
+const openList = async () => {
+  if (!(await check())) return;
+  open = true; renderLists(); draw(); box.classList.remove("hidden");
+};
+
+/* অন্য জায়গা থেকে (প্রোফাইল, ফরওয়ার্ড ইত্যাদি) লক করা চ্যাট খুলতেও যাচাই লাগবে */
+const oldOpen = openChat;
+openChat = function (id, title, isGroup) {
+  if (!isLocked(id) || open) return oldOpen(id, title, isGroup);
+  check().then((ok) => { if (ok) { open = true; oldOpen(id, title, isGroup); } });
+};
+const oldLeave = leaveChat;
+leaveChat = function () {
+  const r = oldLeave();
+  if (back) { back = false; draw(); box.classList.remove("hidden"); } else if (box.classList.contains("hidden")) open = false;
+  return r;
+};
+const oldBack = handleBack;
+handleBack = function () {
+  const top = ["lightbox", "storyView", "profSheet", "chatMenu"].some(isOpen);
+  if (!top && !box.classList.contains("hidden")) { shut(); return true; }
+  return oldBack();
+};
+const oldUnread = unreadOf;
+unreadOf = function (id) { return isLocked(id) && !open ? 0 : oldUnread(id); };
+const oldNotify = notifyMsg;
+notifyMsg = async function (id, m) { if (!isLocked(id)) return oldNotify(id, m); };
+
+/* ৩০ সেকেন্ডের বেশি বাইরে থাকলে আবার লক */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { awayAt = Date.now(); return; }
+  if (open && awayAt && Date.now() - awayAt > 30000 && !pc && !gc) { const inside = chatId && isLocked(chatId); shut(); if (inside) leaveChat(); }
+  awayAt = 0;
+});
+onAuthStateChanged(auth, (u) => { if (!u) shut(); });
+
+/* চ্যাট চেপে ধরলে যে বার আসে, তাতে লক বাটন */
+const del = $("list").querySelector("button.del");
+if (del) {
+  const lk = document.createElement("button"); lk.type = "button"; lk.textContent = T("🔒 লক", "🔒 Lock");
+  del.before(lk);
+  lk.onclick = async () => {
+    const picked = [...new Set([...$("list").querySelectorAll(".row.picked[data-cid]")].map((r) => r.dataset.cid))];
+    if (!picked.length || !(await check())) return;
+    if (await save(picked, true)) del.nextElementSibling.click();
+  };
+}
+
+/* ⋮ মেনু, আর নিচে টানলে ওপরে "লক করা চ্যাট" */
+const item = document.createElement("div"); item.className = "item"; item.innerHTML = "<span></span>";
+item.firstChild.textContent = T("🔒 লক করা চ্যাট", "🔒 Locked chats");
+item.onclick = () => { closeHome(); openList(); };
+$("hmArch").after(item);
+const bodyEl = $("list").querySelector(".body");
+const head = document.createElement("div"); head.id = "lcHead"; head.className = "hidden"; head.textContent = item.textContent; head.onclick = openList;
+bodyEl.prepend(head);
+let y = null;
+bodyEl.addEventListener("touchstart", (e) => { y = bodyEl.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+bodyEl.addEventListener("touchmove", (e) => {
+  const dy = y === null ? 0 : e.touches[0].clientY - y;
+  if (dy > 60) head.classList.remove("hidden");
+  else if (dy < -40) head.classList.add("hidden");
+}, { passive: true });
+}
+/* ========== নতুন: লক করা চ্যাট না থাকলে ওপরের লেখা লুকাবে (2026-12-26-f) ========== */
+{
+const oldRender = renderLists;
+renderLists = function () {
+  oldRender();
+  const h = $("lcHead");
+  if (h && !me) h.classList.add("hidden");
+};
+}
+/* ========== নতুন: ভল্টে কল, ব্লক ইত্যাদি বাটন দরকার নেই (2026-12-26-g) ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#chat.vault :is(#callA,#callV),body.vault :is(#mBlock,#mArchive,#mPin,#mMute,#mGame,#mDis){display:none!important}";
+document.head.appendChild(css);
+const oldSub = updateSub;
+updateSub = function () {
+  const v = !!me && chatId === me.uid + "_" + me.uid;
+  $("chat").classList.toggle("vault", v);
+  document.body.classList.toggle("vault", v);
+  oldSub();
+  if (v) { const u = usersMap[me.uid] || {}; setAvatar($("chatAv"), u.name || "?", u.photo); }
+};
 }
 </script>
 </body>
