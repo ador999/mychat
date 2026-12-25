@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-o";
+const APP_VERSION = "2026-12-25-p";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -4570,6 +4570,18 @@ makeRow = function (it) {
   else if (av && g.emoji) av.textContent = g.emoji;
   return row;
 };
+
+/* চ্যাটের ওপরের বারে গ্রুপের আইকন */
+const paintHead = () => {
+  const av = $("chatAv"), g = chatIsGroup && groupsCache.find((x) => x.id === chatId);
+  if (!g) return;
+  if (g.photo) { av.textContent = ""; av.style.background = 'url("' + encodeURI(g.photo) + '") center/cover'; }
+  else { av.style.background = ""; av.textContent = g.emoji || "👥"; }
+};
+const oldBar = updateBar;
+updateBar = function () { $("chatAv").style.background = ""; oldBar(); paintHead(); };
+const oldLists = renderLists;
+renderLists = function () { oldLists(); paintHead(); };
 
 const oldBack = handleBack;
 handleBack = function () {
