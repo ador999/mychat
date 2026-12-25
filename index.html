@@ -378,6 +378,11 @@ body.dark .bar input[type=text], body.dark #searchbar input, body.dark #listSear
 .cavatar { overflow: hidden; background: linear-gradient(145deg, #8a63ff, #5522d6); box-shadow: 0 0 0 16px rgba(155,123,255,.18), 0 0 0 34px rgba(155,123,255,.08); margin-bottom: 44px; }
 .cavatar img { width: 100%; height: 100%; object-fit: cover; }
 </style>
+<script>
+/* প্রোফাইলে রিফ্রেশ হলে ফেরার সময় চ্যাট লিস্ট যেন ঝলক না দেয় (2026-12-26-a) */
+try { if (sessionStorage.getItem("pfBack")) document.documentElement.classList.add("pfBack"); } catch (e) {}
+</script>
+<style>html.pfBack body::after{content:"⏳";position:fixed;inset:0;z-index:80;background:#070604;display:flex;align-items:center;justify-content:center;font-size:34px}</style>
 </head>
 <body>
 <script>try { if (localStorage.getItem('lockOn') === '1' && localStorage.getItem('lockCred')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
@@ -1989,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-z";
+const APP_VERSION = "2026-12-26-a";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -4917,6 +4922,35 @@ css.textContent = "#profSheet #pfGrid>img:not(.pfPost),#profSheet #pfGrid>div:no
 "#profSheet #pfCover button:nth-of-type(2){top:auto!important;bottom:12px!important}" + /* ক্যামেরা: নিচে ডানে */
 "#profSheet #pfCover button:nth-of-type(3){top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important}"; /* মুছুন: ওপরে ডানে */
 document.head.appendChild(css);
+}
+/* ========== নতুন: রিফ্রেশের পরে প্রোফাইলেই থাকা (2026-12-26-a) ========== */
+{
+const KEY = "pfBack";
+const done = () => document.documentElement.classList.remove("pfBack");
+let shownUid = null;
+const prevShow = showProfile;
+showProfile = function (uid) { shownUid = uid; prevShow(uid); };
+const oldUpdate = forceUpdate;
+forceUpdate = async function () {
+  if (isOpen("profSheet") && shownUid) {
+    try { sessionStorage.setItem(KEY, JSON.stringify({ uid: shownUid, tab: $("profSheet").firstElementChild.dataset.tab, t: Date.now() })); } catch (e) {}
+  }
+  await oldUpdate();
+};
+let saved = null;
+try { saved = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); } catch (e) {}
+if (saved && saved.uid && Date.now() - saved.t < 60000) {
+  const start = Date.now();
+  const timer = setInterval(() => {
+    if (me && usersMap[me.uid] && usersMap[saved.uid]) {
+      clearInterval(timer);
+      showProfile(saved.uid);
+      const b = $("pfTabs").querySelector('button[data-k="' + saved.tab + '"]');
+      if (b) b.click();
+      done();
+    } else if (Date.now() - start > 8000) { clearInterval(timer); done(); }
+  }, 50);
+} else done();
 }
 </script>
 </body>
