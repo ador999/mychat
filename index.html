@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-y";
+const APP_VERSION = "2026-12-25-z";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -4907,6 +4907,16 @@ showProfile = function (uid) {
   const tab = $("profSheet").firstElementChild.dataset.tab;
   if (tab !== "p" && tab !== "h") $("pfTabs").querySelector("button[data-k=p]").click();
 };
+}
+
+/* ========== নতুন: গ্রিডে শুধু পোস্ট, কভার বাটন আগের স্টাইলে (2026-12-25-z) ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#profSheet #pfGrid>img:not(.pfPost),#profSheet #pfGrid>div:not(:has(.pfPost)){display:none!important}" + /* প্রোফাইল, কভার ও হাইলাইটের ছবি */
+"#profSheet #pfCover button:nth-of-type(n+2){font-size:15px!important;width:auto;height:auto;padding:8px 12px!important;right:12px!important}" +
+"#profSheet #pfCover button:nth-of-type(2){top:auto!important;bottom:12px!important}" + /* ক্যামেরা: নিচে ডানে */
+"#profSheet #pfCover button:nth-of-type(3){top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important}"; /* মুছুন: ওপরে ডানে */
+document.head.appendChild(css);
 }
 </script>
 </body>
