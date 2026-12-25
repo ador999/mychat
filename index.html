@@ -1989,7 +1989,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-25-p";
+const APP_VERSION = "2026-12-25-u";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -4588,6 +4588,254 @@ handleBack = function () {
   if (pop) { closePop(); return true; }
   return oldBack();
 };
+}
+
+/* ========== নতুন: প্রিমিয়াম প্রোফাইল ও ভিজিটর (2026-12-25-q) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const P = "#profSheet ";
+const css = el("style");
+css.textContent = P+".card{height:100%;max-height:100%;overflow-y:auto;border-radius:0;background:radial-gradient(120% 50% at 50% 0,#2b2105,#070604 70%)!important;color:#f7f1de!important;border:2px solid #c99a2e;box-shadow:inset 0 0 30px #ffc83d55}" +
+P+"#pfCover{box-shadow:inset 0 -46px 40px -8px #0b0903;border-bottom:2px solid #ffd54a}" +
+P+"#pfRing{background:conic-gradient(#fff3b0,#c8901c,#ffe27a,#8a5f0a,#fff3b0);box-shadow:0 0 24px #ffc83daa}" +
+P+"#pfRing::before{content:'👑';position:absolute;top:-25px;left:50%;transform:translateX(-50%);font-size:28px}" +
+P+"#profName{font-size:24px!important;letter-spacing:.5px;margin-top:8px}" +
+P+".pfInfo,"+P+"#pvBox{border:1px solid #c99a2e88;border-radius:18px;background:#ffd54a0d}" +
+P+".pfRow button{background:#15110a!important;color:#ffe27a!important;border:1px solid #c99a2e!important;border-radius:14px!important}" +
+P+".pfHl i{border-color:#ffd54a;box-shadow:0 0 10px #ffc83d88}" +
+"#pvOn{width:fit-content;margin:8px auto 0;padding:5px 14px;border:1px solid #c99a2e;border-radius:20px;font-size:13px}" +
+"#pvBox{margin:12px;text-align:left;overflow:hidden}.pvHd,.pvRow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #c99a2e44}" +
+".pvHd b{color:#ffd54a;display:block}.pvBox small,.pvHd small,.pvRow small{opacity:.7;display:block}.pvGrow{flex:1;min-width:0}" +
+"#pvBox button{background:none;color:#ffe27a;border:1px solid #c99a2e;border-radius:18px;padding:7px 12px;font-size:13px}" +
+".pvRow .avatar{width:46px;height:46px;flex:none;border:2px solid #ffd54a}#pvBox p{text-align:center;font-size:13px;opacity:.75;padding:10px;margin:0}";
+document.head.appendChild(css);
+const card = $("profSheet").firstElementChild;
+const on = el("div"); on.id = "pvOn"; $("profName").before(on);
+const panel = el("div"); panel.id = "pvBox"; card.appendChild(panel);
+const close = el("button", "←"); close.style.cssText = "position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:5;border:0;border-radius:50%;width:38px;height:38px;background:#0009;color:#ffd54a;font-size:20px";
+close.onclick = () => $("profSheet").classList.add("hidden");
+card.style.position = "relative"; card.prepend(close);
+let days = 7, shown = null;
+const ago = (ms) => {
+  const m = Math.floor((Date.now() - ms) / 60000);
+  if (m < 1) return T("এইমাত্র", "Just now");
+  if (m < 60) return m + T(" মিনিট আগে", " min ago");
+  if (m < 1440) return Math.floor(m / 60) + T(" ঘণ্টা আগে", " hr ago");
+  return Math.floor(m / 1440) + T(" দিন আগে", " days ago");
+};
+const visitors = async () => {
+  panel.textContent = "";
+  const hd = el("div", "", "pvHd"), t = el("div", "", "pvGrow"), range = el("button", T("শেষ " + days + " দিন", "Last " + days + " days"));
+  t.append(el("b", "👁 " + T("প্রোফাইল ভিজিটর", "Profile visitors")), el("small", T("শুধু আপনি এটা দেখতে পান", "Only you can see this")));
+  range.onclick = () => { days = days === 7 ? 30 : 7; visitors(); };
+  hd.append(t, range); panel.appendChild(hd);
+  const note = el("p", "…"); panel.appendChild(note);
+  try {
+    const snap = await getDocs(query(collection(db, "profileVisits"), where("to", "==", me.uid)));
+    if (shown !== me.uid || !note.isConnected) return;
+    const ms = (v) => v.time && v.time.toMillis ? v.time.toMillis() : Date.now();
+    const list = snap.docs.map((d) => d.data()).filter((v) => usersMap[v.from] && Date.now() - ms(v) < days * 86400000).sort((a, b) => ms(b) - ms(a));
+    note.textContent = list.length ? "" : T("এখনো কেউ দেখেনি", "No visitors yet");
+    list.forEach((v) => {
+      const row = el("div", "", "pvRow"), av = el("div", "", "avatar"), info = el("div", "", "pvGrow"), go = el("button", T("প্রোফাইল ›", "View ›"));
+      setAvatar(av, nameOf(v.from), usersMap[v.from].photo);
+      info.append(el("span", nameOf(v.from)), el("small", "🕒 " + ago(ms(v))));
+      go.onclick = () => showProfile(v.from);
+      row.append(av, info, go); panel.appendChild(row);
+    });
+  } catch (e) { note.textContent = T("ভিজিটর দেখা যাচ্ছে না। Firebase Rules আপডেট করুন।", "Can't load visitors. Update Firebase Rules."); }
+};
+const oldShow = showProfile;
+showProfile = function (uid) {
+  oldShow(uid);
+  shown = uid;
+  const u = usersMap[uid] || {}, self = uid === me.uid;
+  if (u.pfTheme === undefined) card.style.setProperty("--accent", "#ffd54a");
+  if (!u.cover) $("pfCover").style.backgroundImage = "radial-gradient(60% 80% at 80% 20%,#ffd54a66,transparent),linear-gradient(150deg,#05060f,#1b2350 55%,#8a5f0a)";
+  on.textContent = self || isOnline(uid) ? "🟢 " + T("অনলাইন", "Online") : "⚪ " + T("অফলাইন", "Offline");
+  panel.style.display = self ? "" : "none";
+  if (self) visitors();
+  else setDoc(doc(db, "profileVisits", uid + "_" + me.uid), { to: uid, from: me.uid, time: serverTimestamp() }).catch(() => {});
+};
+}
+
+/* ========== নতুন: প্রোফাইল লুক ২ (2026-12-25-r) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const card = $("profSheet").firstElementChild, P = "#profSheet ", C = "#profSheet .card";
+const box = $("profMail").nextElementSibling; box.id = "pfBox";
+const font = el("link"); font.rel = "stylesheet"; font.href = "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"; document.head.appendChild(font);
+const css = el("style");
+css.textContent = C+"{padding:0 0 84px!important;border:0;box-shadow:inset 14px 0 22px -16px #ffc83d,inset -14px 0 22px -16px #ffc83d}" +
+C+">button:first-child{display:none}#pvBox p:empty{display:none}" +
+"#pfTop{height:52px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;color:#fff}#pfTop b{color:#ffc928}" +
+P+"#pfCover{height:190px!important;border:0;border-radius:0;box-shadow:inset 0 -50px 40px -10px #070604!important;background-size:cover!important}" +
+P+"#pfCover button{top:8px!important;bottom:auto!important;right:8px!important;font-size:0!important;width:36px;height:36px;padding:0!important}" +
+P+"#pfCover button::first-letter{font-size:17px}" +
+P+"#pfRing{margin-top:-150px!important;z-index:2}" + P+"#profAv{width:132px!important;height:132px!important}" +
+"#pfSay{position:absolute;left:12px;top:92px;width:108px;text-align:left;font:700 21px/1.15 'Dancing Script',cursive;color:#fff;text-shadow:0 2px 6px #000;z-index:2;overflow-wrap:anywhere}" +
+P+"#pvOn{position:absolute;right:10px;top:206px;margin:0;background:#0b0903dd;z-index:3}" +
+P+"#profName{margin-top:24px;font-size:25px!important;text-transform:uppercase}#pfCity{opacity:.8;font-size:14px;padding:2px}" +
+"#pfTabs{display:flex;gap:6px;padding:10px 8px 0}#pfTabs button{flex:1;padding:9px 2px;border-radius:13px;border:1px solid #6b5522;background:#100d08;color:#eee;font-size:12.5px;white-space:nowrap}" +
+"#pfTabs button.on{color:#ffd54a;border-color:#ffd54a;box-shadow:0 3px 0 #ffd54a,0 0 12px #ffc83d66}" +
+C+"[data-tab=v] :is(#pfBox,#pfGrid,#profMail,#profEdit){display:none!important}" +
+C+"[data-tab=h] :is(#pvBox,#pfGrid,#profMail,#profEdit,#pfBox>:not(.pfHl)){display:none!important}" +
+C+"[data-tab=p] :is(#pvBox,#pfBox,#profMail,#profEdit){display:none!important}" +
+C+"[data-tab=i] :is(#pvBox,#pfGrid){display:none!important}" + C+"[data-tab=o] #pfGrid{display:none}" +
+"#pfGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px}#pfGrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid #c99a2e}" +
+P+"#pvBox{margin:12px 8px;box-shadow:0 0 16px #ffc83d33}.pvRow .avatar{width:54px;height:54px;box-shadow:0 0 10px #ffc83d99}" +
+"#pfNav{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:auto;display:flex;background:#050402;border-top:2px solid #c99a2e;border-radius:22px 22px 0 0;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:4}" +
+"#pfNav button{flex:1;border:0;background:none;color:#ddd;font-size:12px}#pfNav i{display:block;font-style:normal;font-size:22px}#pfNav button:last-child{color:#ffd54a}";
+document.head.appendChild(css);
+const top = el("div"); top.id = "pfTop"; top.innerHTML = "💬 My<b>Chat</b>"; $("pfCover").before(top);
+const say = el("div"); say.id = "pfSay"; card.appendChild(say);
+const city = el("div"); city.id = "pfCity"; $("profName").after(city);
+const tabs = el("div"); tabs.id = "pfTabs"; $("profMail").before(tabs);
+const grid = el("div"); grid.id = "pfGrid"; box.after(grid);
+const names = { p: ["🖼 ছবি", "🖼 Photos"], h: ["⭐ হাইলাইট", "⭐ Highlights"], i: ["ℹ️ তথ্য", "ℹ️ About"], v: ["👁 ভিজিটর", "👁 Visitors"] };
+const pickTab = (k) => { card.dataset.tab = k; Array.from(tabs.children).forEach((b) => b.classList.toggle("on", b.dataset.k === k)); };
+Object.keys(names).forEach((k) => { const b = el("button"); b.dataset.k = k; b.onclick = () => pickTab(k); tabs.appendChild(b); });
+const nav = el("div"); nav.id = "pfNav";
+const shut = () => $("profSheet").classList.add("hidden");
+[["💬", "চ্যাট", "Chats", () => {}], ["🔄", "স্টোরি", "Updates", () => openStories(me.uid)], ["📞", "কল", "Calls", () => $("hmCalls").click()], ["👤", "প্রোফাইল", "Profile", null]].forEach(([ic, bn, en, fn]) => {
+  const b = el("button"); b.append(el("i", ic), el("span", bn)); b.dataset.en = en; b.dataset.bn = bn;
+  b.onclick = () => { if (!fn) return showProfile(me.uid); shut(); if (chatId) leaveChat(); fn(); };
+  nav.appendChild(b);
+});
+card.appendChild(nav);
+const art = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 190' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop stop-color='#05081a'/><stop offset='1' stop-color='#2a2f63'/></linearGradient></defs><rect width='390' height='190' fill='url(#s)'/>" +
+  "<g fill='#141833'><path d='M235 150V80h22v70M262 150V55l12-30 12 30v95M294 150V55l12-30 12 30v95M325 150V90h24v60M355 150V70h20v80'/></g>" +
+  "<g stroke='#ffd54a' stroke-width='3' stroke-dasharray='2 7'><path d='M241 85v60M250 85v60M268 58v90M278 58v90M300 58v90M310 58v90M333 95v50M341 95v50M361 75v70M369 75v70'/></g>" +
+  "<path d='M0 150Q90 120 190 155T390 135' fill='none' stroke='#ffc83d' stroke-width='4'/><path d='M0 165Q120 140 220 170T390 155' fill='none' stroke='#c8901c' stroke-width='2'/></svg>";
+let last = null;
+const oldShow = showProfile;
+showProfile = function (uid) {
+  oldShow(uid);
+  const u = usersMap[uid] || {}, pf = u.pf || {}, self = uid === me.uid;
+  if (!u.cover) $("pfCover").style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(art) + '")';
+  const short = (u.bio || "").length <= 40;
+  say.textContent = short && u.bio ? u.bio + " 💛" : "";
+  $("profBio").style.display = short ? "none" : "";
+  city.textContent = pf.city ? "📍 " + pf.city : "";
+  $("profSub").style.display = self || isOnline(uid) ? "none" : "";
+  tabs.style.display = self ? "" : "none";
+  Array.from(tabs.children).forEach((b) => { b.textContent = T(...names[b.dataset.k]); });
+  Array.from(nav.children).forEach((b) => { b.lastChild.textContent = T(b.dataset.bn, b.dataset.en); });
+  grid.textContent = "";
+  const pics = [u.photo, u.cover, ...(u.highlights || []).flatMap((h) => h.p)].filter(Boolean);
+  pics.forEach((src) => { const i = el("img"); i.src = src; i.onclick = () => { $("lbimg").src = src; $("lightbox").classList.remove("hidden"); }; grid.appendChild(i); });
+  if (!pics.length) grid.appendChild(el("div", T("কোনো ছবি নেই", "No photos")));
+  if (!self) pickTab("o"); else if (last !== uid || card.dataset.tab === "o") pickTab("v");
+  last = uid;
+};
+}
+
+/* ========== নতুন: প্রতিবার ভিন্ন থিম (2026-12-25-s) ========== */
+{
+const HUES = [0, 95, 140, 175, 225, 285, 315]; /* সোনালি, সবুজ, আকাশি, নীল, বেগুনি, গোলাপি, লাল */
+const turn = (hex, d) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16) / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn, l = (mx + mn) / 2;
+  if (!c) return hex;
+  const h = (mx === r ? ((g - b) / c + 6) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60;
+  const s = c / (1 - Math.abs(2 * l - 1));
+  if (h < 30 || h > 65 || s < 0.4) return hex; /* শুধু সোনালি রংগুলো বদলাবে */
+  const a = s * Math.min(l, 1 - l);
+  return [0, 8, 4].map((n) => { const k = (n + (h + d) / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }).join("");
+};
+const paint = (text, d) => text.replace(/(#|%23)([0-9a-f]{6})/gi, (m, p, hex) => p + turn(hex, d));
+const sheets = Array.from(document.head.querySelectorAll("style")).filter((s) => /#pvBox|#pfTop/.test(s.textContent)).map((s) => [s, s.textContent]);
+let last = -1;
+const oldShow = showProfile;
+showProfile = function (uid) {
+  const reopen = !$("profSheet").classList.contains("hidden") && $("profSheet").dataset.uid === uid;
+  oldShow(uid);
+  $("profSheet").dataset.uid = uid;
+  if (!reopen || last < 0) { let n; do n = Math.floor(Math.random() * 360); while (last >= 0 && Math.min(Math.abs(n - last), 360 - Math.abs(n - last)) < 50); /* যেকোনো রং, আগেরটা থেকে অন্তত ৫০ ডিগ্রি দূরে */ last = n; }
+  const d = last, card = $("profSheet").firstElementChild, cover = $("pfCover");
+  sheets.forEach(([s, text]) => { s.textContent = paint(text, d); });
+  card.style.setProperty("--accent", "#" + turn("ffd54a", d));
+  if (!(usersMap[uid] || {}).cover) cover.style.backgroundImage = paint(cover.style.backgroundImage, d);
+};
+}
+
+/* ========== নতুন: নিচের বার ও প্রোফাইল পোস্ট (2026-12-25-t) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const css = el("style");
+css.textContent = "#pfPostBtn{grid-column:1/-1;padding:12px;border-radius:14px;border:1px solid var(--accent);background:none;color:var(--accent);font-size:15px;font-weight:700}" +
+"#profSheet .card[data-tab=o] #pfGrid.hasPosts{display:grid!important}#profSheet .card[data-tab=o] #pfGrid>img:not(.pfPost){display:none}" +
+"#pfGrid video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--accent);background:#000}";
+document.head.appendChild(css);
+const shut = () => $("profSheet").classList.add("hidden");
+const home = () => { shut(); if (chatId) leaveChat(); };
+
+let gs = null;
+const closeGs = () => { if (gs) { gs.remove(); gs = null; } };
+const groups = () => {
+  closeGs();
+  gs = el("div", "", "overlay"); const c = el("div", "", "card"); c.style.cssText = "max-height:80vh;overflow-y:auto";
+  c.appendChild(el("h3", T("গ্রুপ", "Groups")));
+  const row = (txt, fn) => { const d = el("div", txt, "item"); d.onclick = () => { closeGs(); home(); fn(); }; c.appendChild(d); };
+  groupsCache.forEach((g) => row((g.emoji || "👥") + " " + (g.name || T("গ্রুপ", "Group")), () => openChat(g.id, g.name, true)));
+  row("➕ " + T("নতুন গ্রুপ", "New group"), () => $("newGroupBtn").click());
+  gs.appendChild(c); gs.onclick = (e) => { if (e.target === gs) closeGs(); }; document.body.appendChild(gs);
+};
+
+const nav = $("pfNav"); nav.textContent = "";
+[["💬", "চ্যাট", "Chat", home], ["👥", "গ্রুপ", "Group", groups], ["⚙️", "সেটিংস", "Settings", () => { home(); $("settingsBtn").click(); }], ["👤", "প্রোফাইল", "Profile", () => showProfile(me.uid)]].forEach(([ic, bn, en, fn]) => {
+  const b = el("button"); b.append(el("i", ic), el("span", T(bn, en))); b.dataset.bn = bn; b.dataset.en = en; b.onclick = fn; nav.appendChild(b);
+});
+
+let busy = false;
+const post = () => {
+  if (busy) return;
+  const inp = el("input"); inp.type = "file"; inp.accept = "image/*,video/*";
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    const video = f.type.startsWith("video/");
+    if (f.size > (video ? 50 : 10) * 1024 * 1024) { alert(T("ফাইল বেশি বড় (ছবি ১০ MB, ভিডিও ৫০ MB)", "File too large (photo 10 MB, video 50 MB)")); return; }
+    busy = true; const btn = $("pfPostBtn"); if (btn) btn.textContent = T("⏳ আপলোড হচ্ছে...", "⏳ Uploading...");
+    try {
+      const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", UPLOAD_PRESET);
+      const j = await (await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/" + (video ? "video" : "image") + "/upload", { method: "POST", body: fd })).json();
+      if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+      const item = { u: j.secure_url, v: video, t: Date.now() };
+      await setDoc(doc(db, "users", me.uid), { posts: arrayUnion(item) }, { merge: true });
+    } catch (e) { alert(T("পোস্ট হয়নি: ", "Post failed: ") + (e.code || e.message)); }
+    busy = false;
+    setTimeout(() => showProfile(me.uid), 400);
+  };
+  inp.click();
+};
+const del = async (item) => {
+  if (!(await askConfirm(T("এই পোস্ট মুছবেন?", "Delete this post?"), T("মুছুন", "Delete"), true))) return;
+  try { await setDoc(doc(db, "users", me.uid), { posts: arrayRemove(item) }, { merge: true }); setTimeout(() => showProfile(me.uid), 400); }
+  catch (e) { alert(T("মোছা যায়নি", "Could not delete")); }
+};
+
+const oldShow = showProfile;
+showProfile = function (uid) {
+  oldShow(uid);
+  const grid = $("pfGrid"), self = uid === me.uid, posts = ((usersMap[uid] || {}).posts || []);
+  grid.classList.toggle("hasPosts", posts.length > 0);
+  if (posts.length && grid.lastChild && grid.lastChild.tagName === "DIV") grid.lastChild.remove();
+  posts.forEach((p) => { /* নতুন পোস্ট আগে */
+    const m = el(p.v ? "video" : "img", "", "pfPost"); m.src = p.u;
+    if (p.v) { m.controls = true; m.preload = "metadata"; m.playsInline = true; }
+    else m.onclick = () => { $("lbimg").src = p.u; $("lightbox").classList.remove("hidden"); };
+    if (self) { const wrap = el("div"), x = el("button", "🗑 " + T("মুছুন", "Delete")); x.style.cssText = "width:100%;background:none;border:0;color:inherit;font-size:12px;padding:4px"; x.onclick = () => del(p); wrap.append(m, x); grid.prepend(wrap); }
+    else grid.prepend(m);
+  });
+  if (self) { const b = el("button", "➕ " + T("ছবি/ভিডিও পোস্ট করুন", "Post photo / video")); b.id = "pfPostBtn"; b.onclick = post; grid.prepend(b); }
+};
+
+const oldBack = handleBack;
+handleBack = function () { if (gs) { closeGs(); return true; } return oldBack(); };
 }
 </script>
 </body>
