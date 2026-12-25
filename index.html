@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-a";
+const APP_VERSION = "2026-12-26-b";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -4951,6 +4951,51 @@ if (saved && saved.uid && Date.now() - saved.t < 60000) {
     } else if (Date.now() - start > 8000) { clearInterval(timer); done(); }
   }, 50);
 } else done();
+}
+/* ========== নতুন: MyChat AI-এর নতুন ডিজাইন (2026-12-26-b) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+/* নিজস্ব ডুডল ব্যাকগ্রাউন্ড */
+const art = "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='#8a7bb8' stroke-opacity='.22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>" +
+  "<path d='M14 18h30a6 6 0 016 6v14a6 6 0 01-6 6H28l-10 9v-9h-4a6 6 0 01-6-6V24a6 6 0 016-6z'/><path d='M104 12l4 11 11 4-11 4-4 11-4-11-11-4 11-4z'/>" +
+  "<circle cx='156' cy='62' r='13'/><path d='M150 66q6 5 12 0M151 58h1M161 58h1'/><path d='M62 90c-9-12-26 1-13 13l13 11 13-11c13-12-4-25-13-13z'/>" +
+  "<path d='M112 96v26a7 7 0 11-4-6V92l22-5v23a7 7 0 11-4-6'/><path d='M14 134h34l-5 24H19zM48 140c12 0 10 14-3 13'/>" +
+  "<circle cx='92' cy='156' r='4'/><path d='M140 148l26-10-10 26-5-11z'/><circle cx='80' cy='44' r='3'/><path d='M12 90h12M18 84v12'/></svg>";
+/* নিজস্ব লোগো: চ্যাট বাবলের ভেতরে ঝিলিক */
+const logo = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#12c2b9'/><stop offset='.55' stop-color='#4f6df5'/><stop offset='1' stop-color='#f5a524'/></linearGradient></defs>" +
+  "<path fill='url(#g)' d='M50 6C25 6 6 23 6 46c0 12 5 22 14 29l-4 19 21-11c4 1 8 2 13 2 25 0 44-17 44-39S75 6 50 6z'/><path fill='#fff' d='M46 22l7 19 19 7-19 7-7 19-7-19-19-7 19-7zM70 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3z'/></svg>");
+const css = document.createElement("style");
+css.textContent = "#aiBox{background:#f5f2fb url(\"data:image/svg+xml," + encodeURIComponent(art) + "\")!important;color:#171426}" +
+  "#aiHead{background:#fff!important;color:#171426!important;box-shadow:0 1px 4px #0001}#aiHead button{color:#171426!important}#aiHead img{width:34px;height:34px;margin-right:8px;vertical-align:middle}" +
+  "#aiLog{background:transparent!important}#aiLog>div{background:#fff!important;color:#171426!important;box-shadow:0 1px 3px #0002}#aiLog>div.me{background:#5b4bdb!important;color:#fff!important}" +
+  "#aiBar{background:transparent!important}#aiIn{background:#fff!important;color:#171426!important;box-shadow:0 1px 5px #0002}#aiGo{background:#0fa89f!important;color:#fff!important}" +
+  "#aiBox.fresh #aiLog>div:not(#aiHello){display:none}#aiBox:not(.fresh) #aiHello{display:none!important}" +
+  "#aiLog>#aiHello{background:none!important;box-shadow:none;align-self:stretch;max-width:none;width:100%;margin:auto 0 0;padding:0;text-align:center;flex-shrink:0}" +
+  "#aiHello>img{width:110px;height:110px;margin-top:8px}#aiHello h2{font-size:25px;font-weight:500;margin:16px 8px 6px;overflow-wrap:anywhere}#aiHello small{display:block;color:#6b6780;font-size:12px;margin-bottom:22px}" +
+  "#aiHello button{display:block;width:100%;text-align:left;margin:10px 0 0;padding:15px 16px;border:0;border-radius:18px;background:#fff;color:#171426;font:inherit;font-size:15px;box-shadow:0 1px 3px #0001}";
+document.head.appendChild(css);
+const box = $("aiBox"), log = $("aiLog"), img = (src) => { const i = document.createElement("img"); i.src = src; i.alt = ""; return i; };
+$("aiHead").querySelector("span").prepend(img(logo));
+const hello = document.createElement("div"); hello.id = "aiHello";
+const title = document.createElement("h2"), note = document.createElement("small");
+note.textContent = T("আপনার প্রশ্ন Google-এর Gemini-তে যাবে", "Your question is sent to Google Gemini");
+hello.append(img(logo), title, note);
+[["💡", "আমাকে কিছু আইডিয়া দাও", "Give me some ideas"], ["😄", "একটা মজার কৌতুক বলো", "Tell me a joke"], ["✍️", "একটা সুন্দর মেসেজ লিখে দাও", "Write a nice message for me"], ["🗣", "ইংরেজি প্র্যাকটিস করতে চাই", "I want to practice English"]].forEach(([ic, bn, en]) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = ic + "  " + T(bn, en);
+  b.onclick = () => { $("aiIn").value = T(bn, en); $("aiGo").click(); };
+  hello.appendChild(b);
+});
+log.appendChild(hello);
+const sync = () => box.classList.toggle("fresh", !log.querySelector(".me"));
+new MutationObserver(sync).observe(log, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+sync();
+const greet = () => {
+  const h = new Date().getHours(), name = String((me && usersMap[me.uid] && usersMap[me.uid].name) || "").trim().split(/\s+/)[0];
+  const hi = h < 5 ? T("শুভ রাত্রি", "Good night") : h < 12 ? T("শুভ সকাল", "Good morning") : h < 17 ? T("শুভ অপরাহ্ন", "Good afternoon") : T("শুভ সন্ধ্যা", "Good evening");
+  title.textContent = hi + (name ? ", " + name : "");
+};
+$("aiFab").addEventListener("click", greet);
+greet();
 }
 </script>
 </body>
