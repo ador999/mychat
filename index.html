@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-i";
+const APP_VERSION = "2026-12-26-j";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5481,6 +5481,12 @@ new MutationObserver(() => { if ($("profSheet").classList.contains("hidden")) { 
 document.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO") stop(); }, true);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stop(); });
 onAuthStateChanged(auth, (u) => { if (!u) stop(); });
+}
+/* ========== নতুন: প্রোফাইল ছবির ওপরের মুকুট সরানো (2026-12-26-j) ========== */
+{
+const css = document.createElement("style");
+css.textContent = "#profSheet #pfRing::before{content:none!important}";
+document.head.appendChild(css);
 }
 </script>
 </body>
