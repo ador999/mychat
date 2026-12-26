@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-p";
+const APP_VERSION = "2026-12-26-q";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5635,6 +5635,30 @@ setInterval(() => {
     else if (todo.opened && !$("gcBanner").classList.contains("hidden")) { todo = null; $("gcBanner").click(); }
   } else if (todo.opened || !id) todo = null;
 }, 700);
+}
+
+/* ---------- APK: কল স্ক্রিনের ধূসর ▶️ সরানো ---------- */
+if (window.MyChatNative) {
+const CLEAR = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const fix = () => document.querySelectorAll('video#rv, video#lv, video[id^="gc_"]').forEach((v) => { if (!v.poster) v.poster = CLEAR; });
+fix();
+new MutationObserver(fix).observe(document.body, { childList: true, subtree: true });
+}
+/* ---------- কল দ্রুত পাঠানো: দরকারি ঠিকানা পেলে ২ সেকেন্ডের বেশি অপেক্ষা নয় (আগে সর্বোচ্চ ৪) ---------- */
+{
+const oldIceDone = iceDone;
+iceDone = (p) => {
+  const turn = JSON.stringify((p.getConfiguration && p.getConfiguration().iceServers) || []).includes("turn:");
+  const need = turn ? / typ relay/ : / typ (srflx|relay)/;
+  let timer = null;
+  const quick = new Promise((res) => {
+    const from = Date.now();
+    timer = setInterval(() => {
+      if (Date.now() - from >= 2000 && need.test((p.localDescription && p.localDescription.sdp) || "")) res();
+    }, 200);
+  });
+  return Promise.race([oldIceDone(p), quick]).finally(() => clearInterval(timer));
+};
 }
 </script>
 </body>
