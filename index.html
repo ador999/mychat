@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-j";
+const APP_VERSION = "2026-12-26-k";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5487,6 +5487,24 @@ onAuthStateChanged(auth, (u) => { if (!u) stop(); });
 const css = document.createElement("style");
 css.textContent = "#profSheet #pfRing::before{content:none!important}";
 document.head.appendChild(css);
+}
+/* ========== নতুন: প্রোফাইল পেজ থেকেই ছবি বদলানো (2026-12-26-k) ========== */
+{
+const cam = document.createElement("button");
+cam.type = "button"; cam.id = "pfCam"; cam.textContent = "📷";
+cam.setAttribute("aria-label", store.get("lang") === "en" ? "Change profile photo" : "প্রোফাইল ছবি বদলান");
+cam.style.cssText = "position:absolute;left:2px;bottom:6px;z-index:3;width:42px;height:42px;border-radius:50%;border:2px solid #ffd54a;background:#17130a;font-size:19px;padding:0";
+$("profAv").parentElement.appendChild(cam);
+cam.onclick = (e) => { e.stopPropagation(); $("photoItem").click(); };
+let shown = null;
+const prevShow = showProfile;
+showProfile = function (uid) { shown = uid; prevShow(uid); cam.classList.toggle("hidden", !me || uid !== me.uid); };
+const oldPick = $("avfile").onchange;
+$("avfile").onchange = async (e) => {
+  await oldPick(e);
+  const u = me && usersMap[me.uid];
+  if (u && shown === me.uid) setAvatar($("profAv"), u.name || "?", u.photo);
+};
 }
 </script>
 </body>
