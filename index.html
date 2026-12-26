@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-h";
+const APP_VERSION = "2026-12-26-i";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5366,6 +5366,121 @@ $("muteBtn").addEventListener("click", () => {
 });
 const oldBack = handleBack;
 handleBack = function () { if (sheet) { closeSheet(); return true; } return oldBack(); };
+}
+/* ========== নতুন: প্রোফাইল গান, ৩০ সেকেন্ড (2026-12-26-i) ========== */
+{
+const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+const LEN = 30;
+const el = (tag, id, text) => { const x = document.createElement(tag); if (id) x.id = id; if (text) x.textContent = text; if (tag === "button") x.type = "button"; return x; };
+const css = el("style");
+css.textContent = "#psBar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 10px 0}#psBar button,#psPick button{border:1px solid #c99a2e;border-radius:20px;padding:9px 16px;background:#17130a;color:#ffd54a;font-size:14px}#psBar:empty{display:none}" +
+  "#psPick{position:fixed;inset:0;max-width:600px;margin:0 auto;z-index:45;background:#000a;display:flex;align-items:flex-end}#psPick .card{width:100%;background:#1b1930;color:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));text-align:center}#psPick input{width:100%;margin:18px 0 8px;accent-color:#ffd54a}#psPick .psActs{display:flex;gap:10px;justify-content:center;margin-top:14px}";
+document.head.appendChild(css);
+
+const player = new Audio(); player.preload = "auto";
+let from = 0, uid = null, picker = null;
+const bar = el("div", "psBar");
+$("profBio").after(bar);
+const file = el("input", "psFile"); file.type = "file"; file.accept = "audio/*"; file.style.cssText = "position:absolute;left:-9999px;opacity:0";
+document.body.appendChild(file);
+
+const stop = () => { player.pause(); };
+const play = () => {
+  const go = () => { player.currentTime = from; player.play().catch(() => label()); };
+  if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", go, { once: true });
+};
+player.addEventListener("timeupdate", () => { if (player.currentTime >= from + LEN) player.pause(); });
+["play", "pause"].forEach((n) => player.addEventListener(n, () => label()));
+
+const song = () => (usersMap[uid] || {}).song;
+let toggle = null;
+const label = () => { if (toggle && song()) toggle.textContent = (player.paused ? "▶️ " : "⏸ ") + (song().name || T("গান", "Song")); };
+
+const saveSong = async (value) => {
+  await setDoc(doc(db, "users", me.uid), { song: value }, { merge: true });
+  if (usersMap[me.uid]) usersMap[me.uid].song = value;
+};
+const draw = () => {
+  bar.innerHTML = ""; toggle = null;
+  const s = song();
+  if (s && s.u) {
+    toggle = el("button"); label();
+    toggle.onclick = () => {
+      if (!player.paused) { store.set("psMute", "1"); stop(); return; }
+      store.set("psMute", ""); play();
+    };
+    bar.appendChild(toggle);
+  }
+  if (me && uid === me.uid) {
+    const add = el("button", "", s && s.u ? T("🔁 গান বদলান", "🔁 Change song") : T("🎵 গান যোগ করুন", "🎵 Add a song"));
+    add.onclick = () => file.click();
+    bar.appendChild(add);
+    if (s && s.u) {
+      const del = el("button", "", "🗑"); del.setAttribute("aria-label", T("গান সরান", "Remove song"));
+      del.onclick = async () => {
+        if (!(await window.appConfirm(T("প্রোফাইলের গান সরাবেন?", "Remove your profile song?")))) return;
+        try { await saveSong(null); stop(); draw(); } catch (e) { alert(T("করা যায়নি: ", "Failed: ") + (e.code || e.message)); }
+      };
+      bar.appendChild(del);
+    }
+  }
+};
+
+/* ৩০ সেকেন্ডের অংশ বাছাই */
+const closePicker = () => { if (!picker) return; picker.audio.pause(); URL.revokeObjectURL(picker.url); picker.box.remove(); picker = null; };
+file.onchange = () => {
+  const f = file.files && file.files[0]; file.value = "";
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { alert(T("গান ১০ MB-র বেশি বড়", "The song is larger than 10 MB")); return; }
+  stop(); closePicker();
+  const url = URL.createObjectURL(f), audio = new Audio(url);
+  const box = el("div", "psPick"), card = el("div"); card.className = "card"; box.appendChild(card);
+  const info = el("div", "", T("গান পড়া হচ্ছে…", "Reading the song…")), range = el("input"), acts = el("div");
+  range.type = "range"; range.min = 0; range.max = 0; range.value = 0; acts.className = "psActs";
+  const hear = el("button", "", T("▶️ শুনুন", "▶️ Listen")), ok = el("button", "psSave", T("✅ সেভ", "✅ Save")), no = el("button", "", T("বাতিল", "Cancel"));
+  acts.append(hear, ok, no);
+  card.append(el("b", "", T("কোন ৩০ সেকেন্ড বাজবে?", "Which 30 seconds?")), range, info, acts);
+  document.body.appendChild(box);
+  picker = { box, audio, url };
+  const mmss = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+  const show = () => { const a = Number(range.value); info.textContent = mmss(a) + " – " + mmss(Math.min(a + LEN, audio.duration || a + LEN)); };
+  audio.onloadedmetadata = () => { range.max = Math.max(0, Math.floor(audio.duration - LEN)) || 0; show(); };
+  audio.onerror = () => { alert(T("এই ফাইলটা বাজানো যাচ্ছে না", "This file cannot be played")); closePicker(); };
+  audio.ontimeupdate = () => { if (audio.currentTime >= Number(range.value) + LEN) audio.pause(); };
+  range.oninput = () => { audio.pause(); show(); };
+  hear.onclick = () => { audio.currentTime = Number(range.value); audio.play().catch(() => {}); };
+  no.onclick = closePicker;
+  ok.onclick = async () => {
+    const start = Number(range.value);
+    audio.pause(); ok.disabled = true; ok.textContent = T("আপলোড হচ্ছে…", "Uploading…");
+    try {
+      const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", UPLOAD_PRESET);
+      const j = await (await fetch("https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload", { method: "POST", body: fd })).json();
+      if (!j.secure_url) throw new Error((j.error && j.error.message) || "upload");
+      await saveSong({ u: j.secure_url, start, name: f.name.replace(/\.[^.]+$/, "").slice(0, 30) });
+      closePicker(); open(uid);
+    } catch (e) { alert(T("গান সেভ হয়নি: ", "Song not saved: ") + (e.code || e.message)); ok.disabled = false; ok.textContent = T("✅ সেভ", "✅ Save"); }
+  };
+};
+
+/* প্রোফাইল খুললে বাজবে */
+const open = (id) => {
+  uid = id; stop(); draw();
+  const s = song();
+  if (!s || !s.u || $("profSheet").classList.contains("hidden") || isOpen("callUI") || isOpen("incoming")) return;
+  from = Number(s.start) || 0;
+  player.src = s.u;
+  if (!store.get("psMute")) play();
+};
+const prevShow = showProfile;
+showProfile = function (id) { prevShow(id); open(id); };
+
+/* প্রোফাইল বন্ধ, কল, ভিডিও বা অ্যাপ থেকে বের হলে থামবে */
+new MutationObserver(() => { if ($("profSheet").classList.contains("hidden")) { stop(); closePicker(); } }).observe($("profSheet"), { attributes: true, attributeFilter: ["class"] });
+["callUI", "incoming"].forEach((id) => new MutationObserver(() => { if (isOpen(id)) stop(); }).observe($(id), { attributes: true, attributeFilter: ["class"] }));
+document.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO") stop(); }, true);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stop(); });
+onAuthStateChanged(auth, (u) => { if (!u) stop(); });
 }
 </script>
 </body>
