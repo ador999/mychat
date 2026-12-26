@@ -24,3 +24,24 @@ self.addEventListener("notificationclick", (e) => {
     if (self.clients.openWindow) return self.clients.openWindow("./");
   }));
 });
+
+/* ---------- অ্যাপ বন্ধ থাকলেও নোটিফিকেশন (FCM) ---------- */
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = (e.data.json() || {}).data || {}; } catch (err) {}
+  if (!d.title) return;
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (wins.some((c) => c.visibilityState === "visible")) return; /* অ্যাপ খোলা আছে */
+    const call = d.kind !== "msg";
+    const tag = d.chat || "mychat";
+    const old = await self.registration.getNotifications({ tag });
+    const dup = old.some((n) => (n.data && n.data.mid === d.mid) || Date.now() - n.timestamp < 4000);
+    await self.registration.showNotification(d.title, {
+      body: d.body, tag, renotify: !dup, icon: "icon-192.png", badge: "icon-192.png",
+      data: { chat: d.chat, mid: d.mid },
+      requireInteraction: call,
+      vibrate: call ? [800, 300, 800, 300, 800, 300, 800, 300, 800] : [200, 100, 200]
+    });
+  })());
+});
