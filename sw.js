@@ -36,7 +36,7 @@ self.addEventListener("push", (e) => {
     const call = d.kind !== "msg";
     const tag = d.chat || "mychat";
     const old = await self.registration.getNotifications({ tag });
-    const dup = old.some((n) => (n.data && n.data.mid === d.mid) || Date.now() - n.timestamp < 4000);
+    const dup = !call && old.some((n) => (n.data && n.data.mid === d.mid) || Date.now() - n.timestamp < 4000);
     await self.registration.showNotification(d.title, {
       body: d.body, tag, renotify: !dup, icon: "icon-192.png", badge: "icon-192.png",
       data: { chat: d.chat, mid: d.mid },
