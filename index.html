@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-o";
+const APP_VERSION = "2026-12-26-p";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5597,6 +5597,43 @@ setInterval(() => {
     /* কল ডকুমেন্ট সেভ হওয়ার সময় দিয়ে; আমি শুরু না করলে সার্ভার কিছু পাঠায় না */
     if (g) setTimeout(() => { if (gc && gc.gid === g) send("gcall", g); }, 1500);
   } else if (g && Date.now() - ringAt >= 5000 && Date.now() - gStart < 30000 && !Object.keys(gc.peers).length) { ringAt = Date.now(); send("gcall", g); }
+}, 700);
+}
+
+/* ---------- Android অ্যাপ (APK) এর সাথে সংযোগ ---------- */
+if (window.MyChatNative) {
+const N = window.MyChatNative;
+let synced = "";
+setInterval(async () => {
+  const u = auth.currentUser;
+  if (!me || !u || u.uid !== me.uid) { synced = ""; return; }
+  const t = N.getToken();
+  if (!t || synced === me.uid + t) return;
+  synced = me.uid + t;
+  try { await setDoc(doc(db, "users", me.uid), { push: arrayUnion(t) }, { merge: true }); store.set("pushTok", t); }
+  catch (e) { synced = ""; }
+}, 2000);
+$("settingsBtn").addEventListener("click", () => { $("notifToggle").checked = true; });
+$("notifToggle").onchange = () => {
+  $("notifToggle").checked = true;
+  alert("নোটিফিকেশন বন্ধ বা চালু করুন ফোনের Settings → Apps → MyChat → Notifications থেকে");
+};
+/* নোটিফিকেশন বা কল স্ক্রিন থেকে এলে ঠিক চ্যাট খোলা ও কল ধরা */
+let todo = null;
+setInterval(() => {
+  const a = N.takeAction();
+  if (a) { try { todo = { ...JSON.parse(a), until: Date.now() + 25000, opened: false }; } catch (e) {} }
+  if (!todo || !me) return;
+  if (Date.now() > todo.until) { todo = null; return; }
+  const id = todo.chat;
+  if (id && !todo.opened) {
+    const mine = id.split("_").length === 2 && id.split("_").includes(me.uid);
+    if (mine ? usersMap[me.uid] : groupsCache.some((g) => g.id === id)) { openFromNotif(id); todo.opened = true; }
+  }
+  if (todo.answer) {
+    if (!$("incoming").classList.contains("hidden")) { todo = null; $("inAccept").click(); }
+    else if (todo.opened && !$("gcBanner").classList.contains("hidden")) { todo = null; $("gcBanner").click(); }
+  } else if (todo.opened || !id) todo = null;
 }, 700);
 }
 </script>
