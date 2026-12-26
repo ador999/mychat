@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-l";
+const APP_VERSION = "2026-12-26-m";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5386,7 +5386,12 @@ document.body.appendChild(file);
 
 const stop = () => { player.pause(); };
 const play = () => {
-  const go = () => { player.currentTime = from; player.play().catch(() => label()); };
+  const go = () => {
+    if ($("profSheet").classList.contains("hidden")) return;
+    player.currentTime = from;
+    /* ফোন নিজে বাজাতে না দিলে পরের ছোঁয়ায় বাজবে */
+    player.play().catch(() => { label(); window.addEventListener("click", (e) => { if (player.paused && !$("profSheet").classList.contains("hidden") && !(e.target.closest && e.target.closest("#psBar,#psPick"))) player.play().catch(() => {}); }, { once: true, capture: true }); });
+  };
   if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", go, { once: true });
 };
 player.addEventListener("timeupdate", () => { if (player.currentTime >= from + LEN) player.pause(); });
@@ -5469,8 +5474,9 @@ const open = (id) => {
   const s = song();
   if (!s || !s.u || $("profSheet").classList.contains("hidden") || isOpen("callUI") || isOpen("incoming")) return;
   from = Number(s.start) || 0;
-  player.src = s.u;
-  if (!store.get("psMute")) play();
+  /* একই গান আবার লোড না করে শুরু থেকে বাজানো (2026-12-26-m) */
+  if (player.getAttribute("src") !== s.u || player.error) player.src = s.u;
+  play();
 };
 const prevShow = showProfile;
 showProfile = function (id) { prevShow(id); open(id); };
