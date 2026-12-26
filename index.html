@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-k";
+const APP_VERSION = "2026-12-26-l";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5370,7 +5370,7 @@ handleBack = function () { if (sheet) { closeSheet(); return true; } return oldB
 /* ========== নতুন: প্রোফাইল গান, ৩০ সেকেন্ড (2026-12-26-i) ========== */
 {
 const T = (bn, en) => store.get("lang") === "en" ? en : bn;
-const LEN = 30;
+const LEN = 60; /* ১ মিনিট (2026-12-26-l) */
 const el = (tag, id, text) => { const x = document.createElement(tag); if (id) x.id = id; if (text) x.textContent = text; if (tag === "button") x.type = "button"; return x; };
 const css = el("style");
 css.textContent = "#psBar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 10px 0}#psBar button,#psPick button{border:1px solid #c99a2e;border-radius:20px;padding:9px 16px;background:#17130a;color:#ffd54a;font-size:14px}#psBar:empty{display:none}" +
@@ -5439,7 +5439,7 @@ file.onchange = () => {
   range.type = "range"; range.min = 0; range.max = 0; range.value = 0; acts.className = "psActs";
   const hear = el("button", "", T("▶️ শুনুন", "▶️ Listen")), ok = el("button", "psSave", T("✅ সেভ", "✅ Save")), no = el("button", "", T("বাতিল", "Cancel"));
   acts.append(hear, ok, no);
-  card.append(el("b", "", T("কোন ৩০ সেকেন্ড বাজবে?", "Which 30 seconds?")), range, info, acts);
+  card.append(el("b", "", T("কোন ১ মিনিট বাজবে?", "Which 1 minute?")), range, info, acts);
   document.body.appendChild(box);
   picker = { box, audio, url };
   const mmss = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
