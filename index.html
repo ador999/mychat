@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-m";
+const APP_VERSION = "2026-12-26-n";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5511,6 +5511,90 @@ $("avfile").onchange = async (e) => {
   const u = me && usersMap[me.uid];
   if (u && shown === me.uid) setAvatar($("profAv"), u.name || "?", u.photo);
 };
+}
+
+/* ---------- অ্যাপ বন্ধ থাকলেও নোটিফিকেশন ও কল (FCM + Worker) ---------- */
+{
+const PUSH_URL = "https://mychat-push.ador26630.workers.dev";
+const VAPID = "BB4HlKs5e75So9Znz3_4XRYVra-7dnbgETE3lpmlWeXHYViaPfVU3mkICFkRI1efAjkEQmy51SGdC_sD4iuDHWA";
+const MSG_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+let lib = null, busy = false;
+const load = async () => {
+  if (!lib) { const m = await import(MSG_URL); if (!(await m.isSupported())) return null; lib = { m, inst: m.getMessaging(app) }; }
+  return lib;
+};
+const myDoc = (data) => setDoc(doc(db, "users", me.uid), data, { merge: true });
+const register = async () => {
+  if (!PUSH_URL || !me || !notifOk() || busy || !("serviceWorker" in navigator)) return;
+  busy = true;
+  try {
+    const l = await load();
+    if (l) {
+      const reg = await navigator.serviceWorker.ready;
+      const t = await l.m.getToken(l.inst, { vapidKey: VAPID, serviceWorkerRegistration: reg });
+      if (t) {
+        const old = store.get("pushTok");
+        if (old && old !== t) await myDoc({ push: arrayRemove(old) });
+        await myDoc({ push: arrayUnion(t) });
+        store.set("pushTok", t);
+      }
+    }
+  } catch (e) { console.warn("push", e); }
+  busy = false;
+};
+const unregister = async () => {
+  const t = store.get("pushTok");
+  if (!t) return;
+  store.del("pushTok");
+  try { if (me) await myDoc({ push: arrayRemove(t) }); } catch (e) {}
+  try { const l = await load(); if (l) await l.m.deleteToken(l.inst); } catch (e) {}
+};
+onAuthStateChanged(auth, (u) => {
+  if (!u) { unregister(); return; }
+  setTimeout(register, 2500);
+});
+const oldToggle = $("notifToggle").onchange;
+$("notifToggle").onchange = async function () {
+  await oldToggle.apply(this, arguments);
+  if ($("notifToggle").checked) register(); else unregister();
+};
+const oldOut = $("logout").onclick;
+$("logout").onclick = async function () {
+  await Promise.race([unregister(), new Promise((r) => setTimeout(r, 2000))]);
+  return oldOut.apply(this, arguments);
+};
+
+/* আমি মেসেজ পাঠালে বা কল শুরু করলে সার্ভারকে জানানো */
+const send = async (kind, id) => {
+  if (!PUSH_URL || !auth.currentUser) return;
+  try {
+    await fetch(PUSH_URL, {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + await auth.currentUser.getIdToken() },
+      body: JSON.stringify({ kind, chatId: id })
+    });
+  } catch (e) {}
+};
+const seen = {}; /* চ্যাট → শেষ দেখা মেসেজ (ফোনের ঘড়ি ভুল হলেও কাজ করে) */
+let lastOut = null, lastG = null;
+setInterval(() => {
+  if (!me) return;
+  Object.keys(lastMsg).forEach((id) => {
+    const m = lastMsg[id];
+    if (m && !m.time) return; /* এখনো সার্ভারে পৌঁছায়নি */
+    const key = m ? lastIds[id] : "";
+    const prev = seen[id];
+    seen[id] = key;
+    if (prev !== undefined && key !== prev && m && m.senderId === me.uid) send("msg", id);
+  });
+  if (outCall !== lastOut) { lastOut = outCall; if (outCall) send("call", outCall.id); }
+  const g = gc && gc.gid;
+  if (g !== lastG) {
+    lastG = g;
+    /* কল ডকুমেন্ট সেভ হওয়ার সময় দিয়ে; আমি শুরু না করলে সার্ভার কিছু পাঠায় না */
+    if (g) setTimeout(() => { if (gc && gc.gid === g) send("gcall", g); }, 1500);
+  }
+}, 700);
 }
 </script>
 </body>
