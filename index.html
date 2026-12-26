@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-q";
+const APP_VERSION = "2026-12-26-r";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5634,7 +5634,7 @@ setInterval(() => {
     if (!$("incoming").classList.contains("hidden")) { todo = null; $("inAccept").click(); }
     else if (todo.opened && !$("gcBanner").classList.contains("hidden")) { todo = null; $("gcBanner").click(); }
   } else if (todo.opened || !id) todo = null;
-}, 700);
+}, 200);
 }
 
 /* ---------- APK: কল স্ক্রিনের ধূসর ▶️ সরানো ---------- */
@@ -5644,7 +5644,7 @@ const fix = () => document.querySelectorAll('video#rv, video#lv, video[id^="gc_"
 fix();
 new MutationObserver(fix).observe(document.body, { childList: true, subtree: true });
 }
-/* ---------- কল দ্রুত পাঠানো: দরকারি ঠিকানা পেলে ২ সেকেন্ডের বেশি অপেক্ষা নয় (আগে সর্বোচ্চ ৪) ---------- */
+/* ---------- কল দ্রুত পাঠানো: দরকারি ঠিকানা পেলেই এগিয়ে যাওয়া (না পেলে আগের মতো ৪ সেকেন্ড) ---------- */
 {
 const oldIceDone = iceDone;
 iceDone = (p) => {
@@ -5652,12 +5652,48 @@ iceDone = (p) => {
   const need = turn ? / typ relay/ : / typ (srflx|relay)/;
   let timer = null;
   const quick = new Promise((res) => {
-    const from = Date.now();
+    let found = 0;
     timer = setInterval(() => {
-      if (Date.now() - from >= 2000 && need.test((p.localDescription && p.localDescription.sdp) || "")) res();
-    }, 200);
+      if (!need.test((p.localDescription && p.localDescription.sdp) || "")) return;
+      if (!found) found = Date.now();
+      else if (Date.now() - found >= 400) res();
+    }, 100);
   });
   return Promise.race([oldIceDone(p), quick]).finally(() => clearInterval(timer));
+};
+}
+
+/* ---------- কল বাটন চাপার সাথে সাথেই রিং পাঠানো ---------- */
+{
+const oldStart = startCall;
+startCall = async function (type) {
+  if (!chatId || pc || gc || chatIsGroup || !canSend()) return oldStart(type);
+  const id = chatId, peer = id.split("_").find((u) => u !== me.uid), ref = doc(db, "calls", id);
+  /* offer তৈরি হওয়ার আগেই "রিং হচ্ছে" লেখা, যাতে অন্য ফোন আগে জেগে ওঠে */
+  setDoc(ref, { from: me.uid, to: peer, type, status: "ringing", time: serverTimestamp() }).then(async () => {
+    await fetch("https://mychat-push.ador26630.workers.dev", {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + await auth.currentUser.getIdToken() },
+      body: JSON.stringify({ kind: "call", chatId: id })
+    });
+  }).catch(() => {});
+  await oldStart(type);
+  if (!pc && !(outCall && outCall.id === id)) updateDoc(ref, { status: "ended" }).catch(() => {}); /* কল শুরুই হয়নি */
+};
+/* offer আসার আগেই ধরলে একটু অপেক্ষা */
+const oldAccept = $("inAccept").onclick;
+let waiting = false;
+$("inAccept").onclick = async function () {
+  if (!incoming || incoming.group || incoming.d.offer) return oldAccept.apply(this, arguments);
+  if (waiting) return;
+  waiting = true;
+  const id = incoming.id;
+  $("inWho").textContent = "সংযোগ হচ্ছে…";
+  stopRing();
+  for (let i = 0; i < 100 && incoming && incoming.id === id && !incoming.d.offer; i++) await new Promise((r) => setTimeout(r, 100));
+  waiting = false;
+  if (incoming && incoming.id === id && incoming.d.offer) return oldAccept.apply(this, arguments);
+  hideIncoming();
 };
 }
 </script>
