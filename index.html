@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-26-r";
+const APP_VERSION = "2026-12-26-s";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5567,13 +5567,30 @@ $("logout").onclick = async function () {
 /* আমি মেসেজ পাঠালে বা কল শুরু করলে সার্ভারকে জানানো */
 const send = async (kind, id) => {
   if (!PUSH_URL || !auth.currentUser) return;
+  const began = Date.now();
   try {
-    await fetch(PUSH_URL, {
+    const res = await fetch(PUSH_URL, {
       method: "POST", keepalive: true,
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + await auth.currentUser.getIdToken() },
       body: JSON.stringify({ kind, chatId: id })
     });
+    /* সাময়িক মাপ: কোথায় সময় যাচ্ছে (পরে সরানো হবে) */
+    if (kind === "msg" && began - pressAt < 30000) {
+      const j = await res.json().catch(() => ({}));
+      stamp("⏱ সেভ " + ((began - pressAt) / 1000).toFixed(1) + "s · সার্ভার " + ((Date.now() - began) / 1000).toFixed(1) + "s · পাঠানো " + (j.error || j.sent));
+    }
   } catch (e) {}
+};
+let pressAt = 0;
+const press = () => { pressAt = Date.now(); };
+$("send").addEventListener("click", press, true);
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter") press(); }, true);
+const stamp = (text) => {
+  const d = document.createElement("div");
+  d.textContent = text;
+  d.style.cssText = "position:fixed;left:8px;right:8px;top:70px;z-index:99999;background:#000;color:#ffd54a;font-size:15px;padding:10px;border-radius:10px;text-align:center";
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 8000);
 };
 const seen = {}; /* চ্যাট → শেষ দেখা মেসেজ (ফোনের ঘড়ি ভুল হলেও কাজ করে) */
 let lastOut = null, lastG = null;
