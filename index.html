@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-27-w";
+const APP_VERSION = "2026-12-27-x";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5899,6 +5899,67 @@ $("inAccept").onclick = async function () {
     return oldHang.apply(this, arguments);
   };
   $("hangBtn").onclick = () => hangup();
+}
+
+/* ========== নতুন: স্টোরির সময় আর রিয়্যাকশন (2026-12-27-x) ========== */
+{
+  const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+  const EMOS = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
+  const css = document.createElement("style");
+  css.textContent = "#svReact{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-around;align-items:center;padding:12px 8px calc(14px + env(safe-area-inset-bottom,0px))}" +
+    "#svReact.hidden{display:none}#svReact button{border:0;background:rgba(255,255,255,.12);border-radius:50%;width:46px;height:46px;font-size:24px;line-height:1;cursor:pointer;transition:transform .15s}" +
+    "#svReact button.on{background:rgba(255,255,255,.4);transform:scale(1.18)}" +
+    ".svFly{position:absolute;left:50%;bottom:90px;z-index:4;font-size:72px;pointer-events:none;animation:svFly 1.1s ease-out forwards}" +
+    "@keyframes svFly{0%{transform:translate(-50%,0) scale(.5);opacity:0}25%{opacity:1;transform:translate(-50%,-50px) scale(1.2)}100%{transform:translate(-50%,-230px) scale(1);opacity:0}}";
+  document.head.appendChild(css);
+  const bar = document.createElement("div"); bar.id = "svReact"; bar.className = "hidden";
+  $("storyView").appendChild(bar);
+  const sent = {}; /* স্টোরি → আমার দেওয়া রিয়্যাকশন */
+  const latest = (s) => storiesCache.find((x) => x.id === s.id) || s;
+  const ago = (t) => {
+    const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+    const rel = m < 1 ? T("এইমাত্র", "Just now") : m < 60 ? m + T(" মিনিট আগে", " min ago") : Math.floor(m / 60) + T(" ঘণ্টা আগে", " hr ago");
+    const d = new Date(t), today = d.toDateString() === new Date().toDateString();
+    return rel + " · " + (today ? "" : T("গতকাল ", "Yesterday ")) + tm(d);
+  };
+  const react = async (s, emo) => {
+    if (sent[s.id] === emo) return;
+    sent[s.id] = emo; mark(s);
+    const f = document.createElement("div"); f.className = "svFly"; f.textContent = emo;
+    $("storyView").appendChild(f); setTimeout(() => f.remove(), 1200);
+    /* স্টোরি মালিকের চ্যাটে মেসেজ যায়, তাই তিনি নোটিফিকেশনও পান */
+    try {
+      await addDoc(collection(db, "chats", [me.uid, s.uid].sort().join("_"), "messages"),
+        { text: emo + " " + T("আপনার স্টোরিতে রিয়্যাকশন", "reacted to your story"), senderId: me.uid, time: serverTimestamp() });
+    } catch (e) { delete sent[s.id]; mark(s); alert("রিঅ্যাকশন যায়নি: " + (e.code || e.message)); return; }
+    /* "কে দেখেছে" তালিকায় দেখানোর জন্য; অনুমতি না থাকলে চুপচাপ বাদ */
+    updateDoc(doc(db, "stories", s.id), { ["reactions." + me.uid]: emo }).catch(() => {});
+  };
+  const mark = (s) => {
+    const mine = sent[s.id] || (latest(s).reactions || {})[me.uid];
+    bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.textContent === mine));
+  };
+  EMOS.forEach((emo) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = emo;
+    b.onclick = (e) => { e.stopPropagation(); if (sv) react(sv.list[sv.i], emo); };
+    bar.appendChild(b);
+  });
+  const prevPlay = playStory;
+  playStory = function () {
+    prevPlay();
+    if (!sv) return;
+    const s = sv.list[sv.i], own = s.uid === me.uid;
+    $("svTime").textContent = ago(storyTime(s));
+    bar.classList.toggle("hidden", own);
+    if (!own) mark(s);
+  };
+  /* নিজের স্টোরিতে "কে দেখেছে" — পাশে রিয়্যাকশনও */
+  $("svViews").onclick = () => {
+    if (!sv) return;
+    const s = latest(sv.list[sv.i]), r = s.reactions || {};
+    const names = (s.views || []).map((u) => nameOf(u) + (r[u] ? "  " + r[u] : ""));
+    alert(names.length ? T("দেখেছেন:", "Seen by:") + "\n" + names.join("\n") : T("এখনও কেউ দেখেনি", "No views yet"));
+  };
 }
 </script>
 </body>
