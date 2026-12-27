@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-27-t";
+const APP_VERSION = "2026-12-27-v";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5695,6 +5695,165 @@ $("inAccept").onclick = async function () {
   if (incoming && incoming.id === id && incoming.d.offer) return oldAccept.apply(this, arguments);
   hideIncoming();
 };
+}
+
+/* ========== নতুন: চ্যাট নিচে আটকে থাকা (2026-12-27-u) ========== */
+{
+  const box = $("msgs");
+  let stick = true, down = false, touched = 0, chat = null;
+  const gap = () => box.scrollHeight - box.clientHeight - box.scrollTop;
+  const busy = () => down || Date.now() - touched < 1200;
+  const bottom = () => { if (stick && !down && !searchQ && gap() > 1) box.scrollTop = box.scrollHeight; };
+  /* শুধু নিজে আঙুল দিয়ে উপরে গেলে আটকানো বন্ধ হবে */
+  box.addEventListener("touchstart", () => { down = true; touched = Date.now(); }, { passive: true });
+  ["touchend", "touchcancel"].forEach((n) => box.addEventListener(n, () => { down = false; touched = Date.now(); }, { passive: true }));
+  box.addEventListener("wheel", () => { touched = Date.now(); }, { passive: true });
+  box.addEventListener("click", () => { touched = Date.now(); }, true);
+  box.addEventListener("scroll", () => {
+    if (busy()) { stick = gap() < 40; if (!down) touched = Date.now(); }
+  }, { passive: true });
+  const prevRender = renderMsgs;
+  renderMsgs = function (scroll) {
+    if (chat !== chatId) { chat = chatId; stick = true; }
+    if (pendingJump) stick = false;
+    if (scroll) stick = true;
+    prevRender(scroll);
+    bottom();
+  };
+  if (window.ResizeObserver) new ResizeObserver(bottom).observe(box);   /* কিবোর্ড খুললে */
+  box.addEventListener("load", bottom, true);                            /* ছবি লোড হলে */
+  setInterval(() => { if (chatId && !busy()) bottom(); }, 250);
+}
+
+/* ========== নতুন: অনেক মেসেজ মার্ক করে কপি / ডিলিট (2026-12-27-v) ========== */
+{
+  /* আগের সমস্যা ঠিক: নিশ্চিতকরণ বাক্স শুধু English ভাষায় তৈরি হতো, বাংলায়ও লাগবে */
+  if (!window.askConfirm) window.askConfirm = (msg, okLabel, danger) => new Promise((res) => {
+    const ov = document.createElement("div"); ov.className = "dlgov";
+    const card = document.createElement("div"); card.className = "dlg";
+    const p = document.createElement("p"); p.textContent = msg;
+    const row = document.createElement("div"); row.className = "dlgrow";
+    const no = document.createElement("button"); no.textContent = "বাতিল";
+    const ok = document.createElement("button"); ok.textContent = okLabel || "ঠিক আছে"; if (danger) ok.className = "danger";
+    const done = (v) => { ov.remove(); res(v); };
+    no.onclick = () => done(false); ok.onclick = () => done(true);
+    ov.onclick = (e) => { if (e.target === ov) done(false); };
+    row.append(no, ok); card.append(p, row); ov.append(card); document.body.appendChild(ov);
+  });
+  const box = $("msgs");
+  const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+  const sel = new Set();
+  let on = false, chat = null, timer = null, held = false, x = 0, y = 0;
+  const css = document.createElement("style");
+  css.textContent = "#msgs [data-mid].mgsel{outline:3px solid #ffd54f;outline-offset:1px;filter:brightness(1.25)}" +
+    "#msgs.mgpick [data-mid]{cursor:pointer}#msgs [data-mid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+    "#msgSelBar{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:0 8px;background:#2a1f55;color:#fff}" +
+    "#msgSelBar.hidden{display:none}#msgSelBar b{flex:1;font-size:17px}#msgSelBar button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:18px;padding:8px 11px;font-size:14px}" +
+    "#msgSelAsk{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}#msgSelAsk div{width:100%;background:#231d3d;border-radius:18px 18px 0 0;padding:12px}" +
+    "#msgSelAsk button{display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;background:#3a3160;color:#fff;font-size:16px}";
+  document.head.appendChild(css);
+  const bar = document.createElement("div"); bar.id = "msgSelBar"; bar.className = "hidden";
+  const btn = (txt, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.onclick = (e) => { e.stopPropagation(); fn(); }; bar.appendChild(b); return b; };
+  btn("✕", () => stop());
+  const count = document.createElement("b"); bar.appendChild(count);
+  btn(T("সব", "All"), () => { box.querySelectorAll("[data-mid]").forEach((b) => sel.add(b.dataset.mid)); paint(); });
+  btn("📋 " + T("কপি", "Copy"), () => copy());
+  btn("🗑 " + T("ডিলিট", "Delete"), () => remove());
+  document.body.appendChild(bar);
+
+  const paint = () => {
+    box.querySelectorAll("[data-mid]").forEach((b) => b.classList.toggle("mgsel", on && sel.has(b.dataset.mid)));
+    count.textContent = sel.size + T(" টি", "");
+  };
+  const start = (id) => {
+    on = true; chat = chatId; sel.clear(); sel.add(id);
+    $("picker").classList.add("hidden"); $("text").blur();
+    const h = document.querySelector("#chat header").getBoundingClientRect();
+    bar.style.height = h.bottom + "px";
+    bar.classList.remove("hidden"); box.classList.add("mgpick"); paint();
+  };
+  const stop = () => {
+    on = false; sel.clear(); bar.classList.add("hidden"); box.classList.remove("mgpick"); paint();
+    const a = document.getElementById("msgSelAsk"); if (a) a.remove();
+  };
+  const toggle = (id) => { if (sel.has(id)) sel.delete(id); else sel.add(id); if (!sel.size) stop(); else paint(); };
+  const picked = () => lastDocs.filter((d) => sel.has(d.id));
+  const note = (text) => {
+    const d = document.createElement("div"); d.textContent = text;
+    d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:rgba(0,0,0,.85);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;white-space:nowrap";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2000);
+  };
+  const copy = async () => {
+    /* গোপন মেসেজ আর কল-রেকর্ড কপি হবে না */
+    const list = picked().map((d) => d.data()).filter((m) => m.text && !callMark(m) && !m.secret && !m.text.startsWith("\u2063\u2062\u2063"));
+    if (!list.length) return note(T("কপি করার মতো লেখা নেই", "Nothing to copy"));
+    try { await navigator.clipboard.writeText(list.map((m) => m.text).join("\n")); } catch (e) { return note(T("কপি হয়নি", "Copy failed")); }
+    stop(); note(list.length + T(" টি মেসেজ কপি হয়েছে", " messages copied"));
+  };
+  const remove = () => {
+    const docs = picked(), cid = chat;
+    if (!docs.length) return;
+    const ov = document.createElement("div"); ov.id = "msgSelAsk";
+    const card = document.createElement("div"); ov.appendChild(card);
+    const add = (txt, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.onclick = (e) => { e.stopPropagation(); ov.remove(); if (fn) fn(); }; card.appendChild(b); };
+    ov.onclick = (e) => { e.stopPropagation(); if (e.target === ov) ov.remove(); };
+    add("🙈 " + T("শুধু আমার জন্য মুছুন", "Delete for me") + " (" + docs.length + ")", async () => {
+      const keys = docs.map((d) => cid + "|" + d.id);
+      keys.forEach((k) => localHid.add(k)); stop(); renderMsgs(false);
+      try { await setDoc(doc(db, "users", me.uid), { hidMsgs: arrayUnion(...keys) }, { merge: true }); }
+      catch (e) { keys.forEach((k) => localHid.delete(k)); renderMsgs(false); alert("মোছা যায়নি: " + (e.code || e.message)); }
+    });
+    if (docs.every((d) => d.data().senderId === me.uid)) add("🗑 " + T("সবার জন্য মুছুন", "Delete for everyone") + " (" + docs.length + ")", async () => {
+      if (!(await askConfirm(docs.length + T(" টি মেসেজ সবার জন্য মুছে ফেলবেন?", " messages: delete for everyone?"), T("সবার জন্য মুছুন", "Delete"), true))) return;
+      stop();
+      const res = await Promise.allSettled(docs.map((d) => deleteDoc(doc(db, "chats", cid, "messages", d.id))));
+      const bad = res.filter((r) => r.status === "rejected").length;
+      if (bad) alert(bad + " টি মোছা যায়নি");
+    });
+    add(T("বাতিল", "Cancel"));
+    document.body.appendChild(ov);
+  };
+
+  /* মেনুতে "সিলেক্ট" বাটন */
+  const pick = document.createElement("button"); pick.type = "button"; pick.textContent = "☑️ " + T("সিলেক্ট", "Select");
+  pick.onclick = (e) => { e.stopPropagation(); if (pickerMsg) start(pickerMsg.id); };
+  document.querySelector("#picker .pkact").prepend(pick);
+
+  /* চেপে ধরলেও সিলেক্ট শুরু হবে */
+  const mid = (e) => e.target.closest && e.target.closest("[data-mid]");
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  box.addEventListener("touchstart", (e) => {
+    const b = mid(e); held = false; cancel();
+    if (on) { if (b) e.stopPropagation(); return; }           /* সিলেক্ট চলাকালে সোয়াইপ-রিপ্লাই বন্ধ */
+    if (!b || e.touches.length !== 1) return;
+    /* গোপন মেসেজ চেপে ধরলে আগের মতোই পড়া যাবে */
+    if (b.classList.contains("secret")) return;
+    x = e.touches[0].clientX; y = e.touches[0].clientY;
+    timer = setTimeout(() => { held = true; try { navigator.vibrate && navigator.vibrate(20); } catch (err) {} start(b.dataset.mid); }, 500);
+  }, { capture: true, passive: true });
+  box.addEventListener("touchmove", (e) => { if (timer && Math.abs(e.touches[0].clientX - x) + Math.abs(e.touches[0].clientY - y) > 12) cancel(); }, { capture: true, passive: true });
+  ["touchend", "touchcancel"].forEach((n) => box.addEventListener(n, cancel, { capture: true, passive: true }));
+  box.addEventListener("contextmenu", (e) => { if (mid(e)) e.preventDefault(); });
+  box.addEventListener("click", (e) => {
+    if (held) { held = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (!on) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const b = mid(e); if (b) toggle(b.dataset.mid);
+  }, true);
+
+  const prevRender = renderMsgs;
+  renderMsgs = function (scroll) {
+    prevRender(scroll);
+    if (on && chat !== chatId) stop(); else if (on) paint();
+  };
+  setInterval(() => { if (on && (chat !== chatId || !isOpen("chat"))) stop(); }, 300);
+  const prevBack = handleBack;
+  handleBack = function () {
+    const a = document.getElementById("msgSelAsk");
+    if (a) { a.remove(); return true; }
+    if (on && isOpen("chat") && !isOpen("callUI")) { stop(); return true; }
+    return prevBack();
+  };
 }
 </script>
 </body>
