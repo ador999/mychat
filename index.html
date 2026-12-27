@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-27-v";
+const APP_VERSION = "2026-12-27-w";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5854,6 +5854,51 @@ $("inAccept").onclick = async function () {
     if (on && isOpen("chat") && !isOpen("callUI")) { stop(); return true; }
     return prevBack();
   };
+}
+
+/* ========== নতুন: তাড়াতাড়ি কল কাটলেও ওপাশের রিং থামবে (2026-12-27-w) ========== */
+{
+  let prep = null; /* কল তৈরি হচ্ছে, এখনো পুরো শুরু হয়নি */
+  const oldStart = startCall;
+  startCall = async function (type) {
+    if (!chatId || pc || gc || chatIsGroup || prep || !canSend()) return oldStart(type);
+    const me_ = (prep = { id: chatId, type, cancelled: false });
+    const oldAlert = window.alert;
+    /* নিজে কেটে দিলে "কল করা যায়নি" দেখানোর দরকার নেই */
+    const quiet = (m) => { if (!(me_.cancelled && String(m).startsWith("কল করা যায়নি"))) oldAlert(m); };
+    window.alert = quiet;
+    try { await oldStart(type); }
+    finally {
+      if (window.alert === quiet) window.alert = oldAlert;
+      if (prep === me_) prep = null;
+      /* কাটার পরও কল তৈরি হয়ে গেলে আবার বন্ধ */
+      if (me_.cancelled && outCall && outCall.id === me_.id) { outCall.logged = true; hangup(); }
+    }
+  };
+  const oldHang = hangup;
+  hangup = async function () {
+    const p = prep;
+    if (p && !p.cancelled && !gc && !outCall) {
+      p.cancelled = true; prep = null;
+      logMissed({ id: p.id, type: p.type }); /* "মিস কল" গেলে ওপাশের রিং থামে */
+      updateDoc(doc(db, "calls", p.id), { status: "ended" }).catch(() => {});
+      /* রিং-সংকেত দেরিতে পৌঁছাতে পারে, তাই একটু পরে আরেকবার থামার সংকেত */
+      setTimeout(async () => {
+        try {
+          await fetch("https://mychat-push.ador26630.workers.dev", {
+            method: "POST", keepalive: true,
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + await auth.currentUser.getIdToken() },
+            body: JSON.stringify({ kind: "msg", chatId: p.id })
+          });
+        } catch (e) {}
+      }, 6000);
+      cleanupCall();
+      $("callUI").classList.add("hidden");
+      return;
+    }
+    return oldHang.apply(this, arguments);
+  };
+  $("hangBtn").onclick = () => hangup();
 }
 </script>
 </body>
