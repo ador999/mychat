@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-27-x";
+const APP_VERSION = "2026-12-27-y";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5929,8 +5929,9 @@ $("inAccept").onclick = async function () {
     $("storyView").appendChild(f); setTimeout(() => f.remove(), 1200);
     /* স্টোরি মালিকের চ্যাটে মেসেজ যায়, তাই তিনি নোটিফিকেশনও পান */
     try {
+      const reply = window.storyRef ? await window.storyRef(s) : null;
       await addDoc(collection(db, "chats", [me.uid, s.uid].sort().join("_"), "messages"),
-        { text: emo + " " + T("আপনার স্টোরিতে রিয়্যাকশন", "reacted to your story"), senderId: me.uid, time: serverTimestamp() });
+        { text: emo + " " + T("আপনার স্টোরিতে রিয়্যাকশন", "reacted to your story"), senderId: me.uid, time: serverTimestamp(), ...(reply ? { reply } : {}) });
     } catch (e) { delete sent[s.id]; mark(s); alert("রিঅ্যাকশন যায়নি: " + (e.code || e.message)); return; }
     /* "কে দেখেছে" তালিকায় দেখানোর জন্য; অনুমতি না থাকলে চুপচাপ বাদ */
     updateDoc(doc(db, "stories", s.id), { ["reactions." + me.uid]: emo }).catch(() => {});
@@ -5959,6 +5960,66 @@ $("inAccept").onclick = async function () {
     const s = latest(sv.list[sv.i]), r = s.reactions || {};
     const names = (s.views || []).map((u) => nameOf(u) + (r[u] ? "  " + r[u] : ""));
     alert(names.length ? T("দেখেছেন:", "Seen by:") + "\n" + names.join("\n") : T("এখনও কেউ দেখেনি", "No views yet"));
+  };
+}
+/* ========== নতুন: কোন স্টোরিতে রিয়্যাকশন, সেটা মেসেজে দেখানো (2026-12-27-y) ========== */
+{
+  const T = (bn, en) => store.get("lang") === "en" ? en : bn;
+  const css = document.createElement("style");
+  css.textContent = "#msgs .bubble .qt.stq{display:flex;align-items:center;gap:8px;min-width:170px}#msgs .qt.stq div{flex:1;min-width:0}" +
+    "#msgs .bubble .qt img.stThumb{width:46px;height:62px;min-width:46px;object-fit:cover;border-radius:6px;margin:0;display:block}" +
+    "#msgs .qt .stThumb.txt{width:46px;height:62px;min-width:46px;border-radius:6px;color:#fff;font-size:7px;line-height:1.3;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;box-sizing:border-box}";
+  document.head.appendChild(css);
+  /* ছবির ছোট কপি, যাতে ২৪ ঘণ্টা পরেও মেসেজে দেখা যায় */
+  const shrink = (src) => new Promise((ok) => {
+    const im = new Image(); im.crossOrigin = "anonymous";
+    const end = (v) => ok(v);
+    im.onload = () => {
+      try {
+        const k = Math.min(1, 140 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k) || 1; c.height = Math.round(im.height * k) || 1;
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        end(c.toDataURL("image/jpeg", 0.7));
+      } catch (e) { end(""); }
+    };
+    im.onerror = () => end("");
+    setTimeout(() => end(""), 3000);
+    im.src = src;
+  });
+  window.storyRef = async (s) => {
+    const r = { id: "story_" + s.id, name: T("📖 স্টোরি", "📖 Story"), text: s.image ? T("📷 ছবি", "📷 Photo") : s.video ? T("🎥 ভিডিও", "🎥 Video") : (s.text || "").slice(0, 100), owner: s.uid };
+    if (s.image) r.img = await shrink(s.image);
+    else if (s.video && s.video.includes("/upload/")) r.img = s.video.replace("/upload/", "/upload/so_0,w_140/").replace(/\.\w+(\?.*)?$/, ".jpg");
+    else if (!s.video) r.bg = s.bg || "#075E54";
+    return r;
+  };
+  const oldRender = renderMsgs;
+  renderMsgs = function () {
+    const out = oldRender.apply(this, arguments);
+    lastDocs.forEach((d) => {
+      const r = d.data().reply;
+      if (!r || !String(r.id).startsWith("story_")) return;
+      const qt = $("msgs").querySelector('.bubble[data-mid="' + d.id + '"] .qt');
+      if (!qt || qt.classList.contains("stq")) return;
+      const txt = document.createElement("div"); txt.append(...qt.childNodes);
+      qt.classList.add("stq"); qt.appendChild(txt);
+      if (r.img && /^(data:image\/|https:\/\/res\.cloudinary\.com\/)/.test(r.img)) {
+        const im = document.createElement("img"); im.className = "stThumb"; im.src = r.img; qt.appendChild(im);
+      } else if (r.bg) {
+        const t = document.createElement("span"); t.className = "stThumb txt"; t.style.background = r.bg; t.textContent = r.text; qt.appendChild(t);
+      }
+      qt.onclick = (ev) => {
+        if ($("msgs").classList.contains("mgpick")) return;
+        ev.stopPropagation();
+        const s = storiesCache.find((x) => "story_" + x.id === r.id);
+        if (!s) { alert(T("স্টোরিটি আর নেই (২৪ ঘণ্টা পার বা মুছে ফেলা)", "This story is no longer available")); return; }
+        openStories(s.uid);
+        if (!sv) return;
+        const i = sv.list.findIndex((x) => x.id === s.id);
+        if (i >= 0 && i !== sv.i) { sv.i = i; playStory(); }
+      };
+    });
+    return out;
   };
 }
 </script>
