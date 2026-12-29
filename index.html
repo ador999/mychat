@@ -1994,7 +1994,7 @@ $("muteBtn").classList.toggle("off", !a.enabled);
 };
 
 /* ---------- নতুন ভার্সন এলে আপডেট বাটন ---------- */
-const APP_VERSION = "2026-12-27-y";
+const APP_VERSION = "2026-12-29-a";
 let updateShown = false;
 async function forceUpdate() {
 try {
@@ -5966,7 +5966,7 @@ $("inAccept").onclick = async function () {
 {
   const T = (bn, en) => store.get("lang") === "en" ? en : bn;
   const css = document.createElement("style");
-  css.textContent = "#msgs .bubble .qt.stq{display:flex;align-items:center;gap:8px;min-width:170px}#msgs .qt.stq div{flex:1;min-width:0}" +
+  css.textContent = "#msgs .bubble .qt.stq{display:flex;align-items:center;gap:8px;min-width:170px}#msgs .qt.stq div{flex:1;min-width:0}#msgs .bubble.me .qt.stq b{color:#fff}" +
     "#msgs .bubble .qt img.stThumb{width:46px;height:62px;min-width:46px;object-fit:cover;border-radius:6px;margin:0;display:block}" +
     "#msgs .qt .stThumb.txt{width:46px;height:62px;min-width:46px;border-radius:6px;color:#fff;font-size:7px;line-height:1.3;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;box-sizing:border-box}";
   document.head.appendChild(css);
@@ -5994,7 +5994,9 @@ $("inAccept").onclick = async function () {
     return r;
   };
   const oldRender = renderMsgs;
-  renderMsgs = function () {
+  renderMsgs = function (scroll) {
+    const box = $("msgs"), before = box.scrollTop, jumping = pendingJump || searchQ;
+    const atEnd = scroll || box.scrollHeight - box.clientHeight - before < 40;
     const out = oldRender.apply(this, arguments);
     lastDocs.forEach((d) => {
       const r = d.data().reply;
@@ -6019,6 +6021,8 @@ $("inAccept").onclick = async function () {
         if (i >= 0 && i !== sv.i) { sv.i = i; playStory(); }
       };
     });
+    /* একই মুহূর্তে আবার ঠিক জায়গায় বসানো, তাই চোখে নড়া দেখা যায় না */
+    if (!jumping) box.scrollTop = atEnd ? box.scrollHeight : before;
     return out;
   };
 }
